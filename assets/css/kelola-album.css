@@ -1,0 +1,519 @@
+/* =====================================
+   KELOLA ALBUM - SONORA
+   Mengikuti tema admin.css
+===================================== */
+
+/* HEADER DEKORASI */
+.album-welcome {
+    position: relative;
+    overflow: hidden;
+}
+
+.album-welcome-decoration {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+    opacity: .8;
+}
+
+.album-welcome-decoration i {
+    font-size: 75px;
+    animation: albumBerputar 12s linear infinite;
+}
+
+.album-welcome-decoration span {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+@keyframes albumBerputar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* JUDUL DAFTAR */
+.album-list-heading {
+    margin-top: 35px;
+}
+
+/* TOMBOL TAMBAH ALBUM */
+.album-list-heading .tombol-tambah-album {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 20px;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    background: var(--primary);
+    color: #ffffff !important;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+    white-space: nowrap;
+    box-shadow: 0 5px 15px rgba(37, 160, 230, .15);
+    transition: .25s ease;
+}
+
+.album-list-heading .tombol-tambah-album i {
+    font-size: 16px;
+}
+
+.album-list-heading .tombol-tambah-album:hover {
+    color: #ffffff !important;
+    filter: brightness(1.1);
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px rgba(37, 160, 230, .25);
+}
+
+.album-list-heading .tombol-tambah-album:active {
+    transform: scale(.97);
+}
+
+/* PENCARIAN */
+.pencarian-album {
+    margin-bottom: 25px;
+}
+
+.pencarian-album form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.input-pencarian-album {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--muted);
+}
+
+.input-pencarian-album input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+}
+
+.input-pencarian-album input::placeholder {
+    color: var(--muted);
+}
+
+.input-pencarian-album a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.tombol-cari-album {
+    height: 44px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.tombol-cari-album:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+/* GRID ALBUM */
+.album-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 35px;
+}
+
+/* CARD */
+.album-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--card);
+    transition: .3s ease;
+    animation: albumMasuk .45s ease both;
+}
+
+.album-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--primary);
+    box-shadow: 0 12px 28px rgba(0,0,0,.12);
+}
+
+@keyframes albumMasuk {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* COVER */
+.album-cover-wrapper {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    background: var(--card-light);
+}
+
+.album-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .45s ease;
+}
+
+.album-card:hover .album-cover {
+    transform: scale(1.06);
+}
+
+.album-cover-placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    background: var(--card-light);
+    color: var(--primary);
+}
+
+.album-cover-placeholder i {
+    font-size: 75px;
+}
+
+.album-cover-placeholder span {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 4px;
+}
+
+.album-number {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 9px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 6px;
+    background: rgba(0,0,0,.55);
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    backdrop-filter: blur(8px);
+}
+
+/* TOMBOL AKSI */
+.album-actions {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    display: flex;
+    gap: 7px;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: .25s;
+}
+
+.album-card:hover .album-actions {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.album-actions a,
+.album-actions button {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 8px;
+    background: rgba(0,0,0,.65);
+    color: white;
+    font-size: 13px;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: .2s;
+}
+
+.album-actions a:hover {
+    background: var(--primary);
+}
+
+.album-actions button:hover {
+    background: #dc3545;
+}
+
+/* OVERLAY COVER */
+.album-cover-overlay {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: linear-gradient(transparent, rgba(0,0,0,.65));
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.album-cover-overlay span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* INFORMASI ALBUM */
+.album-card-content {
+    padding: 16px;
+}
+
+.album-card-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.album-card-title h3 {
+    overflow: hidden;
+    margin: 0;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+}
+
+.album-badge {
+    flex-shrink: 0;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--card-light);
+    color: var(--primary);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.album-artist {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow: hidden;
+    margin: 10px 0 14px;
+    color: var(--muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.album-artist i {
+    color: var(--primary);
+    font-size: 13px;
+}
+
+.album-divider {
+    height: 1px;
+    background: var(--border);
+}
+
+.album-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+}
+
+.album-card-footer > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.album-card-footer > span i {
+    color: var(--primary);
+}
+
+.album-card-footer > a {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--card-light);
+    color: var(--primary);
+    text-decoration: none;
+    transition: .2s;
+}
+
+.album-card-footer > a:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* DATA KOSONG */
+.album-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+    border: 1px dashed var(--border);
+    border-radius: 15px;
+    background: var(--card);
+    text-align: center;
+}
+
+.album-empty-icon {
+    display: grid;
+    width: 80px;
+    height: 80px;
+    place-items: center;
+    margin-bottom: 18px;
+    border-radius: 20px;
+    background: var(--card-light);
+    color: var(--primary);
+    font-size: 35px;
+}
+
+.album-empty h4 {
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.album-empty p {
+    max-width: 390px;
+    margin: 5px 0 15px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.album-empty .tombol-tambah-album {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+    .album-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .album-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .album-welcome-decoration {
+        display: none;
+    }
+
+    .album-grid {
+        gap: 13px;
+    }
+
+    .album-card-content {
+        padding: 11px;
+    }
+
+    .album-card-title {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .album-card-title h3 {
+        font-size: 13px;
+    }
+
+    .album-artist {
+        font-size: 10px;
+    }
+
+    .album-card-footer > span {
+        font-size: 9px;
+    }
+
+    .album-actions {
+        opacity: 1;
+        transform: none;
+    }
+
+    .album-actions a,
+    .album-actions button {
+        width: 29px;
+        height: 29px;
+        font-size: 11px;
+    }
+
+    .pencarian-album form {
+        width: 100%;
+    }
+
+    .input-pencarian-album {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .album-list-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .album-list-heading .tombol-tambah-album {
+        width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    .album-grid {
+        grid-template-columns: 1fr;
+    }
+}

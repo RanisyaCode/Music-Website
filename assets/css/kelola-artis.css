@@ -1,0 +1,550 @@
+
+/* =====================================
+   TOMBOL TAMBAH ARTIS
+===================================== */
+
+.tombol-tambah-artis {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #398cff, #20bfd5);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.25s;
+}
+
+.tombol-tambah-artis:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(57, 140, 255, 0.2);
+}
+
+/* =====================================
+   PENCARIAN ARTIS
+===================================== */
+
+.pencarian-artis {
+    margin-bottom: 18px;
+}
+
+.pencarian-artis form {
+    display: flex;
+    gap: 10px;
+}
+
+.input-pencarian-artis {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+}
+
+.input-pencarian-artis input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.input-pencarian-artis input::placeholder {
+    color: var(--muted);
+}
+
+.hapus-pencarian-artis {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.tombol-cari-artis {
+    border: none;
+    border-radius: 10px;
+    padding: 0 20px;
+    background: var(--primary);
+    color: white;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =====================================
+   DATA ARTIS
+===================================== */
+
+.artis-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.foto-artis,
+.avatar-artis {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.avatar-artis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(57, 140, 255, 0.15);
+    color: #55aaff;
+    font-size: 19px;
+}
+
+.artis-cell strong {
+    color: var(--text);
+    font-size: 12px;
+}
+
+.teks-biografi-artis {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.aksi-artis {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-hapus-artis {
+    margin: 0;
+}
+
+.tombol-edit-artis,
+.tombol-hapus-artis {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.tombol-edit-artis {
+    background: rgba(57, 140, 255, 0.13);
+    color: #55aaff;
+}
+
+.tombol-hapus-artis {
+    background: rgba(255, 85, 85, 0.12);
+    color: #ff7777;
+}
+
+.tombol-edit-artis:hover,
+.tombol-hapus-artis:hover {
+    transform: translateY(-2px);
+}
+
+.empty-data {
+    text-align: center;
+    padding: 45px !important;
+    color: var(--muted) !important;
+}
+
+.empty-data i {
+    font-size: 30px;
+    color: var(--primary);
+}
+
+.empty-data p {
+    margin: 10px 0 0;
+}
+
+/* =====================================
+   FORM TAMBAH DAN EDIT ARTIS
+===================================== */
+
+.form-artis-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    margin-top: 25px;
+}
+
+.form-artis-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 22px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--border);
+}
+
+.form-artis-heading h4 {
+    color: var(--text);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.form-artis-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.tombol-kembali-artis {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.tombol-kembali-artis:hover {
+    background: var(--card-light);
+    color: var(--cyan);
+}
+
+.kelompok-form-artis {
+    margin-bottom: 22px;
+}
+
+.kelompok-form-artis label {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.kelompok-form-artis label span {
+    color: #ff6b81;
+}
+
+.kelompok-form-artis input,
+.kelompok-form-artis textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.kelompok-form-artis input:focus,
+.kelompok-form-artis textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(57, 152, 255, 0.12);
+}
+
+.kelompok-form-artis input[type="file"] {
+    padding: 10px;
+}
+
+.kelompok-form-artis input[type="file"]::file-selector-button {
+    padding: 8px 12px;
+    margin-right: 12px;
+    background: var(--card-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.kelompok-form-artis textarea {
+    resize: vertical;
+    min-height: 130px;
+}
+
+.kelompok-form-artis small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.pratinjau-foto-artis {
+    display: block;
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+}
+
+.foto-artis-kosong {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.aksi-form-artis {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.tombol-batal-artis,
+.tombol-simpan-artis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 19px;
+    border-radius: 10px;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+.tombol-batal-artis {
+    background: var(--card-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.tombol-batal-artis:hover {
+    color: var(--text);
+    background: var(--border);
+}
+
+.tombol-simpan-artis {
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+}
+
+.tombol-simpan-artis:hover {
+    background: #287edb;
+    border-color: #287edb;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* =====================================
+   TAMPILAN MOBILE
+===================================== */
+
+.mobile-artis {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .tombol-tambah-artis {
+        padding: 10px 13px;
+        font-size: 11px;
+    }
+
+    .pencarian-artis form {
+        width: 100%;
+    }
+
+    .tombol-cari-artis {
+        padding: 0 14px;
+    }
+
+    .desktop-artis {
+        display: none;
+    }
+
+    .mobile-artis {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .mobile-artis-card {
+        padding: 17px;
+        border-radius: 13px;
+        background: var(--card);
+        border: 1px solid var(--border);
+    }
+
+    .mobile-artis-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .mobile-artis-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .mobile-foto-artis,
+    .mobile-avatar-artis {
+        width: 48px;
+        height: 48px;
+        border-radius: 11px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .mobile-avatar-artis {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(57, 140, 255, 0.15);
+        color: #55aaff;
+        font-size: 21px;
+    }
+
+    .mobile-artis-info strong,
+    .mobile-artis-info span {
+        display: block;
+    }
+
+    .mobile-artis-info strong {
+        color: var(--text);
+        font-size: 12px;
+    }
+
+    .mobile-artis-info span {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .nomor-artis {
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .mobile-artis-bio {
+        padding: 14px 0;
+        margin-top: 13px;
+        border-top: 1px solid var(--border);
+    }
+
+    .mobile-artis-bio span {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .mobile-artis-bio p {
+        color: var(--text);
+        opacity: 0.8;
+        font-size: 11px;
+        line-height: 1.6;
+        margin: 5px 0 0;
+    }
+
+    .mobile-artis-aksi {
+        display: flex;
+        gap: 9px;
+    }
+
+    .mobile-artis-aksi a,
+    .mobile-artis-aksi form {
+        flex: 1;
+    }
+
+    .mobile-artis-aksi a,
+    .mobile-artis-aksi button {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .mobile-artis-aksi a {
+        background: rgba(57, 140, 255, 0.13);
+        color: #55aaff;
+    }
+
+    .mobile-artis-aksi button {
+        background: rgba(255, 85, 85, 0.12);
+        color: #ff7777;
+    }
+
+    .mobile-empty-artis {
+        padding: 35px 15px;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    .mobile-empty-artis i {
+        font-size: 30px;
+        color: var(--primary);
+    }
+
+    .mobile-empty-artis p {
+        margin-top: 10px;
+        font-size: 12px;
+    }
+
+    .form-artis-card {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 576px) {
+    .form-artis-card {
+        padding: 18px;
+    }
+
+    .form-artis-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .aksi-form-artis {
+        flex-direction: column-reverse;
+    }
+
+    .tombol-batal-artis,
+    .tombol-simpan-artis {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .pencarian-artis form {
+        gap: 6px;
+    }
+
+    .input-pencarian-artis {
+        padding: 10px;
+    }
+}

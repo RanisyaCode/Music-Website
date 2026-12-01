@@ -1,0 +1,918 @@
+
+/* =====================================
+   PENGATURAN DASAR
+===================================== */
+
+:root {
+    --latar: #080d1b;
+    --sidebar: #0d1426;
+    --kartu: #111c32;
+    --garis: rgba(255, 255, 255, 0.07);
+    --teks: #f3f6ff;
+    --teks-redup: #8995ad;
+    --biru: #4778ff;
+    --cyan: #35d5e8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--latar);
+    color: var(--teks);
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+/* =====================================
+   BUNGKUS DASHBOARD
+===================================== */
+
+.bungkus-dashboard {
+    min-height: 100vh;
+}
+
+
+/* =====================================
+   SIDEBAR
+===================================== */
+
+.sidebar {
+    width: 255px;
+    height: 100vh;
+    height: 100dvh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    background: var(--sidebar);
+    border-right: 1px solid var(--garis);
+    padding: 28px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: 0.3s ease;
+}
+
+.logo-sonora {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 45px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.logo-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4778ff, #35d5e8);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    color: white;
+}
+
+.judul-menu {
+    color: #62708d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 0 12px;
+    margin: 15px 0 10px;
+}
+
+.daftar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tautan-menu {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    color: var(--teks-redup);
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+.tautan-menu i {
+    font-size: 18px;
+}
+
+.tautan-menu:hover,
+.tautan-menu.aktif {
+    background: rgba(71, 120, 255, 0.13);
+    color: #6d9aff;
+}
+
+.tautan-menu.aktif {
+    box-shadow: inset 3px 0 #4778ff;
+}
+
+.bagian-bawah-sidebar {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--garis);
+}
+
+.tautan-keluar:hover {
+    color: #ff7777;
+    background: rgba(255, 80, 80, 0.08);
+}
+
+
+/* =====================================
+   KONTEN UTAMA
+===================================== */
+
+.konten-utama {
+    margin-left: 255px;
+    min-height: 100vh;
+}
+
+
+/* =====================================
+   BILAH ATAS
+===================================== */
+
+.bilah-atas {
+    min-height: 92px;
+    padding: 20px 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--garis);
+    background: rgba(13, 20, 38, 0.75);
+}
+
+.judul-halaman span {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.judul-halaman h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 4px 0 0;
+}
+
+.profil-pengguna {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.foto-pengguna {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #4778ff, #35d5e8);
+    font-size: 20px;
+    color: white;
+}
+
+.info-pengguna {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-pengguna strong {
+    font-size: 12px;
+}
+
+.info-pengguna span {
+    font-size: 10px;
+    color: var(--teks-redup);
+}
+
+.tombol-menu {
+    display: none;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 25px;
+}
+
+
+/* =====================================
+   ISI DASHBOARD
+===================================== */
+
+.isi-dashboard {
+    padding: 35px 38px;
+    max-width: 1500px;
+    margin: auto;
+}
+
+
+/* =====================================
+   BAGIAN SAPAAN
+===================================== */
+
+.bagian-sapaan {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.label-sapaan {
+    color: #6edce9;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.bagian-sapaan h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 700;
+    margin: 10px 0 5px;
+}
+
+.bagian-sapaan p {
+    color: var(--teks-redup);
+    font-size: 13px;
+    margin: 0;
+}
+
+.tanggal-sekarang {
+    color: #aab6ce;
+    font-size: 11px;
+    padding: 11px 15px;
+    border: 1px solid var(--garis);
+    border-radius: 10px;
+    background: var(--kartu);
+    white-space: nowrap;
+}
+
+.tanggal-sekarang i {
+    margin-right: 7px;
+}
+
+
+/* =====================================
+   BANNER UTAMA
+===================================== */
+
+.banner-utama {
+    min-height: 330px;
+    padding: 35px 45px;
+    border-radius: 22px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 55px;
+    background:
+        radial-gradient(circle at 85% 30%, rgba(120, 70, 255, 0.25), transparent 30%),
+        linear-gradient(115deg, #192b55, #25204d 55%, #172d4d);
+    border: 1px solid rgba(139, 120, 255, 0.2);
+}
+
+.gambar-banner {
+    width: 245px;
+    height: 245px;
+    flex-shrink: 0;
+    border-radius: 25px;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.12), transparent),
+        linear-gradient(135deg, #5c3dbb, #1c8ca9);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.lingkaran-banner {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.lingkaran-satu {
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.lingkaran-dua {
+    width: 145px;
+    height: 145px;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.simbol-musik {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff91cf, #8a73ff);
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 43px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+    z-index: 2;
+    animation: gerak-musik 4s ease-in-out infinite;
+}
+
+@keyframes gerak-musik {
+    50% {
+        transform: translateY(-10px) rotate(8deg);
+    }
+}
+
+.teks-gambar {
+    position: absolute;
+    bottom: 17px;
+    left: 20px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.isi-banner {
+    position: relative;
+    z-index: 2;
+    max-width: 420px;
+}
+
+.label-banner {
+    color: #a9a0ff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.isi-banner h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(38px, 5vw, 55px);
+    line-height: 0.98;
+    font-weight: 700;
+    margin: 16px 0;
+}
+
+.isi-banner h2 span {
+    color: #75d9ed;
+}
+
+.isi-banner p {
+    color: #bac4df;
+    font-size: 12px;
+    line-height: 1.8;
+    max-width: 360px;
+    margin-bottom: 22px;
+}
+
+.tombol-jelajahi {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    background: white;
+    color: #17264a;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-size: 11px;
+    font-weight: 700;
+    transition: 0.25s;
+}
+
+.tombol-jelajahi:hover {
+    background: #75d9ed;
+    color: #10203b;
+    transform: translateY(-3px);
+}
+
+.penanda-banner {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #9aa9c9;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.penanda-banner span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #60e6c0;
+    box-shadow: 0 0 12px #60e6c0;
+}
+
+.hiasan-banner {
+    position: absolute;
+    right: 35px;
+    bottom: -75px;
+    color: rgba(255, 255, 255, 0.045);
+    font-size: 260px;
+    transform: rotate(-15deg);
+}
+
+
+/* =====================================
+   BAGIAN DASHBOARD
+===================================== */
+
+.bagian-dashboard {
+    margin-top: 38px;
+}
+
+.judul-bagian {
+    margin-bottom: 19px;
+}
+
+.judul-bagian span {
+    font-size: 9px;
+    letter-spacing: 1.7px;
+    color: #7184a7;
+    font-weight: 700;
+}
+
+.judul-bagian h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+
+/* =====================================
+   KARTU AKSES CEPAT
+===================================== */
+
+.kisi-akses {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.kartu-akses {
+    position: relative;
+    padding: 20px 16px;
+    min-height: 110px;
+    border-radius: 14px;
+    background: var(--kartu);
+    border: 1px solid var(--garis);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: 0.25s;
+}
+
+.kartu-akses:hover {
+    transform: translateY(-5px);
+    border-color: rgba(71, 120, 255, 0.4);
+    background: #14213b;
+}
+
+.ikon-akses {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 19px;
+}
+
+.warna-biru .ikon-akses {
+    color: #75a8ff;
+    background: rgba(71, 120, 255, 0.17);
+}
+
+.warna-ungu .ikon-akses {
+    color: #bb9aff;
+    background: rgba(160, 100, 255, 0.16);
+}
+
+.warna-oranye .ikon-akses {
+    color: #ffb36e;
+    background: rgba(255, 160, 70, 0.15);
+}
+
+.warna-merah .ikon-akses {
+    color: #ff83b5;
+    background: rgba(255, 90, 150, 0.15);
+}
+
+.isi-kartu-akses h4 {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.isi-kartu-akses p {
+    color: var(--teks-redup);
+    font-size: 10px;
+    margin: 0;
+}
+
+.panah-kartu {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    color: #687b9e;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   KARTU MOOD
+===================================== */
+
+.kisi-mood {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.kartu-mood {
+    min-height: 130px;
+    border-radius: 15px;
+    padding: 19px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: 0.25s;
+}
+
+.kartu-mood:hover {
+    transform: translateY(-5px);
+    filter: brightness(1.2);
+}
+
+.ikon-mood {
+    font-size: 25px;
+    color: white;
+}
+
+.kartu-mood h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 3px;
+}
+
+.kartu-mood p {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+}
+
+.mood-happy {
+    background: linear-gradient(135deg, #6b4a23, #a96d2f);
+}
+
+.mood-chill {
+    background: linear-gradient(135deg, #283e79, #4568a7);
+}
+
+.mood-focus {
+    background: linear-gradient(135deg, #235c59, #308a7b);
+}
+
+.mood-romantic {
+    background: linear-gradient(135deg, #793b64, #b45680);
+}
+
+
+/* =====================================
+   BANNER BAWAH
+===================================== */
+
+.banner-bawah {
+    margin-top: 40px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-radius: 17px;
+    border: 1px solid rgba(53, 213, 232, 0.15);
+    background:
+        radial-gradient(circle at 0% 50%, rgba(53, 213, 232, 0.12), transparent 35%),
+        #111c32;
+}
+
+.ikon-banner-bawah {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: rgba(53, 213, 232, 0.12);
+    color: #65dce9;
+    font-size: 25px;
+}
+
+.teks-banner-bawah {
+    flex: 1;
+}
+
+.teks-banner-bawah span {
+    font-size: 9px;
+    color: #69d8e6;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+}
+
+.teks-banner-bawah h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    margin: 5px 0;
+}
+
+.teks-banner-bawah p {
+    font-size: 11px;
+    color: var(--teks-redup);
+    margin: 0;
+}
+
+.tombol-lihat-lagu {
+    padding: 11px 16px;
+    border-radius: 9px;
+    background: #1c9bb5;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: 0.25s;
+}
+
+.tombol-lihat-lagu:hover {
+    background: #35c6d9;
+    color: #081421;
+}
+
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.footer-dashboard {
+    padding: 30px 0 10px;
+    text-align: center;
+    color: #65728c;
+    font-size: 10px;
+}
+
+
+/* =====================================
+   LAPISAN SIDEBAR
+===================================== */
+
+.lapisan-sidebar {
+    display: none;
+}
+
+
+/* =====================================
+   RESPONSIVE TABLET
+===================================== */
+
+@media (max-width: 1100px) {
+
+    .kisi-akses,
+    .kisi-mood {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .banner-utama {
+        gap: 30px;
+        padding: 30px;
+    }
+
+    .gambar-banner {
+        width: 200px;
+        height: 200px;
+    }
+
+    .isi-dashboard {
+        padding: 28px;
+    }
+
+    .bilah-atas {
+        padding: 18px 28px;
+    }
+
+}
+
+
+/* =====================================
+   RESPONSIVE MOBILE
+===================================== */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.tampil {
+        transform: translateX(0);
+    }
+
+    .konten-utama {
+        margin-left: 0;
+    }
+
+    .tombol-menu {
+        display: block;
+        margin-right: 12px;
+    }
+
+    .bilah-atas {
+        justify-content: flex-start;
+    }
+
+    .judul-halaman {
+        flex: 1;
+    }
+
+    .lapisan-sidebar.tampil {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: rgba(0, 0, 0, 0.65);
+    }
+
+    .banner-utama {
+        gap: 20px;
+    }
+
+    .gambar-banner {
+        width: 150px;
+        height: 150px;
+    }
+
+    .simbol-musik {
+        width: 65px;
+        height: 65px;
+        font-size: 30px;
+    }
+
+    .lingkaran-satu {
+        width: 130px;
+        height: 130px;
+    }
+
+    .lingkaran-dua {
+        width: 95px;
+        height: 95px;
+    }
+
+    .isi-banner h2 {
+        font-size: 38px;
+    }
+
+    .banner-bawah {
+        flex-wrap: wrap;
+    }
+
+    .tombol-lihat-lagu {
+        margin-left: 73px;
+    }
+
+}
+
+
+/* =====================================
+   RESPONSIVE HP
+===================================== */
+
+@media (max-width: 520px) {
+
+    .isi-dashboard {
+        padding: 20px 15px;
+    }
+
+    .bilah-atas {
+        padding: 16px 15px;
+    }
+
+    .judul-halaman h2 {
+        font-size: 18px;
+    }
+
+    .info-pengguna {
+        display: none;
+    }
+
+    .bagian-sapaan {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .bagian-sapaan h1 {
+        font-size: 27px;
+    }
+
+    .tanggal-sekarang {
+        font-size: 10px;
+    }
+
+    .banner-utama {
+        padding: 27px 23px;
+        min-height: 0;
+    }
+
+    .gambar-banner {
+        display: none;
+    }
+
+    .isi-banner h2 {
+        font-size: 43px;
+    }
+
+    .hiasan-banner {
+        right: -20px;
+        font-size: 180px;
+    }
+
+    .kisi-akses,
+    .kisi-mood {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kartu-akses {
+        gap: 10px;
+        padding: 15px 12px;
+    }
+
+    .isi-kartu-akses h4 {
+        font-size: 11px;
+    }
+
+    .isi-kartu-akses p {
+        font-size: 9px;
+    }
+
+    .ikon-akses {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .kartu-mood {
+        min-height: 115px;
+        padding: 15px;
+    }
+
+    .banner-bawah {
+        padding: 18px;
+        gap: 12px;
+    }
+
+    .ikon-banner-bawah {
+        width: 45px;
+        height: 45px;
+    }
+
+    .teks-banner-bawah {
+        min-width: 0;
+    }
+
+    .teks-banner-bawah h3 {
+        font-size: 14px;
+    }
+
+    .teks-banner-bawah p {
+        font-size: 10px;
+    }
+
+    .tombol-lihat-lagu {
+        margin-left: 57px;
+    }
+
+}

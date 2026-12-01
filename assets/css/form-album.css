@@ -1,0 +1,258 @@
+
+/* =========================================
+   FORM ALBUM - SONORA ADMIN
+========================================= */
+
+.form-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.form-eyebrow {
+    display: inline-block;
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.form-heading h2 {
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+.form-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.btn-kembali {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .25s;
+}
+
+.btn-kembali:hover {
+    background: var(--card-light);
+    color: var(--cyan);
+    border-color: var(--cyan);
+}
+
+.form-album-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px;
+    max-width: 100%;
+}
+
+.form-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 23px;
+    margin-bottom: 27px;
+    border-bottom: 1px solid var(--border);
+}
+
+.form-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: rgba(0, 210, 255, .10);
+    color: var(--cyan);
+    font-size: 22px;
+}
+
+.form-card-heading h5 {
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.form-card-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.form-album-card .form-label {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.form-album-card .form-label span {
+    color: #ff6b81;
+}
+
+.form-album-card .form-control,
+.form-album-card .form-select {
+    min-height: 47px;
+    background-color: var(--card-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 11px 14px;
+    box-shadow: none;
+}
+
+.form-album-card .form-control:focus,
+.form-album-card .form-select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0, 210, 255, .10);
+}
+
+.form-album-card .form-control::placeholder {
+    color: var(--muted);
+}
+
+.form-album-card .form-select option {
+    background: var(--card);
+    color: var(--text);
+}
+
+.form-album-card input[type="file"] {
+    padding: 8px 10px;
+}
+
+.form-album-card input[type="file"]::file-selector-button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.form-hint {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.cover-preview {
+    width: 145px;
+    height: 145px;
+    overflow: hidden;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--card-light);
+}
+
+.cover-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 25px;
+    margin-top: 30px;
+    border-top: 1px solid var(--border);
+}
+
+.btn-batal,
+.btn-simpan {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 10px 20px;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .25s;
+}
+
+.btn-batal {
+    color: var(--text);
+    background: var(--card-light);
+    border: 1px solid var(--border);
+}
+
+.btn-batal:hover {
+    color: var(--text);
+    background: var(--border);
+}
+
+.btn-simpan {
+    color: #07121e;
+    background: var(--cyan);
+    border: 1px solid var(--cyan);
+    cursor: pointer;
+}
+
+.btn-simpan:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+.btn-simpan:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.form-album-card ~ .alert,
+.dashboard-content > .alert {
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .form-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .form-heading h2 {
+        font-size: 23px;
+    }
+
+    .form-album-card {
+        padding: 20px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn-batal,
+    .btn-simpan {
+        width: 100%;
+    }
+}
