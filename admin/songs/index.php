@@ -107,7 +107,7 @@ $status = $_GET['status'] ?? '';
                 <span>Kelola Album</span>
             </a>
 
-            <a href="../users.php" class="menu-link">
+            <a href="../users/index.php" class="menu-link">
                 <i class="bi bi-people-fill"></i>
                 <span>Data Pengguna</span>
             </a>

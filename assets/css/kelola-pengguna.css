@@ -1,0 +1,655 @@
+
+/* =========================================
+   RINGKASAN PENGGUNA
+========================================= */
+
+.pengguna-stats {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.icon-blue {
+    background: rgba(67, 184, 255, 0.15);
+    color: #43b8ff;
+}
+
+.icon-green {
+    background: rgba(60, 220, 150, 0.15);
+    color: #3cdc96;
+}
+
+/* =========================================
+   PENCARIAN PENGGUNA
+========================================= */
+
+.pencarian-pengguna {
+    margin-bottom: 20px;
+}
+
+.pencarian-pengguna form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.input-pencarian-pengguna {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 500px;
+    padding: 12px 15px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.input-pencarian-pengguna i {
+    color: var(--muted);
+}
+
+.input-pencarian-pengguna input {
+    width: 100%;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 13px;
+}
+
+.input-pencarian-pengguna input::placeholder {
+    color: var(--muted);
+}
+
+.hapus-pencarian-pengguna {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.tombol-cari-pengguna {
+    padding: 12px 22px;
+    color: #080d1b;
+    background: var(--primary);
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tombol-cari-pengguna:hover {
+    filter: brightness(1.1);
+}
+
+/* =========================================
+   TOMBOL TAMBAH PENGGUNA
+========================================= */
+
+.tombol-tambah-pengguna {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 18px;
+    color: #080d1b;
+    background: var(--primary);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.tombol-tambah-pengguna:hover {
+    color: #080d1b;
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   TABEL PENGGUNA
+========================================= */
+
+.desktop-pengguna {
+    overflow: hidden;
+}
+
+.desktop-pengguna table {
+    min-width: 850px;
+    margin-bottom: 0;
+}
+
+.desktop-pengguna thead th {
+    color: var(--muted);
+    background: var(--card-light);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.desktop-pengguna tbody td {
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding: 15px 14px;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.desktop-pengguna tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.pengguna-cell {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 150px;
+}
+
+.pengguna-cell strong {
+    color: var(--text);
+    font-size: 12px;
+}
+
+.avatar-pengguna {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--primary);
+    background: rgba(67, 184, 255, 0.14);
+    border-radius: 50%;
+    font-size: 17px;
+}
+
+/* =========================================
+   LABEL PERAN
+========================================= */
+
+.label-peran {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.peran-admin {
+    color: #b99aff;
+    background: rgba(169, 135, 255, 0.15);
+}
+
+.peran-user {
+    color: var(--primary);
+    background: rgba(67, 184, 255, 0.15);
+}
+
+/* =========================================
+   TOMBOL AKSI
+========================================= */
+
+.aksi-pengguna {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tombol-edit-pengguna,
+.tombol-hapus-pengguna {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tombol-edit-pengguna {
+    color: var(--primary);
+    background: rgba(67, 184, 255, 0.13);
+}
+
+.tombol-hapus-pengguna {
+    color: #ff6675;
+    background: rgba(255, 85, 100, 0.12);
+}
+
+.tombol-edit-pengguna:hover {
+    background: rgba(67, 184, 255, 0.25);
+}
+
+.tombol-hapus-pengguna:hover {
+    background: rgba(255, 85, 100, 0.23);
+}
+
+.form-hapus-pengguna {
+    margin: 0;
+}
+
+/* =========================================
+   DATA KOSONG
+========================================= */
+
+.empty-data {
+    padding: 50px 15px !important;
+    text-align: center;
+    color: var(--muted) !important;
+}
+
+.empty-data i {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 35px;
+}
+
+.empty-data p {
+    margin: 0;
+}
+
+.mobile-pengguna,
+.mobile-empty-pengguna {
+    display: none;
+}
+
+/* =========================================
+   FORM TAMBAH DAN EDIT PENGGUNA
+========================================= */
+
+.form-pengguna-card {
+    width: 100%;
+    padding: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.judul-form-pengguna {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 27px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ikon-form-pengguna {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--primary);
+    background: rgba(67, 184, 255, 0.14);
+    border-radius: 12px;
+    font-size: 21px;
+}
+
+.judul-form-pengguna h5 {
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.judul-form-pengguna p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+/* SUSUNAN INPUT */
+
+.form-grid-pengguna {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.form-group-pengguna {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.form-group-pengguna label {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group-pengguna input,
+.form-group-pengguna select {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    color: var(--text);
+    background: var(--card-light);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.form-group-pengguna input:focus,
+.form-group-pengguna select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 184, 255, 0.1);
+}
+
+.form-group-pengguna input::placeholder {
+    color: var(--muted);
+}
+
+.form-group-pengguna select option {
+    color: var(--text);
+    background: var(--card);
+}
+
+.form-group-pengguna small {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.form-penuh {
+    grid-column: 1 / -1;
+}
+
+/* PESAN ERROR */
+
+.pesan-error-pengguna {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 15px;
+    margin-bottom: 22px;
+    color: #ff8993;
+    background: rgba(255, 85, 100, 0.1);
+    border: 1px solid rgba(255, 85, 100, 0.2);
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* TOMBOL FORM */
+
+.aksi-form-pengguna {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.tombol-batal-pengguna,
+.tombol-simpan-pengguna {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 9px;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tombol-batal-pengguna {
+    color: var(--muted);
+    background: var(--card-light);
+    border: 1px solid var(--border);
+}
+
+.tombol-simpan-pengguna {
+    color: #080d1b;
+    background: var(--primary);
+}
+
+.tombol-batal-pengguna:hover {
+    color: var(--text);
+    background: #243653;
+}
+
+.tombol-simpan-pengguna:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   TAMPILAN TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+    .pengguna-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* =========================================
+   TAMPILAN HP
+========================================= */
+
+@media (max-width: 768px) {
+
+    .desktop-pengguna {
+        display: none;
+    }
+
+    .mobile-pengguna {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .mobile-pengguna-card {
+        padding: 17px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+    }
+
+    .mobile-pengguna-atas {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .mobile-pengguna-info {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .mobile-avatar-pengguna {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: var(--primary);
+        background: rgba(67, 184, 255, 0.14);
+        border-radius: 50%;
+        font-size: 19px;
+    }
+
+    .mobile-pengguna-nama {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .mobile-pengguna-nama strong {
+        color: var(--text);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .mobile-pengguna-nama span {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .mobile-pengguna-detail {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-pengguna-detail div {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .mobile-pengguna-detail span {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .mobile-pengguna-detail strong {
+        color: var(--text);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .mobile-pengguna-aksi {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .mobile-pengguna-aksi a,
+    .mobile-pengguna-aksi button {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .mobile-pengguna-aksi a {
+        color: var(--primary);
+        background: rgba(67, 184, 255, 0.13);
+    }
+
+    .mobile-pengguna-aksi button {
+        color: #ff6675;
+        background: rgba(255, 85, 100, 0.12);
+    }
+
+    .mobile-empty-pengguna {
+        display: block;
+        padding: 40px 15px;
+        color: var(--muted);
+        text-align: center;
+        background: var(--card);
+        border-radius: 13px;
+    }
+
+    .mobile-empty-pengguna i {
+        font-size: 35px;
+    }
+
+    .mobile-empty-pengguna p {
+        margin: 10px 0 0;
+        font-size: 13px;
+    }
+
+    .form-pengguna-card {
+        padding: 20px;
+    }
+
+    .form-grid-pengguna {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .form-penuh {
+        grid-column: auto;
+    }
+
+    .users-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* =========================================
+   TAMPILAN HP KECIL
+========================================= */
+
+@media (max-width: 576px) {
+
+    .pengguna-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .pencarian-pengguna form {
+        gap: 8px;
+    }
+
+    .input-pencarian-pengguna {
+        min-width: 0;
+        padding: 11px;
+    }
+
+    .input-pencarian-pengguna input {
+        min-width: 0;
+        font-size: 11px;
+    }
+
+    .tombol-cari-pengguna {
+        padding: 11px 14px;
+        font-size: 12px;
+    }
+
+    .mobile-pengguna-atas {
+        align-items: flex-start;
+    }
+
+    .tombol-tambah-pengguna {
+        width: 100%;
+    }
+
+    .aksi-form-pengguna {
+        flex-direction: column-reverse;
+    }
+
+    .tombol-batal-pengguna,
+    .tombol-simpan-pengguna {
+        width: 100%;
+    }
+}

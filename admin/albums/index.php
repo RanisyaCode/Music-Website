@@ -103,7 +103,7 @@ $status = $_GET['status'] ?? '';
                 <span>Kelola Album</span>
             </a>
 
-            <a href="../users.php" class="menu-link">
+            <a href="../users/index.php" class="menu-link">
                 <i class="bi bi-people-fill"></i>
                 <span>Data Pengguna</span>
             </a>
@@ -337,6 +337,10 @@ $status = $_GET['status'] ?? '';
                                 </span>
 
                                 <div class="album-actions">
+                                    <a href="detail.php?id=<?= (int) $album['id']; ?>"
+                                        class="tombol-detail-album">
+                                            <i class="bi bi-eye"></i>
+                                    </a>
 
                                     <a
                                         href="edit.php?id=<?= (int) $album['id'] ?>"
