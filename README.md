@@ -1,1 +1,1 @@
-# Music-Website
+Website musik berbasis web yang dikembangkan secara berkelompok untuk memenuhi tugas Ujian Akhir Semester (UAS). Website ini menyediakan berbagai fitur seperti eksplorasi lagu, informasi artis dan album, pemutar musik, playlist, serta daftar lagu favorit. Terdapat dua hak akses pengguna, yaitu Admin dan User, dengan fitur pengelolaan data musik dan akun pengguna. Proyek ini dikembangkan menggunakan PHP, MySQL, Bootstrap, HTML, CSS, dan JavaScript.
