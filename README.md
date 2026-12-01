@@ -1,0 +1,1 @@
+Website musik berbasis web yang dikembangkan secara berkelompok untuk memenuhi tugas Ujian Akhir Semester (UAS). Terdapat dua hak akses pengguna, yaitu Admin dan User. Proyek ini dikembangkan menggunakan PHP, MySQL, Bootstrap, HTML, CSS, dan JavaScript.
