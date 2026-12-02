@@ -18,6 +18,7 @@ $sql = "
     SELECT
         songs.id,
         songs.title,
+        songs.lyrics,
         songs.duration,
         songs.audio_file,
         songs.cover_image,

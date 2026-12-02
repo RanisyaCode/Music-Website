@@ -3,133 +3,127 @@ session_start();
 
 require_once "../../config/database.php";
 
+// Cek hak akses admin
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header("Location: ../../auth/login.php");
     exit;
 }
 
+// Fungsi untuk mengamankan teks
 function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
 }
 
-$daftarArtis = $conn->query(
-    "SELECT id, artist_name FROM artists ORDER BY artist_name ASC"
-)->fetchAll();
+// Ambil data artis
+$stmtArtis = $conn->prepare("SELECT id, artist_name FROM artists ORDER BY artist_name ASC");
+$stmtArtis->execute();
+$dataArtis = $stmtArtis->fetchAll(PDO::FETCH_ASSOC);
 
-$daftarAlbum = $conn->query(
-    "SELECT id, album_name FROM albums ORDER BY album_name ASC"
-)->fetchAll();
+// Ambil data album
+$stmtAlbum = $conn->prepare("SELECT id, album_name FROM albums ORDER BY album_name ASC");
+$stmtAlbum->execute();
+$dataAlbum = $stmtAlbum->fetchAll(PDO::FETCH_ASSOC);
 
-$pesanError = '';
+$pesan = "";
+$jenisPesan = "";
 
+// Proses tambah lagu
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $judul = trim($_POST['title'] ?? '');
-    $artistId = !empty($_POST['artist_id']) ? (int) $_POST['artist_id'] : null;
-    $albumId = !empty($_POST['album_id']) ? (int) $_POST['album_id'] : null;
-    $durasi = (int) ($_POST['duration'] ?? 0);
+    $lirik = trim($_POST['lyrics'] ?? '');
+    $artis = $_POST['artist_id'] ?? '';
+    $album = !empty($_POST['album_id']) ? $_POST['album_id'] : null;
+    $durasi = trim($_POST['duration'] ?? '');
 
-    $namaAudio = null;
-    $namaCover = null;
+    $audio = $_FILES['audio_file'] ?? null;
+    $cover = $_FILES['cover_image'] ?? null;
 
-    if ($judul === '') {
-        $pesanError = 'Judul lagu wajib diisi.';
-    } elseif ($durasi < 0) {
-        $pesanError = 'Durasi lagu tidak boleh negatif.';
-    } elseif (empty($_FILES['audio_file']['name'])) {
-        $pesanError = 'File audio wajib diunggah.';
-    }
+    $folderAudio = "../../assets/audio/";
+    $folderCover = "../../assets/images/";
 
-    // Memproses file audio
-    if ($pesanError === '') {
-        $fileAudio = $_FILES['audio_file'];
-        $ekstensiAudio = strtolower(pathinfo($fileAudio['name'], PATHINFO_EXTENSION));
-        $ekstensiDiizinkan = ['mp3', 'wav', 'ogg', 'm4a'];
+    $namaAudio = "";
+    $namaCover = "";
 
-        if ($fileAudio['error'] !== UPLOAD_ERR_OK) {
-            $pesanError = 'Terjadi kesalahan saat mengunggah file audio.';
-        } elseif (!in_array($ekstensiAudio, $ekstensiDiizinkan, true)) {
-            $pesanError = 'Format audio harus MP3, WAV, OGG, atau M4A.';
-        } elseif ($fileAudio['size'] > 50 * 1024 * 1024) {
-            $pesanError = 'Ukuran file audio maksimal 50 MB.';
+    if ($judul === '' || $artis === '' || $durasi === '') {
+        $pesan = "Judul, artis, dan durasi wajib diisi.";
+        $jenisPesan = "error";
+    } elseif (!$audio || $audio['error'] !== UPLOAD_ERR_OK) {
+        $pesan = "File audio wajib diunggah.";
+        $jenisPesan = "error";
+    } else {
+        $ekstensiAudio = strtolower(pathinfo($audio['name'], PATHINFO_EXTENSION));
+        $ekstensiDiizinkan = ['mp3', 'wav', 'ogg'];
+
+        if (!in_array($ekstensiAudio, $ekstensiDiizinkan)) {
+            $pesan = "Format audio harus MP3, WAV, atau OGG.";
+            $jenisPesan = "error";
         } else {
-            $namaAudio = bin2hex(random_bytes(16)) . '.' . $ekstensiAudio;
-        }
-    }
+            $namaAudio = uniqid('lagu_', true) . '.' . $ekstensiAudio;
 
-    // Memproses cover lagu
-    if ($pesanError === '' && !empty($_FILES['cover_image']['name'])) {
-        $fileCover = $_FILES['cover_image'];
-        $ekstensiCover = strtolower(pathinfo($fileCover['name'], PATHINFO_EXTENSION));
-        $ekstensiGambarDiizinkan = ['jpg', 'jpeg', 'png', 'webp'];
-
-        if ($fileCover['error'] !== UPLOAD_ERR_OK) {
-            $pesanError = 'Terjadi kesalahan saat mengunggah cover.';
-        } elseif (!in_array($ekstensiCover, $ekstensiGambarDiizinkan, true)) {
-            $pesanError = 'Format cover harus JPG, JPEG, PNG, atau WEBP.';
-        } elseif ($fileCover['size'] > 5 * 1024 * 1024) {
-            $pesanError = 'Ukuran cover maksimal 5 MB.';
-        } elseif (getimagesize($fileCover['tmp_name']) === false) {
-            $pesanError = 'File cover bukan gambar yang valid.';
-        } else {
-            $namaCover = bin2hex(random_bytes(16)) . '.' . $ekstensiCover;
-        }
-    }
-
-    // Menyimpan data dan file
-    if ($pesanError === '') {
-        $folderAudio = "../../assets/music/";
-        $folderCover = "../../assets/images/";
-
-        $lokasiAudio = $folderAudio . $namaAudio;
-        $lokasiCover = $namaCover ? $folderCover . $namaCover : null;
-
-        if (!is_dir($folderAudio)) {
-            mkdir($folderAudio, 0755, true);
-        }
-
-        if (!is_dir($folderCover)) {
-            mkdir($folderCover, 0755, true);
-        }
-
-        if (!move_uploaded_file($fileAudio['tmp_name'], $lokasiAudio)) {
-            $pesanError = 'File audio gagal disimpan.';
-        } elseif ($namaCover && !move_uploaded_file($fileCover['tmp_name'], $lokasiCover)) {
-            if (file_exists($lokasiAudio)) {
-                unlink($lokasiAudio);
+            if (!is_dir($folderAudio)) {
+                mkdir($folderAudio, 0777, true);
             }
 
-            $pesanError = 'Cover lagu gagal disimpan.';
-        } else {
+            if (!move_uploaded_file($audio['tmp_name'], $folderAudio . $namaAudio)) {
+                $pesan = "Gagal mengunggah file audio.";
+                $jenisPesan = "error";
+            }
+        }
+
+        if ($pesan === "") {
+            if ($cover && $cover['error'] === UPLOAD_ERR_OK) {
+                $ekstensiCover = strtolower(pathinfo($cover['name'], PATHINFO_EXTENSION));
+                $coverDiizinkan = ['jpg', 'jpeg', 'png', 'webp'];
+
+                if (!in_array($ekstensiCover, $coverDiizinkan)) {
+                    $pesan = "Format cover harus JPG, JPEG, PNG, atau WEBP.";
+                    $jenisPesan = "error";
+                } else {
+                    $namaCover = uniqid('cover_', true) . '.' . $ekstensiCover;
+
+                    if (!is_dir($folderCover)) {
+                        mkdir($folderCover, 0777, true);
+                    }
+
+                    if (!move_uploaded_file($cover['tmp_name'], $folderCover . $namaCover)) {
+                        $pesan = "Gagal mengunggah cover lagu.";
+                        $jenisPesan = "error";
+                    }
+                }
+            }
+        }
+
+        if ($pesan === "") {
             try {
                 $query = "INSERT INTO songs
-                            (artist_id, album_id, title, duration, audio_file, cover_image)
-                          VALUES
-                            (:artist_id, :album_id, :title, :duration, :audio_file, :cover_image)";
+                    (artist_id, album_id, title, lyrics, duration, audio_file, cover_image)
+                    VALUES
+                    (:artist_id, :album_id, :title, :lyrics, :duration, :audio_file, :cover_image)";
 
                 $stmt = $conn->prepare($query);
-
                 $stmt->execute([
-                    ':artist_id' => $artistId,
-                    ':album_id' => $albumId,
+                    ':artist_id' => $artis,
+                    ':album_id' => $album,
                     ':title' => $judul,
+                    ':lyrics' => $lirik,
                     ':duration' => $durasi,
                     ':audio_file' => $namaAudio,
-                    ':cover_image' => $namaCover
+                    ':cover_image' => $namaCover ?: null
                 ]);
 
                 header("Location: index.php?status=berhasil_tambah");
                 exit;
-
             } catch (PDOException $e) {
-                if (file_exists($lokasiAudio)) {
-                    unlink($lokasiAudio);
+                $pesan = "Gagal menyimpan data lagu.";
+                $jenisPesan = "error";
+
+                if ($namaAudio && file_exists($folderAudio . $namaAudio)) {
+                    unlink($folderAudio . $namaAudio);
                 }
 
-                if ($lokasiCover && file_exists($lokasiCover)) {
-                    unlink($lokasiCover);
+                if ($namaCover && file_exists($folderCover . $namaCover)) {
+                    unlink($folderCover . $namaCover);
                 }
-
-                $pesanError = 'Lagu gagal disimpan ke database.';
             }
         }
     }
@@ -141,177 +135,88 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Tambah Lagu - SONORA</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
+    <link rel="stylesheet" href="../../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../assets/css/bootstrap-icons.css">
     <link rel="stylesheet" href="../../assets/css/admin.css">
     <link rel="stylesheet" href="../../assets/css/kelola-lagu.css">
 </head>
-
 <body>
 
 <div class="admin-wrapper">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-
-        <div class="brand">
-            <div class="brand-icon">
-                <i class="bi bi-soundwave"></i>
-            </div>
-            <span>SONORA</span>
-        </div>
-
-        <div class="sidebar-label">MENU UTAMA</div>
-
-        <nav class="sidebar-menu">
-            <a href="../dashboard.php" class="menu-link">
-                <i class="bi bi-grid"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="index.php" class="menu-link active">
-                <i class="bi bi-music-note-list"></i>
-                <span>Kelola Lagu</span>
-            </a>
-
-            <a href="../artists/index.php" class="menu-link">
-                <i class="bi bi-mic"></i>
-                <span>Kelola Artis</span>
-            </a>
-
-            <a href="../albums.php" class="menu-link">
-                <i class="bi bi-disc"></i>
-                <span>Kelola Album</span>
-            </a>
-
-            <a href="../users.php" class="menu-link">
-                <i class="bi bi-people"></i>
-                <span>Data Pengguna</span>
-            </a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <a href="../../auth/logout.php" class="menu-link logout-link" id="logoutButton">
-                <i class="bi bi-box-arrow-left"></i>
-                <span>Keluar</span>
-            </a>
-        </div>
-
-    </aside>
+    <?php include "../../includes/sidebar_admin.php"; ?>
 
     <!-- KONTEN UTAMA -->
     <main class="main-content">
 
-        <!-- TOPBAR -->
-        <header class="topbar">
+        <div class="dashboard-content">
 
-            <div class="topbar-left">
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
-
-                <div class="breadcrumb-text">
-                    Kelola Lagu / Tambah Lagu
-                </div>
-            </div>
-
-            <div class="topbar-right">
-                <div class="admin-status">
-                    <span class="status-dot"></span>
-                    Administrator
-                </div>
-
-                <div class="topbar-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-            </div>
-
-        </header>
-
-        <!-- ISI HALAMAN -->
-        <section class="dashboard-content">
-
-            <div class="welcome-section">
-                <div>
-                    <span class="welcome-date">MANAJEMEN MUSIK</span>
-                    <h2>Tambah Lagu</h2>
-                    <p>Tambahkan lagu baru ke dalam koleksi musik SONORA.</p>
-                </div>
-            </div>
-
-            <!-- FORM LAGU -->
             <div class="form-lagu-card">
 
                 <div class="form-lagu-heading">
                     <div>
-                        <h4>Informasi Lagu</h4>
-                        <p>Lengkapi informasi lagu yang ingin ditambahkan.</p>
+                        <h2>Tambah Lagu</h2>
+                        <p>Tambahkan lagu baru ke dalam koleksi SONORA.</p>
                     </div>
-
-                    <a href="index.php" class="tombol-kembali-lagu">
+                    <a href="index.php" class="tombol-kembali">
                         <i class="bi bi-arrow-left"></i>
                         Kembali
                     </a>
                 </div>
 
-                <?php if ($pesanError !== ''): ?>
-                    <div
-                        id="pesanErrorLagu"
-                        data-pesan="<?= aman($pesanError) ?>"
-                        hidden
-                    ></div>
+                <?php if ($pesan !== "") : ?>
+                    <div class="alert alert-danger">
+                        <?= aman($pesan); ?>
+                    </div>
                 <?php endif; ?>
 
-                <form method="POST" enctype="multipart/form-data">
+                <form action="" method="POST" enctype="multipart/form-data">
 
-                    <!-- INFORMASI DASAR -->
+                    <!-- INFORMASI LAGU -->
                     <div class="bagian-form-lagu">
-                        <div class="judul-bagian-lagu">
-                            <span class="ikon-bagian-lagu">
-                                <i class="bi bi-music-note-beamed"></i>
-                            </span>
-
-                            <div>
-                                <h5>Informasi Dasar</h5>
-                                <p>Masukkan detail lagu terlebih dahulu.</p>
-                            </div>
-                        </div>
+                        <h3 class="judul-bagian-lagu">Informasi Lagu</h3>
 
                         <div class="kelompok-input-lagu">
-                            <label for="title">
-                                Judul Lagu <span>*</span>
-                            </label>
-
+                            <label for="title">Judul Lagu</label>
                             <input
                                 type="text"
                                 id="title"
                                 name="title"
-                                placeholder="Contoh: Sampai Jadi Debu"
-                                maxlength="150"
+                                placeholder="Masukkan judul lagu"
                                 value="<?= aman($_POST['title'] ?? '') ?>"
                                 required
                             >
+                        </div>
+
+                        <div class="kelompok-input-lagu">
+                            <label for="lyrics">Lirik Lagu</label>
+
+                            <textarea
+                                id="lyrics"
+                                name="lyrics"
+                                rows="8"
+                                placeholder="Masukkan lirik lagu di sini..."
+                            ><?= aman($_POST['lyrics'] ?? '') ?></textarea>
+
+                            <small>Bagian lirik boleh dikosongkan.</small>
                         </div>
 
                         <div class="kisi-input-lagu">
 
                             <div class="kelompok-input-lagu">
                                 <label for="artist_id">Artis</label>
-
-                                <select id="artist_id" name="artist_id">
+                                <select name="artist_id" id="artist_id" required>
                                     <option value="">Pilih Artis</option>
 
-                                    <?php foreach ($daftarArtis as $artis): ?>
+                                    <?php foreach ($dataArtis as $artisItem) : ?>
                                         <option
-                                            value="<?= (int) $artis['id'] ?>"
-                                            <?= (($_POST['artist_id'] ?? '') == $artis['id']) ? 'selected' : '' ?>
+                                            value="<?= $artisItem['id']; ?>"
+                                            <?= (($_POST['artist_id'] ?? '') == $artisItem['id']) ? 'selected' : ''; ?>
                                         >
-                                            <?= aman($artis['artist_name']) ?>
+                                            <?= aman($artisItem['artist_name']); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -319,122 +224,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             <div class="kelompok-input-lagu">
                                 <label for="album_id">Album</label>
-
-                                <select id="album_id" name="album_id">
+                                <select name="album_id" id="album_id">
                                     <option value="">Tanpa Album</option>
 
-                                    <?php foreach ($daftarAlbum as $album): ?>
+                                    <?php foreach ($dataAlbum as $albumItem) : ?>
                                         <option
-                                            value="<?= (int) $album['id'] ?>"
-                                            <?= (($_POST['album_id'] ?? '') == $album['id']) ? 'selected' : '' ?>
+                                            value="<?= $albumItem['id']; ?>"
+                                            <?= (($_POST['album_id'] ?? '') == $albumItem['id']) ? 'selected' : ''; ?>
                                         >
-                                            <?= aman($album['album_name']) ?>
+                                            <?= aman($albumItem['album_name']); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
 
+                            <div class="kelompok-input-lagu">
+                                <label for="duration">Durasi</label>
+                                <input
+                                    type="text"
+                                    id="duration"
+                                    name="duration"
+                                    placeholder="Contoh: 03:45"
+                                    value="<?= aman($_POST['duration'] ?? '') ?>"
+                                    required
+                                >
+                            </div>
+
                         </div>
-
-                        <div class="kelompok-input-lagu">
-                            <label for="duration">Durasi Lagu (detik)</label>
-
-                            <input
-                                type="number"
-                                id="duration"
-                                name="duration"
-                                min="0"
-                                placeholder="Contoh: 240"
-                                value="<?= aman($_POST['duration'] ?? '0') ?>"
-                            >
-
-                            <small>
-                                <i class="bi bi-info-circle"></i>
-                                Contoh: 240 detik sama dengan 4 menit.
-                            </small>
-                        </div>
-
                     </div>
 
                     <!-- FILE LAGU -->
                     <div class="bagian-form-lagu">
-
-                        <div class="judul-bagian-lagu">
-                            <span class="ikon-bagian-lagu">
-                                <i class="bi bi-cloud-arrow-up"></i>
-                            </span>
-
-                            <div>
-                                <h5>File Lagu dan Cover</h5>
-                                <p>Unggah file audio dan gambar sampul lagu.</p>
-                            </div>
-                        </div>
+                        <h3 class="judul-bagian-lagu">File Lagu</h3>
 
                         <div class="kelompok-input-lagu">
-                            <label for="audio_file">
-                                File Audio <span>*</span>
-                            </label>
-
+                            <label for="audio_file">File Audio</label>
                             <input
                                 type="file"
                                 id="audio_file"
                                 name="audio_file"
-                                accept=".mp3,.wav,.ogg,.m4a,audio/*"
+                                accept=".mp3,.wav,.ogg"
                                 required
                             >
-
-                            <small>
-                                Format MP3, WAV, OGG, atau M4A. Maksimal 50 MB.
-                            </small>
+                            <small>Format yang diperbolehkan: MP3, WAV, dan OGG.</small>
                         </div>
 
                         <div class="kelompok-input-lagu">
                             <label for="cover_image">Cover Lagu</label>
-
                             <input
                                 type="file"
                                 id="cover_image"
                                 name="cover_image"
-                                accept=".jpg,.jpeg,.png,.webp,image/*"
+                                accept=".jpg,.jpeg,.png,.webp"
                             >
-
-                            <small>
-                                Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
-                            </small>
+                            <small>Format JPG, JPEG, PNG, atau WEBP. Cover boleh dikosongkan.</small>
                         </div>
-
                     </div>
 
-                    <!-- TOMBOL AKSI -->
+                    <!-- TOMBOL -->
                     <div class="aksi-form-lagu">
-                        <a href="index.php" class="tombol-batal-lagu">
-                            Batal
-                        </a>
+                        <a href="index.php" class="tombol-batal-lagu">Batal</a>
 
                         <button type="submit" class="tombol-simpan-lagu">
-                            <i class="bi bi-check2-circle"></i>
+                            <i class="bi bi-plus-lg"></i>
                             Simpan Lagu
                         </button>
                     </div>
 
                 </form>
-
             </div>
 
-            <footer class="dashboard-footer">
-                <span>© <?= date('Y') ?> SONORA Music Website</span>
-                <span>Dibuat untuk pecinta musik</span>
-            </footer>
-
-        </section>
-
+        </div>
     </main>
-
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="../../assets/js/bootstrap.bundle.min.js"></script>
 <script src="../../assets/js/admin.js"></script>
-<script src="../../assets/js/kelola-lagu.js"></script>
 
 </body>
 </html>
