@@ -85,3 +85,55 @@ if (pesanErrorArtis) {
         color: '#ffffff'
     });
 }
+
+// KONFIRMASI PERSETUJUAN DAN PENOLAKAN ARTIS
+document.querySelectorAll(".form-konfirmasi-status").forEach((form) => {
+
+    form.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        const judul = this.dataset.judul;
+        const pesan = this.dataset.pesan;
+        const tombolSetuju = this.action.includes("approve.php");
+
+        Swal.fire({
+            title: judul,
+            text: pesan,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: tombolSetuju ? "Ya, Setujui" : "Ya, Tolak",
+            cancelButtonText: "Batal",
+            reverseButtons: true,
+            background: "#111c30",
+            color: "#f4f7ff",
+            confirmButtonColor: tombolSetuju ? "#1b9b68" : "#d94b4b",
+            cancelButtonColor: "#34445f"
+        }).then((hasil) => {
+
+            if (hasil.isConfirmed) {
+
+                Swal.fire({
+                    title: "Sedang Memproses...",
+                    text: "Mohon tunggu sebentar.",
+                    background: "#111c30",
+                    color: "#f4f7ff",
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                setTimeout(() => {
+                    form.submit();
+                }, 300);
+
+            }
+
+        });
+
+    });
+
+});

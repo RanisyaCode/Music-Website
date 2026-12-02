@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -10,40 +9,67 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     exit;
 }
 
-$adminName = $_SESSION['name'] ?? 'Administrator';
 $kataKunci = trim($_GET['cari'] ?? '');
 
-// Ambil data artis
-$sql = "SELECT * FROM artists";
-
-if ($kataKunci !== '') {
-    $sql .= " WHERE artist_name LIKE :cari";
-}
-
-$sql .= " ORDER BY id DESC";
+// Ambil seluruh data artis
+$sql = "
+    SELECT *
+    FROM artists
+    WHERE artist_name LIKE :cari
+    ORDER BY
+        CASE
+            WHEN status = 'menunggu' THEN 1
+            WHEN status = 'disetujui' THEN 2
+            WHEN status = 'ditolak' THEN 3
+            ELSE 4
+        END,
+        id DESC
+";
 
 $stmt = $conn->prepare($sql);
+$stmt->execute([
+    ':cari' => '%' . $kataKunci . '%'
+]);
 
-if ($kataKunci !== '') {
-    $stmt->bindValue(':cari', '%' . $kataKunci . '%');
-}
+$daftarArtis = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$stmt->execute();
-$daftarArtis = $stmt->fetchAll();
+// Hitung jumlah artis berdasarkan status
+$totalArtis = (int) $conn->query("
+    SELECT COUNT(*) FROM artists
+")->fetchColumn();
 
-// Hitung total artis
-$totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
+$totalMenunggu = (int) $conn->query("
+    SELECT COUNT(*) FROM artists
+    WHERE status = 'menunggu' AND user_id IS NOT NULL
+")->fetchColumn();
+
+$totalDisetujui = (int) $conn->query("
+    SELECT COUNT(*) FROM artists
+    WHERE status = 'disetujui'
+")->fetchColumn();
+
+$totalDitolak = (int) $conn->query("
+    SELECT COUNT(*) FROM artists
+    WHERE status = 'ditolak'
+")->fetchColumn();
+
+// Pesan setelah aksi
+$pesan = $_GET['pesan'] ?? '';
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Kelola Artis | SONORA</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../../assets/css/admin.css">
@@ -108,6 +134,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
     </aside>
 
+
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
@@ -145,6 +172,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
         </header>
 
+
         <!-- CONTENT -->
         <section class="dashboard-content">
 
@@ -160,8 +188,8 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                     <h1>Kelola Artis</h1>
 
                     <p>
-                        Atur informasi dan daftar artis yang tersedia
-                        di dalam koleksi musik SONORA.
+                        Kelola informasi artis dan persetujuan
+                        pendaftaran artis di SONORA.
                     </p>
                 </div>
 
@@ -172,12 +200,13 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
             </div>
 
+
             <!-- RINGKASAN -->
             <div class="section-heading">
 
                 <div>
                     <h5>Ringkasan Artis</h5>
-                    <p>Informasi jumlah artis yang tersimpan.</p>
+                    <p>Informasi jumlah artis berdasarkan status pendaftaran.</p>
                 </div>
 
                 <span class="update-label">
@@ -187,8 +216,10 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
             </div>
 
+
             <div class="stats-grid">
 
+                <!-- TOTAL ARTIS -->
                 <div class="stat-card">
 
                     <div class="stat-top">
@@ -196,7 +227,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                             <i class="bi bi-mic-fill"></i>
                         </div>
 
-                        <span class="stat-tag">Artis</span>
+                        <span class="stat-tag">Total</span>
                     </div>
 
                     <h2><?= number_format($totalArtis) ?></h2>
@@ -210,14 +241,84 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
                 </div>
 
+
+                <!-- MENUNGGU -->
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <div class="stat-icon icon-orange">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+
+                        <span class="stat-tag">Menunggu</span>
+                    </div>
+
+                    <h2><?= number_format($totalMenunggu) ?></h2>
+
+                    <p>Menunggu persetujuan</p>
+
+                    <div class="stat-bottom">
+                        <i class="bi bi-hourglass-split"></i>
+                        Pendaftaran baru
+                    </div>
+
+                </div>
+
+
+                <!-- DISETUJUI -->
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <div class="stat-icon icon-blue">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+
+                        <span class="stat-tag">Disetujui</span>
+                    </div>
+
+                    <h2><?= number_format($totalDisetujui) ?></h2>
+
+                    <p>Artis aktif</p>
+
+                    <div class="stat-bottom">
+                        <i class="bi bi-patch-check-fill"></i>
+                        Dapat mengelola lagu
+                    </div>
+
+                </div>
+
+
+                <!-- DITOLAK -->
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <div class="stat-icon icon-red">
+                            <i class="bi bi-x-circle-fill"></i>
+                        </div>
+
+                        <span class="stat-tag">Ditolak</span>
+                    </div>
+
+                    <h2><?= number_format($totalDitolak) ?></h2>
+
+                    <p>Pendaftaran ditolak</p>
+
+                    <div class="stat-bottom">
+                        <i class="bi bi-info-circle"></i>
+                        Tidak dapat masuk
+                    </div>
+
+                </div>
+
             </div>
+
 
             <!-- DAFTAR ARTIS -->
             <div class="section-heading users-heading">
 
                 <div>
                     <h5>Daftar Artis</h5>
-                    <p>Kelola seluruh informasi artis musik.</p>
+                    <p>Kelola informasi dan status pendaftaran artis.</p>
                 </div>
 
                 <a href="add.php" class="tombol-tambah-artis">
@@ -227,12 +328,14 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
             </div>
 
+
             <!-- PENCARIAN -->
             <div class="pencarian-artis">
 
                 <form action="" method="GET">
 
                     <div class="input-pencarian-artis">
+
                         <i class="bi bi-search"></i>
 
                         <input
@@ -258,6 +361,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
             </div>
 
+
             <!-- TABEL DESKTOP -->
             <div class="table-card desktop-artis">
 
@@ -270,6 +374,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                                 <th>No.</th>
                                 <th>Artis</th>
                                 <th>Biografi</th>
+                                <th>Status</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -284,6 +389,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
                                     <td><?= $nomor + 1 ?></td>
 
+                                    <!-- IDENTITAS ARTIS -->
                                     <td>
                                         <div class="artis-cell">
 
@@ -310,6 +416,8 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                                         </div>
                                     </td>
 
+
+                                    <!-- BIOGRAFI -->
                                     <td>
                                         <span class="teks-biografi-artis">
                                             <?= !empty($artis['bio'])
@@ -318,34 +426,106 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                                         </span>
                                     </td>
 
+
+                                    <!-- STATUS -->
+                                    <td>
+
+                                        <?php if ($artis['status'] === 'menunggu'): ?>
+
+                                            <span class="status-artis status-menunggu">
+                                                <i class="bi bi-clock"></i>
+                                                Menunggu
+                                            </span>
+
+                                        <?php elseif ($artis['status'] === 'disetujui'): ?>
+
+                                            <span class="status-artis status-disetujui">
+                                                <i class="bi bi-check-circle"></i>
+                                                Disetujui
+                                            </span>
+
+                                        <?php else: ?>
+
+                                            <span class="status-artis status-ditolak">
+                                                <i class="bi bi-x-circle"></i>
+                                                Ditolak
+                                            </span>
+
+                                        <?php endif; ?>
+
+                                    </td>
+
+
+                                    <!-- AKSI -->
                                     <td>
                                         <div class="aksi-artis">
 
-                                            <a
-                                                href="edit.php?id=<?= $artis['id'] ?>"
+                                            <?php if (!empty($artis['user_id'])): ?>
+
+                                                <?php if ($artis['status'] !== 'disetujui'): ?>
+
+                                                    <form action="approve.php"
+                                                        method="POST"
+                                                        class="form-konfirmasi-status"
+                                                        data-judul="Setujui pendaftaran artis?"
+                                                        data-pesan="Artis ini akan mendapatkan akses ke dashboard Artis SONORA.">
+
+                                                        <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
+
+                                                        <button type="submit"
+                                                                class="tombol-setujui-artis"
+                                                                title="Setujui artis">
+                                                            <i class="bi bi-check-lg"></i>
+                                                        </button>
+
+                                                    </form>
+
+                                                <?php endif; ?>
+
+
+                                                <?php if ($artis['status'] !== 'ditolak'): ?>
+
+                                                    <form action="reject.php"
+                                                        method="POST"
+                                                        class="form-konfirmasi-status"
+                                                        data-judul="Tolak pendaftaran artis?"
+                                                        data-pesan="Artis ini tidak akan dapat masuk ke dashboard Artis SONORA.">
+
+                                                        <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
+
+                                                        <button type="submit"
+                                                                class="tombol-tolak-artis"
+                                                                title="Tolak artis">
+                                                            <i class="bi bi-x-lg"></i>
+                                                        </button>
+
+                                                    </form>
+
+                                                <?php endif; ?>
+
+                                            <?php else: ?>
+
+                                                <a href="edit.php?id=<?= (int) $artis['id'] ?>"
                                                 class="tombol-edit-artis"
-                                                title="Edit artis"
-                                            >
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
+                                                title="Edit artis">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
 
-                                            <form action="delete.php" method="POST" class="form-hapus-artis">
+                                                <form action="delete.php"
+                                                    method="POST"
+                                                    class="form-hapus-artis">
 
-                                                <input
-                                                    type="hidden"
-                                                    name="id"
-                                                    value="<?= $artis['id'] ?>"
-                                                >
+                                                    <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
 
-                                                <button
-                                                    type="submit"
-                                                    class="tombol-hapus-artis"
-                                                    title="Hapus artis"
-                                                >
-                                                    <i class="bi bi-trash3"></i>
-                                                </button>
+                                                    <button type="submit"
+                                                            class="tombol-hapus-artis"
+                                                            title="Hapus artis">
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
 
-                                            </form>
+                                                </form>
+
+                                            <?php endif; ?>
 
                                         </div>
                                     </td>
@@ -357,8 +537,9 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                         <?php else: ?>
 
                             <tr>
-                                <td colspan="4" class="empty-data">
+                                <td colspan="5" class="empty-data">
                                     <i class="bi bi-mic"></i>
+
                                     <p>
                                         <?= $kataKunci !== ''
                                             ? 'Artis tidak ditemukan.'
@@ -375,6 +556,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
                 </div>
 
+
                 <div class="table-footer">
 
                     <span>
@@ -389,6 +571,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                 </div>
 
             </div>
+
 
             <!-- TAMPILAN MOBILE -->
             <div class="mobile-artis">
@@ -435,7 +618,41 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
                             </div>
 
+
+                            <!-- STATUS MOBILE -->
+                            <div class="mobile-status-artis">
+
+                                <span>Status</span>
+
+                                <?php if ($artis['status'] === 'menunggu'): ?>
+
+                                    <span class="status-artis status-menunggu">
+                                        <i class="bi bi-clock"></i>
+                                        Menunggu
+                                    </span>
+
+                                <?php elseif ($artis['status'] === 'disetujui'): ?>
+
+                                    <span class="status-artis status-disetujui">
+                                        <i class="bi bi-check-circle"></i>
+                                        Disetujui
+                                    </span>
+
+                                <?php else: ?>
+
+                                    <span class="status-artis status-ditolak">
+                                        <i class="bi bi-x-circle"></i>
+                                        Ditolak
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </div>
+
+
+                            <!-- BIOGRAFI -->
                             <div class="mobile-artis-bio">
+
                                 <span>Biografi</span>
 
                                 <p>
@@ -443,29 +660,73 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                                         ? htmlspecialchars(mb_strimwidth($artis['bio'], 0, 120, '...'))
                                         : 'Belum ada biografi.' ?>
                                 </p>
+
                             </div>
 
+
+                            <!-- AKSI MOBILE -->
                             <div class="mobile-artis-aksi">
 
-                                <a href="edit.php?id=<?= $artis['id'] ?>">
-                                    <i class="bi bi-pencil-square"></i>
-                                    Edit
-                                </a>
+                                <?php if (!empty($artis['user_id'])): ?>
 
-                                <form action="delete.php" method="POST" class="form-hapus-artis">
+                                    <?php if ($artis['status'] !== 'disetujui'): ?>
 
-                                    <input
-                                        type="hidden"
-                                        name="id"
-                                        value="<?= $artis['id'] ?>"
-                                    >
+                                        <form action="approve.php"
+                                            method="POST"
+                                            class="form-konfirmasi-status"
+                                            data-judul="Setujui pendaftaran artis?"
+                                            data-pesan="Artis ini akan mendapatkan akses ke dashboard Artis SONORA.">
 
-                                    <button type="submit">
-                                        <i class="bi bi-trash3"></i>
-                                        Hapus
-                                    </button>
+                                            <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
 
-                                </form>
+                                            <button type="submit" class="tombol-setujui-artis">
+                                                <i class="bi bi-check-lg"></i>
+                                                Setujui
+                                            </button>
+
+                                        </form>
+
+                                    <?php endif; ?>
+
+
+                                    <?php if ($artis['status'] !== 'ditolak'): ?>
+
+                                        <form action="reject.php"
+                                            method="POST"
+                                            class="form-konfirmasi-status"
+                                            data-judul="Tolak pendaftaran artis?"
+                                            data-pesan="Artis ini tidak akan dapat masuk ke dashboard Artis SONORA.">
+
+                                            <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
+
+                                            <button type="submit" class="tombol-tolak-artis">
+                                                <i class="bi bi-x-lg"></i>
+                                                Tolak
+                                            </button>
+
+                                        </form>
+
+                                    <?php endif; ?>
+
+                                <?php else: ?>
+
+                                    <a href="edit.php?id=<?= (int) $artis['id'] ?>">
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit
+                                    </a>
+
+                                    <form action="delete.php" method="POST" class="form-hapus-artis">
+
+                                        <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
+
+                                        <button type="submit">
+                                            <i class="bi bi-trash3"></i>
+                                            Hapus
+                                        </button>
+
+                                    </form>
+
+                                <?php endif; ?>
 
                             </div>
 
@@ -483,6 +744,7 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
                 <?php endif; ?>
 
             </div>
+
 
             <!-- FOOTER -->
             <footer class="dashboard-footer">
@@ -504,9 +766,54 @@ $totalArtis = (int) $conn->query("SELECT COUNT(*) FROM artists")->fetchColumn();
 
 </div>
 
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script src="../../assets/js/admin.js"></script>
 <script src="../../assets/js/kelola-artis.js"></script>
 
+<?php if ($pesan === 'berhasil_disetujui'): ?>
+
+<script>
+    Swal.fire({
+        icon: "success",
+        title: "Pendaftaran Disetujui!",
+        text: "Artis berhasil disetujui dan sekarang dapat mengakses dashboard.",
+        background: "#111c30",
+        color: "#f4f7ff",
+        confirmButtonColor: "#1b9b68",
+        confirmButtonText: "Oke"
+    });
+</script>
+
+<?php elseif ($pesan === 'berhasil_ditolak'): ?>
+
+<script>
+    Swal.fire({
+        icon: "success",
+        title: "Pendaftaran Ditolak!",
+        text: "Status pendaftaran artis berhasil diubah.",
+        background: "#111c30",
+        color: "#f4f7ff",
+        confirmButtonColor: "#477cff",
+        confirmButtonText: "Oke"
+    });
+</script>
+
+<?php elseif ($pesan === 'gagal'): ?>
+
+<script>
+    Swal.fire({
+        icon: "error",
+        title: "Gagal Memproses!",
+        text: "Terjadi kesalahan saat mengubah status artis.",
+        background: "#111c30",
+        color: "#f4f7ff",
+        confirmButtonColor: "#d94b4b",
+        confirmButtonText: "Tutup"
+    });
+</script>
+
+<?php endif; ?>
 </body>
 </html>

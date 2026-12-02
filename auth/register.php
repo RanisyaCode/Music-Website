@@ -1,9 +1,19 @@
+
 <?php
 session_start();
 require_once "../config/database.php";
 
+// Jika sudah login, arahkan sesuai role
 if (isset($_SESSION['user_id'])) {
-    header("Location: ../index.php");
+
+    if ($_SESSION['role'] === 'admin') {
+        header("Location: ../admin/dashboard.php");
+    } elseif ($_SESSION['role'] === 'artist') {
+        header("Location: ../artist/dashboard.php");
+    } else {
+        header("Location: ../user/dashboard.php");
+    }
+
     exit;
 }
 
@@ -12,16 +22,35 @@ $success = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
+    // Ambil data formulir
     $name = trim($_POST['name'] ?? "");
     $username = trim($_POST['username'] ?? "");
     $email = trim($_POST['email'] ?? "");
     $password = $_POST['password'] ?? "";
     $confirm_password = $_POST['confirm_password'] ?? "";
+    $role = $_POST['role'] ?? "user";
 
-    if ($name === "" || $username === "" || $email === "" ||
-        $password === "" || $confirm_password === "") {
+    $artist_name = trim($_POST['artist_name'] ?? "");
+    $bio = trim($_POST['bio'] ?? "");
+
+    $nama_foto = null;
+    $lokasi_foto = null;
+
+    // Validasi data umum
+    if (
+        $name === "" || $username === "" || $email === "" ||
+        $password === "" || $confirm_password === ""
+    ) {
 
         $error = "Semua kolom wajib diisi.";
+
+    } elseif (!in_array($role, ['user', 'artist'], true)) {
+
+        $error = "Jenis akun tidak valid.";
+
+    } elseif ($role === 'artist' && $artist_name === "") {
+
+        $error = "Nama panggung wajib diisi.";
 
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
@@ -37,39 +66,153 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } else {
 
-        // Periksa apakah username atau email sudah digunakan
+        // Periksa username dan email
         $check = $conn->prepare(
-            "SELECT id FROM users WHERE username = ? OR email = ?"
+            "SELECT id FROM users
+             WHERE username = ? OR email = ?
+             LIMIT 1"
         );
 
         $check->execute([$username, $email]);
+        $akun_lama = $check->fetch();
 
-        if ($check->rowCount() > 0) {
+        if ($akun_lama) {
 
             $error = "Username atau email sudah terdaftar.";
 
         } else {
 
-            // Enkripsi password
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+            // Proses foto hanya untuk pendaftaran Artis
+            if ($role === 'artist' &&
+                isset($_FILES['image']) &&
+                $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE
+            ) {
 
-            // Role pendaftaran otomatis menjadi user
-            $role = "user";
+                if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
 
-            $query = $conn->prepare(
-                "INSERT INTO users (name, username, email, password, role)
-                 VALUES (?, ?, ?, ?, ?)"
-            );
+                    $error = "Foto profil gagal diunggah.";
 
-            $query->execute([
-                $name,
-                $username,
-                $email,
-                $hashed_password,
-                $role
-            ]);
+                } elseif ($_FILES['image']['size'] > 2 * 1024 * 1024) {
 
-            $success = "Pendaftaran berhasil! Silakan masuk ke akunmu.";
+                    $error = "Ukuran foto maksimal 2 MB.";
+
+                } else {
+
+                    $info_foto = getimagesize($_FILES['image']['tmp_name']);
+
+                    if ($info_foto === false) {
+
+                        $error = "File harus berupa gambar.";
+
+                    } else {
+
+                        $tipe_foto = $info_foto['mime'];
+
+                        $daftar_tipe = [
+                            'image/jpeg' => 'jpg',
+                            'image/png' => 'png',
+                            'image/webp' => 'webp'
+                        ];
+
+                        if (!isset($daftar_tipe[$tipe_foto])) {
+
+                            $error = "Format foto harus JPG, PNG, atau WEBP.";
+
+                        } else {
+
+                            $nama_foto = "artis_" . bin2hex(random_bytes(8))
+                                . "." . $daftar_tipe[$tipe_foto];
+
+                            $lokasi_foto = "../assets/images/" . $nama_foto;
+                        }
+                    }
+                }
+            }
+
+            // Simpan akun jika tidak ada error
+            if ($error === "") {
+
+                try {
+
+                    $conn->beginTransaction();
+
+                    // Enkripsi password
+                    $password_hash = password_hash(
+                        $password,
+                        PASSWORD_DEFAULT
+                    );
+
+                    // Simpan akun pengguna
+                    $query_user = $conn->prepare(
+                        "INSERT INTO users
+                        (name, username, email, password, role)
+                        VALUES (?, ?, ?, ?, ?)"
+                    );
+
+                    $query_user->execute([
+                        $name,
+                        $username,
+                        $email,
+                        $password_hash,
+                        $role
+                    ]);
+
+                    // Ambil ID akun yang baru dibuat
+                    $user_id = $conn->lastInsertId();
+
+                    // Jika memilih Artis
+                    if ($role === 'artist') {
+
+                        // Pindahkan foto ke folder images
+                        if ($nama_foto !== null) {
+
+                            if (!move_uploaded_file(
+                                $_FILES['image']['tmp_name'],
+                                $lokasi_foto
+                            )) {
+                                throw new Exception("Foto gagal disimpan.");
+                            }
+                        }
+
+                        // Simpan profil Artis dengan status menunggu
+                        $query_artis = $conn->prepare(
+                            "INSERT INTO artists
+                            (user_id, artist_name, bio, image, status)
+                            VALUES (?, ?, ?, ?, 'menunggu')"
+                        );
+
+                        $query_artis->execute([
+                            $user_id,
+                            $artist_name,
+                            $bio !== "" ? $bio : null,
+                            $nama_foto
+                        ]);
+
+                        $pesan = "Pendaftaran berhasil! Akun Artis kamu sedang menunggu persetujuan Admin.";
+
+                    } else {
+
+                        $pesan = "Pendaftaran berhasil! Silakan masuk ke akunmu.";
+                    }
+
+                    $conn->commit();
+
+                    $success = $pesan;
+
+                } catch (Exception $e) {
+
+                    if ($conn->inTransaction()) {
+                        $conn->rollBack();
+                    }
+
+                    // Hapus foto jika penyimpanan gagal
+                    if ($lokasi_foto !== null && file_exists($lokasi_foto)) {
+                        unlink($lokasi_foto);
+                    }
+
+                    $error = "Pendaftaran gagal. Silakan coba kembali.";
+                }
+            }
         }
     }
 }
@@ -101,6 +244,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="auth-container">
 
         <div class="auth-info">
+
             <span class="auth-label">MULAI PERJALANAN MUSIKMU</span>
 
             <h1>
@@ -116,8 +260,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div class="auth-decoration">
                 <i class="bi bi-vinyl"></i>
             </div>
-        </div>
 
+        </div>
 
         <div class="auth-form-wrapper">
 
@@ -143,12 +287,38 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="">
+                <form method="POST" action="" enctype="multipart/form-data">
 
+                    <!-- PILIH JENIS AKUN -->
+                    <div class="form-group">
+                        <label>Daftar Sebagai</label>
+
+                        <div class="input-wrapper pilihan-jenis-akun">
+                            <i class="bi bi-person-badge"></i>
+
+                            <select name="role" id="jenis-akun" required>
+                                <option value="user"
+                                    <?= ($_POST['role'] ?? 'user') === 'user' ? 'selected' : '' ?>>
+                                    User
+                                </option>
+
+                                <option value="artist"
+                                    <?= ($_POST['role'] ?? '') === 'artist' ? 'selected' : '' ?>>
+                                    Artis
+                                </option>
+                            </select>
+
+                            <i class="bi bi-chevron-down ikon-panah"></i>
+                        </div>
+                    </div>
+
+                    <!-- DATA AKUN -->
                     <div class="form-group">
                         <label>Nama Lengkap</label>
+
                         <div class="input-wrapper">
                             <i class="bi bi-person"></i>
+
                             <input
                                 type="text"
                                 name="name"
@@ -161,22 +331,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     <div class="form-group">
                         <label>Username</label>
+
                         <div class="input-wrapper">
                             <i class="bi bi-at"></i>
+
                             <input
                                 type="text"
                                 name="username"
                                 placeholder="Buat username"
                                 value="<?= htmlspecialchars($_POST['username'] ?? '') ?>"
                                 maxlength="50"
+                                autocomplete="off"
                                 required>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label>Email</label>
+
                         <div class="input-wrapper">
                             <i class="bi bi-envelope"></i>
+
                             <input
                                 type="email"
                                 name="email"
@@ -187,10 +362,64 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         </div>
                     </div>
 
+                    <!-- DATA TAMBAHAN ARTIS -->
+                    <div id="form-data-artis" hidden>
+
+                        <div class="form-group">
+                            <label>Nama Panggung</label>
+
+                            <div class="input-wrapper">
+                                <i class="bi bi-mic"></i>
+
+                                <input
+                                    type="text"
+                                    name="artist_name"
+                                    id="nama-panggung"
+                                    placeholder="Masukkan nama panggung"
+                                    maxlength="100"
+                                    value="<?= htmlspecialchars($_POST['artist_name'] ?? '') ?>">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Bio Artis</label>
+
+                            <textarea
+                                name="bio"
+                                class="form-control"
+                                rows="4"
+                                maxlength="2000"
+                                placeholder="Ceritakan sedikit tentang dirimu dan musikmu..."><?= htmlspecialchars($_POST['bio'] ?? '') ?></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Foto Profil</label>
+
+                            <input
+                                type="file"
+                                name="image"
+                                class="form-control"
+                                accept=".jpg,.jpeg,.png,.webp">
+
+                            <small class="keterangan-form">
+                                Format JPG, PNG, atau WEBP. Maksimal 2 MB.
+                            </small>
+                        </div>
+
+                        <div class="info-pendaftaran-artis">
+                            <i class="bi bi-info-circle"></i>
+                            Pendaftaran Artis akan diperiksa dan disetujui oleh Admin terlebih dahulu.
+                        </div>
+
+                    </div>
+
+                    <!-- PASSWORD -->
                     <div class="form-group">
                         <label>Password</label>
+
                         <div class="input-wrapper">
                             <i class="bi bi-lock"></i>
+
                             <input
                                 type="password"
                                 name="password"
@@ -208,8 +437,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     <div class="form-group">
                         <label>Konfirmasi Password</label>
+
                         <div class="input-wrapper">
                             <i class="bi bi-shield-lock"></i>
+
                             <input
                                 type="password"
                                 name="confirm_password"
@@ -250,6 +481,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </div>
 
 <script src="../assets/js/auth.js"></script>
+<script src="../assets/js/register.js"></script>
 
 </body>
 </html>
