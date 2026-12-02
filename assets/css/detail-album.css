@@ -1,0 +1,570 @@
+
+/* =====================================
+   DETAIL ALBUM SONORA
+===================================== */
+
+.judul-halaman-album {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  
+  .tombol-kembali-album {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+    transition: 0.3s;
+    text-decoration: none;
+  }
+  
+  .tombol-kembali-album:hover {
+    color: var(--primary);
+  }
+  
+  .label-halaman-album {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    margin-bottom: 8px;
+  }
+  
+  .judul-halaman-album h2 {
+    color: var(--text);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  
+  .deskripsi-halaman-album {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+  }
+  
+  .tombol-tambah-lagu-album {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(100deg, #2478e8, #29b5dc);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(38, 137, 226, 0.2);
+    transition: 0.3s;
+  }
+  
+  .tombol-tambah-lagu-album:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(38, 137, 226, 0.3);
+  }
+  
+  /* INFORMASI ALBUM */
+  
+  .kartu-informasi-album {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 30px;
+  }
+  
+  .sampul-informasi-album {
+    width: 190px;
+    height: 190px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    overflow: hidden;
+    background: var(--card-light);
+  }
+  
+  .sampul-informasi-album img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .isi-informasi-album {
+    min-width: 0;
+  }
+  
+  .label-kecil-album {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+  }
+  
+  .isi-informasi-album h3 {
+    color: var(--text);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+    margin: 12px 0 17px;
+    overflow-wrap: anywhere;
+  }
+  
+  .detail-informasi-album {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  
+  .detail-informasi-album p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+  }
+  
+  .detail-informasi-album i {
+    color: var(--primary);
+    margin-right: 8px;
+  }
+  
+  .jumlah-lagu-album {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: rgba(67, 184, 255, 0.1);
+    border: 1px solid rgba(67, 184, 255, 0.12);
+    color: #72caff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  
+  /* DAFTAR LAGU */
+  
+  .bagian-daftar-lagu-album {
+    padding: 25px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  
+  .judul-daftar-lagu-album {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+  
+  .judul-daftar-lagu-album h3 {
+    color: var(--text);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  
+  .judul-daftar-lagu-album p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 0;
+  }
+  
+  .jumlah-daftar-lagu {
+    padding: 7px 11px;
+    border-radius: 7px;
+    background: var(--card-light);
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  
+  .daftar-lagu-album {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .kartu-lagu-album {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 10px;
+    border-bottom: 1px solid var(--border);
+    transition: 0.2s;
+  }
+  
+  .kartu-lagu-album:last-child {
+    border-bottom: none;
+  }
+  
+  .kartu-lagu-album:hover {
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 9px;
+  }
+  
+  .nomor-lagu-album {
+    width: 30px;
+    flex-shrink: 0;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+  }
+  
+  /* INFORMASI LAGU */
+  
+  .informasi-lagu-album {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .informasi-lagu-album h5 {
+    color: #edf3ff;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+  }
+  
+  .informasi-lagu-album p {
+    color: var(--muted);
+    font-size: 10px;
+    margin: 0;
+  }
+  
+  .durasi-lagu-album {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  
+  .tombol-lepas-lagu {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: rgba(255, 80, 100, 0.08);
+    color: #ff8b9b;
+    font-size: 15px;
+    transition: 0.2s;
+  }
+  
+  .tombol-lepas-lagu:hover {
+    color: white;
+    background: #e74c4c;
+  }
+  
+  /* ALBUM KOSONG */
+  
+  .album-belum-ada-lagu {
+    padding: 45px 20px;
+    text-align: center;
+  }
+  
+  .ikon-album-kosong {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 17px;
+    border-radius: 17px;
+    background: rgba(67, 184, 255, 0.1);
+    color: var(--primary);
+    font-size: 27px;
+  }
+  
+  .album-belum-ada-lagu h4 {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  
+  .album-belum-ada-lagu p {
+    max-width: 350px;
+    margin: 0 auto 20px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+  }
+  
+  /* =====================================
+     TAMBAH LAGU KE ALBUM
+  ===================================== */
+  
+  /* PENCARIAN */
+  
+  .bagian-pencarian-lagu {
+    display: block;
+    padding: 18px;
+    margin-bottom: 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  
+  .form-pencarian-lagu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .kolom-pencarian-lagu {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 11px;
+    min-width: 0;
+    height: 45px;
+    padding: 0 15px;
+    background: var(--card-light);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    transition: 0.2s;
+  }
+  
+  .kolom-pencarian-lagu:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 184, 255, 0.08);
+  }
+  
+  .kolom-pencarian-lagu i {
+    color: var(--muted);
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  
+  .kolom-pencarian-lagu input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    color: var(--text);
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+  }
+  
+  .kolom-pencarian-lagu input:focus {
+    background: transparent;
+    color: var(--text);
+    box-shadow: none;
+  }
+  
+  .kolom-pencarian-lagu input::placeholder {
+    color: var(--muted);
+  }
+  
+  .tombol-cari-lagu {
+    height: 45px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(100deg, #2478e8, #29b5dc);
+    color: white;
+    font-family: "DM Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .tombol-cari-lagu:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(38, 137, 226, 0.2);
+  }
+  
+  .tombol-reset-cari {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 10px;
+    text-decoration: none;
+    transition: 0.2s;
+  }
+  
+  .tombol-reset-cari:hover {
+    color: var(--primary);
+  }
+  
+  /* GAMBAR COVER LAGU */
+  
+  .gambar-lagu-album {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 9px;
+    background: var(--card-light);
+    border: 1px solid var(--border);
+  }
+  
+  .gambar-lagu-album img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .gambar-lagu-kosong {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    font-size: 22px;
+    background: linear-gradient(
+      135deg,
+      rgba(67, 184, 255, 0.15),
+      rgba(84, 229, 242, 0.06)
+    );
+  }
+  
+  /* TOMBOL TAMBAHKAN */
+  
+  .tombol-pilih-lagu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px solid rgba(67, 184, 255, 0.18);
+    border-radius: 8px;
+    background: rgba(67, 184, 255, 0.1);
+    color: #72caff;
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .tombol-pilih-lagu:hover {
+    color: white;
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+  }
+  
+  /* RESPONSIVE */
+  
+  @media (max-width: 768px) {
+    .judul-halaman-album {
+      align-items: flex-start;
+    }
+  
+    .kartu-informasi-album {
+      gap: 20px;
+      padding: 22px;
+    }
+  
+    .sampul-informasi-album {
+      width: 150px;
+      height: 150px;
+    }
+  
+    .isi-informasi-album h3 {
+      font-size: 22px;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .judul-halaman-album {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .judul-halaman-album h2 {
+      font-size: 23px;
+    }
+  
+    .tombol-tambah-lagu-album {
+      width: 100%;
+    }
+  
+    .kartu-informasi-album {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 20px;
+    }
+  
+    .sampul-informasi-album {
+      width: 145px;
+      height: 145px;
+    }
+  
+    .isi-informasi-album h3 {
+      font-size: 21px;
+    }
+  
+    .bagian-daftar-lagu-album {
+      padding: 17px 13px;
+    }
+  
+    .kartu-lagu-album {
+      gap: 9px;
+      padding: 14px 3px;
+    }
+  
+    .nomor-lagu-album {
+      width: 22px;
+    }
+  
+    .informasi-lagu-album h5 {
+      font-size: 11px;
+    }
+  
+    .durasi-lagu-album {
+      font-size: 10px;
+    }
+  
+    .form-pencarian-lagu {
+      flex-wrap: wrap;
+    }
+  
+    .kolom-pencarian-lagu {
+      flex-basis: 100%;
+    }
+  
+    .tombol-cari-lagu {
+      flex: 1;
+    }
+  
+    .gambar-lagu-album {
+      width: 43px;
+      height: 43px;
+    }
+  
+    .tombol-pilih-lagu {
+      width: 35px;
+      height: 35px;
+      padding: 0;
+      font-size: 0;
+    }
+  
+    .tombol-pilih-lagu i {
+      font-size: 14px;
+    }
+  }
+  
