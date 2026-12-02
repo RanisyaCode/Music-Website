@@ -723,39 +723,38 @@
   }
 }
 
-
 /* =====================================
    INPUT LIRIK LAGU
 ===================================== */
 
 .kelompok-input-lagu textarea {
-    display: block;
-    width: 100%;
-    min-height: 200px;
-    padding: 14px 15px;
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  padding: 14px 15px;
 
-    background: var(--bg);
-    color: var(--text);
+  background: var(--bg);
+  color: var(--text);
 
-    border: 1px solid var(--border);
-    border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
 
-    outline: none;
-    resize: vertical;
+  outline: none;
+  resize: vertical;
 
-    font-family: "DM Sans", sans-serif;
-    font-size: 13px;
-    line-height: 1.7;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  line-height: 1.7;
 
-    transition: 0.2s;
-    box-sizing: border-box;
+  transition: 0.2s;
+  box-sizing: border-box;
 }
 
 .kelompok-input-lagu textarea:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(57, 152, 255, 0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(57, 152, 255, 0.12);
 }
 
 .kelompok-input-lagu textarea::placeholder {
-    color: var(--muted);
+  color: var(--muted);
 }
