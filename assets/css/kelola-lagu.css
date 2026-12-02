@@ -758,3 +758,17 @@
 .kelompok-input-lagu textarea::placeholder {
   color: var(--muted);
 }
+
+/* =====================================
+   PRATINJAU COVER LAGU
+===================================== */
+
+.pratinjau-cover-lagu {
+    display: block;
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin: 8px 0 15px;
+}
