@@ -977,3 +977,737 @@
     pointer-events: auto;
     transform: translate(-50%, -50%) scale(1) !important;
 }
+
+/* =====================================
+   HALAMAN PLAYLIST USER
+===================================== */
+
+.playlist-header-banner {
+    padding: 30px 36px;
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 88% 25%, rgba(255, 160, 70, 0.16), transparent 35%),
+        linear-gradient(120deg, #162447, #221d47 58%, #122845);
+    border: 1px solid rgba(255, 179, 110, 0.22);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.playlist-header-banner h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(25px, 3.2vw, 35px);
+    font-weight: 700;
+    margin: 10px 0 6px;
+}
+
+.playlist-header-banner h1 span {
+    color: #ffb36e;
+}
+
+.playlist-header-banner p {
+    color: #b4c0dc;
+    font-size: 13px;
+    max-width: 520px;
+    margin: 0;
+}
+
+.tombol-buat-playlist {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 20px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4778ff, #35d5e8);
+    color: #081124;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.tombol-buat-playlist:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+/* Grid Kartu Playlist */
+.kisi-playlist-user {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.kartu-playlist-item {
+    background: var(--kartu);
+    border: 1px solid var(--garis);
+    border-radius: 15px;
+    padding: 13px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    transition: 0.25s;
+}
+
+.kartu-playlist-item:hover,
+.kartu-playlist-item.aktif {
+    background: #162544;
+    border-color: rgba(53, 213, 232, 0.45);
+    transform: translateY(-3px);
+}
+
+.cover-playlist-item {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.cover-playlist-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-playlist-cover {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #4778ff, #6c47ff);
+    color: white;
+    font-size: 22px;
+}
+
+.badge-sedang-dibuka {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    right: 4px;
+    text-align: center;
+    font-size: 8px;
+    font-weight: 700;
+    background: rgba(8, 13, 27, 0.85);
+    color: var(--cyan);
+    border-radius: 6px;
+    padding: 2px 0;
+}
+
+.info-playlist-item {
+    overflow: hidden;
+}
+
+.info-playlist-item h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.info-playlist-item p {
+    font-size: 11px;
+    color: var(--teks-redup);
+    margin: 0;
+}
+
+/* Box Detail Playlist Aktif */
+.kotak-detail-playlist {
+    background: var(--kartu);
+    border: 1px solid var(--garis);
+    border-radius: 20px;
+    padding: 26px;
+}
+
+.detail-playlist-top {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--garis);
+}
+
+.detail-playlist-sampul {
+    width: 155px;
+    height: 155px;
+    border-radius: 18px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+}
+
+.detail-playlist-sampul img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-playlist-besar {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #4778ff, #35d5e8);
+    color: #081124;
+    font-size: 52px;
+}
+
+.label-playlist-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--cyan);
+}
+
+.detail-playlist-meta h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 700;
+    margin: 6px 0;
+}
+
+.deskripsi-playlist {
+    font-size: 12px;
+    color: var(--teks-redup);
+    margin-bottom: 12px;
+}
+
+.statistik-playlist {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: #9ba9c7;
+    margin-bottom: 18px;
+}
+
+.aksi-detail-playlist {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.tombol-putar-semua {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #4778ff, #35d5e8);
+    color: #081124;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.tombol-putar-semua:hover {
+    transform: translateY(-2px);
+}
+
+.tombol-tambah-lagu-pl {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(53, 213, 232, 0.35);
+    background: rgba(53, 213, 232, 0.1);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.tombol-tambah-lagu-pl:hover {
+    background: var(--cyan);
+    color: #081124;
+}
+
+.tombol-ikon-pl {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--garis);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--teks-redup);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tombol-ikon-pl:hover {
+    color: white;
+    border-color: var(--biru);
+}
+
+.tombol-ikon-pl.hapus:hover {
+    color: #ff7777;
+    border-color: #ff7777;
+}
+
+/* Daftar Lagu dalam Playlist */
+.daftar-lagu-playlist {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.baris-lagu-pl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(8, 13, 27, 0.45);
+    border: 1px solid transparent;
+    transition: 0.2s;
+}
+
+.baris-lagu-pl:hover,
+.baris-lagu-pl.sedang-diputar {
+    background: #162544;
+    border-color: rgba(53, 213, 232, 0.3);
+}
+
+.kiri-baris-lagu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.tombol-nomor-putar {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    color: var(--teks-redup);
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.tombol-nomor-putar .ikon-play-baris {
+    display: none;
+    font-size: 17px;
+    color: var(--cyan);
+}
+
+.baris-lagu-pl:hover .nomor-urut,
+.baris-lagu-pl.sedang-diputar .nomor-urut {
+    display: none;
+}
+
+.baris-lagu-pl:hover .ikon-play-baris,
+.baris-lagu-pl.sedang-diputar .ikon-play-baris {
+    display: inline-block;
+}
+
+.thumb-lagu-pl {
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #1d2f56;
+    color: var(--cyan);
+}
+
+.thumb-lagu-pl img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.judul-artis-pl {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.judul-artis-pl strong {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.baris-lagu-pl.sedang-diputar .judul-artis-pl strong {
+    color: var(--cyan);
+}
+
+.judul-artis-pl span {
+    font-size: 11px;
+    color: var(--teks-redup);
+}
+
+.tengah-baris-lagu {
+    font-size: 11px;
+    color: #7c8ba8;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kanan-baris-lagu {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.durasi-pl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cyan);
+}
+
+.tombol-keluarkan-lagu {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: #7483a3;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tombol-keluarkan-lagu:hover {
+    background: rgba(255, 80, 80, 0.14);
+    color: #ff7777;
+}
+
+/* Empty State Awal */
+.kotak-kosong-playlist {
+    padding: 55px 24px;
+    border-radius: 20px;
+    background: var(--kartu);
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    text-align: center;
+}
+
+.ikon-kosong-pl {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 16px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    background: rgba(71, 120, 255, 0.15);
+    color: var(--cyan);
+    font-size: 30px;
+}
+
+.kotak-kosong-playlist h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.kotak-kosong-playlist p {
+    font-size: 13px;
+    color: var(--teks-redup);
+    max-width: 420px;
+    margin: 0 auto 22px;
+}
+
+/* Modal Box Tengah Playlist */
+.lapisan-modal-pl {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(4, 8, 18, 0.78);
+    backdrop-filter: blur(6px);
+}
+
+.lapisan-modal-pl.tampil {
+    display: block;
+}
+
+.kotak-modal-pl {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 460px;
+    max-width: calc(100vw - 28px);
+    max-height: 85vh;
+    z-index: 1050;
+    background: linear-gradient(165deg, #111c34 0%, #0b1224 100%);
+    border: 1px solid rgba(53, 213, 232, 0.25);
+    border-radius: 22px;
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -46%) scale(0.95);
+    transition: 0.25s ease;
+}
+
+.kotak-modal-pl.tampil {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.header-modal-pl {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--garis);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-modal-pl span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: var(--cyan);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tutup-modal-pl {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--garis);
+    background: var(--kartu);
+    color: var(--teks);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.form-modal-pl {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.grup-input-pl label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #c5d1eb;
+}
+
+.grup-input-pl input,
+.grup-input-pl textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(8, 13, 27, 0.8);
+    color: var(--teks);
+    font-size: 13px;
+    outline: none;
+}
+
+.grup-input-pl input:focus,
+.grup-input-pl textarea:focus {
+    border-color: var(--cyan);
+}
+
+.footer-modal-pl {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.btn-batal-pl {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--garis);
+    background: transparent;
+    color: var(--teks-redup);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-simpan-pl {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 0;
+    background: linear-gradient(135deg, #4778ff, #35d5e8);
+    color: #081124;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Modal Pilih Lagu */
+.isi-modal-pilih-lagu {
+    padding: 18px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.kotak-cari-modal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 13px;
+    border-radius: 11px;
+    background: rgba(8, 13, 27, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.kotak-cari-modal input {
+    width: 100%;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--teks);
+    font-size: 12px;
+    outline: none;
+}
+
+.daftar-pilihan-lagu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.item-pilihan-lagu {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--garis);
+}
+
+.info-item-pilihan {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.thumb-kecil-pl {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #1e3159;
+    color: var(--cyan);
+}
+
+.thumb-kecil-pl img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.info-item-pilihan strong {
+    display: block;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.info-item-pilihan span {
+    font-size: 10px;
+    color: var(--teks-redup);
+}
+
+.btn-pilih-lagu-item {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 0;
+    background: rgba(71, 120, 255, 0.2);
+    color: #7eaaff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-pilih-lagu-item:hover {
+    background: var(--biru);
+    color: white;
+}
+
+.tombol-skip-pl {
+    border: 0;
+    background: transparent;
+    color: var(--teks-redup);
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tombol-skip-pl:hover {
+    color: white;
+}
+
+@media (max-width: 1100px) {
+    .kisi-playlist-user {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .playlist-header-banner,
+    .detail-playlist-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .tengah-baris-lagu {
+        display: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .kisi-playlist-user {
+        grid-template-columns: 1fr;
+    }
+}
