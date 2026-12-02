@@ -1712,6 +1712,7 @@
     }
 }
 
+<<<<<<< HEAD
 /* =====================================
    HALAMAN PROFIL USER
 ===================================== */
@@ -2118,4 +2119,34 @@
     .kartu-form-profil {
         padding: 20px 18px;
     }
+=======
+.tombol-love-kartu {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(8, 13, 27, 0.78);
+    color: var(--teks);
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 5;
+    transition: 0.25s;
+}
+
+.tombol-love-kartu:hover {
+    transform: scale(1.08);
+    border-color: #ff6b9d;
+    color: #ff6b9d;
+}
+
+.tombol-love-kartu.aktif {
+    background: rgba(255, 75, 130, 0.22);
+    border-color: #ff5b8d;
+    color: #ff5b8d;
+>>>>>>> favoutireList
 }
