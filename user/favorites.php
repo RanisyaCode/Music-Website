@@ -127,12 +127,7 @@ $status = $_GET['status'] ?? '';
 
                 <a href="explore.php" class="tautan-menu">
                     <i class="bi bi-compass"></i>
-                    <span>Jelajahi</span>
-                </a>
-
-                <a href="songs.php" class="tautan-menu">
-                    <i class="bi bi-music-note-list"></i>
-                    <span>Semua Lagu</span>
+                    <span>Jelajahi & Semua Lagu</span>
                 </a>
             </nav>
 
