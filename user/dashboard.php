@@ -57,14 +57,8 @@ $namaDepan = explode(' ', trim($namaPengguna))[0];
 
             <a href="explore.php" class="tautan-menu">
                 <i class="bi bi-compass"></i>
-                <span>Jelajahi</span>
+                <span>Jelajahi & Semua Lagu</span>
             </a>
-
-            <a href="songs.php" class="tautan-menu">
-                <i class="bi bi-music-note-list"></i>
-                <span>Semua Lagu</span>
-            </a>
-
         </nav>
 
         <div class="judul-menu">KOLEKSI SAYA</div>
