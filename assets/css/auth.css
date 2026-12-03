@@ -1,389 +1,708 @@
+/* ==============================
+   RESET DAN VARIABEL
+============================== */
+
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 :root {
-    --bg-dark: #080f20;
-    --blue: #477cff;
-    --cyan: #42d9ff;
-    --text-muted: #a3aec4;
+  --bg-dark: #080f20;
+  --blue: #477cff;
+  --cyan: #42d9ff;
+  --text-muted: #a3aec4;
+  --bg-input: #0b1529;
+  --bg-card: #111c30;
 }
 
 body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg-dark);
-    color: white;
-    min-height: 100vh;
+  font-family: "DM Sans", sans-serif;
+  background: var(--bg-dark);
+  color: white;
+  min-height: 100vh;
 }
 
 a {
-    text-decoration: none;
+  text-decoration: none;
 }
 
+/* ==============================
+     HALAMAN AUTH
+  ============================== */
+
 .auth-page {
-    min-height: 100vh;
-    padding: 30px 7%;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+  min-height: 100vh;
+  padding: 30px 7%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .auth-page::before {
-    content: "";
-    position: absolute;
-    width: 450px;
-    height: 450px;
-    background: #235dff;
-    opacity: 0.12;
-    filter: blur(120px);
-    border-radius: 50%;
-    top: -150px;
-    right: -100px;
-    pointer-events: none;
+  content: "";
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  background: #235dff;
+  opacity: 0.12;
+  filter: blur(120px);
+  border-radius: 50%;
+  top: -150px;
+  right: -100px;
+  pointer-events: none;
 }
 
 .auth-page::after {
-    content: "";
-    position: absolute;
-    width: 350px;
-    height: 350px;
-    background: #00c8ff;
-    opacity: 0.1;
-    filter: blur(120px);
-    border-radius: 50%;
-    bottom: -100px;
-    left: -100px;
-    pointer-events: none;
+  content: "";
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  background: #00c8ff;
+  opacity: 0.1;
+  filter: blur(120px);
+  border-radius: 50%;
+  bottom: -100px;
+  left: -100px;
+  pointer-events: none;
 }
 
+/* LOGO */
+
 .auth-logo {
-    position: relative;
-    z-index: 2;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 26px;
-    font-weight: 700;
-    color: white;
-    width: fit-content;
+  position: relative;
+  z-index: 2;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: white;
+  width: fit-content;
 }
 
 .auth-logo i {
-    color: var(--cyan);
+  color: var(--cyan);
 }
+
+/* ==============================
+     CONTAINER UTAMA
+  ============================== */
 
 .auth-container {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    max-width: 1100px;
-    width: 100%;
-    margin: auto;
-    background: rgba(16, 27, 50, 0.8);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 25px;
-    overflow: hidden;
-    box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1100px;
+  width: 100%;
+  margin: auto;
+  background: rgba(16, 27, 50, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 25px;
+  overflow: hidden;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
 }
 
+/* ==============================
+     BAGIAN INFORMASI KIRI
+  ============================== */
+
 .auth-info {
-    position: relative;
-    min-height: 600px;
-    padding: 65px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    overflow: hidden;
-    background: linear-gradient(145deg, #172e5a, #10213c, #102c40);
+  position: relative;
+  min-height: 600px;
+  padding: 65px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(145deg, #172e5a, #10213c, #102c40);
 }
 
 .auth-label {
-    color: var(--cyan);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
 .auth-info h1 {
-    position: relative;
-    z-index: 1;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(35px, 4vw, 53px);
-    line-height: 1.2;
-    margin: 25px 0;
-    font-weight: 700;
-    letter-spacing: -2px;
+  position: relative;
+  z-index: 1;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(35px, 4vw, 53px);
+  line-height: 1.2;
+  margin: 25px 0;
+  font-weight: 700;
+  letter-spacing: -2px;
 }
 
 .auth-info h1 span {
-    display: block;
-    color: var(--cyan);
+  display: block;
+  color: var(--cyan);
 }
 
 .auth-info p {
-    position: relative;
-    z-index: 1;
-    max-width: 390px;
-    color: #b6c4dc;
-    font-size: 14px;
-    line-height: 1.9;
+  position: relative;
+  z-index: 1;
+  max-width: 390px;
+  color: #b6c4dc;
+  font-size: 14px;
+  line-height: 1.9;
 }
 
 .auth-decoration {
-    position: absolute;
-    right: -20px;
-    bottom: -60px;
-    font-size: 280px;
-    color: rgba(66, 217, 255, 0.07);
-    transform: rotate(-20deg);
-    animation: authFloat 5s ease-in-out infinite;
+  position: absolute;
+  right: -20px;
+  bottom: -60px;
+  font-size: 280px;
+  color: rgba(66, 217, 255, 0.07);
+  transform: rotate(-20deg);
+  animation: authFloat 5s ease-in-out infinite;
 }
 
+/* ==============================
+     BAGIAN FORM KANAN
+  ============================== */
+
 .auth-form-wrapper {
-    padding: 55px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  padding: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .auth-form {
-    width: 100%;
-    max-width: 400px;
+  width: 100%;
+  max-width: 400px;
 }
 
 .form-heading {
-    margin-bottom: 30px;
+  margin-bottom: 30px;
 }
 
 .form-heading h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 30px;
-    font-weight: 700;
-    margin-bottom: 8px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 8px;
 }
 
 .form-heading p {
-    color: var(--text-muted);
-    font-size: 13px;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
+/* ==============================
+     FORM GROUP
+  ============================== */
+
 .form-group {
-    margin-bottom: 19px;
+  margin-bottom: 19px;
 }
 
 .form-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 9px;
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
 }
 
+/* PEMBUNGKUS INPUT */
+
 .input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .input-wrapper > i {
-    position: absolute;
-    left: 16px;
-    color: #8092b0;
-    font-size: 17px;
+  position: absolute;
+  left: 16px;
+  color: #8092b0;
+  font-size: 17px;
+  pointer-events: none;
 }
 
+/* INPUT TEKS DAN PASSWORD */
+
 .input-wrapper input {
-    width: 100%;
-    height: 50px;
-    padding: 0 45px;
-    border-radius: 11px;
-    border: 1px solid rgba(255,255,255,0.1);
-    background: #0b1529;
-    color: white;
-    outline: none;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    transition: 0.3s;
+  width: 100%;
+  height: 50px;
+  padding: 0 45px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-input);
+  color: white;
+  outline: none;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  transition: 0.3s;
 }
 
 .input-wrapper input::placeholder {
-    color: #65738d;
+  color: #65738d;
 }
 
 .input-wrapper input:focus {
-    border-color: var(--cyan);
-    box-shadow: 0 0 0 3px rgba(66,217,255,0.08);
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(66, 217, 255, 0.08);
 }
 
+/* ==============================
+     PILIHAN JENIS AKUN
+  ============================== */
+
+.pilihan-jenis-akun {
+  position: relative;
+  width: 100%;
+}
+
+.pilihan-jenis-akun select {
+  display: block;
+  width: 100%;
+  height: 50px;
+  padding: 0 45px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--bg-input);
+  color: white;
+  outline: none;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.pilihan-jenis-akun select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(66, 217, 255, 0.08);
+}
+
+.pilihan-jenis-akun select option {
+  background: var(--bg-card);
+  color: white;
+}
+
+.pilihan-jenis-akun .ikon-panah {
+  position: absolute;
+  left: auto;
+  right: 16px;
+  color: #8092b0;
+  font-size: 14px;
+}
+
+/* ==============================
+     FORM TAMBAHAN ARTIS
+  ============================== */
+
+#form-data-artis[hidden] {
+  display: none !important;
+}
+
+/* TEXTAREA BIO */
+
+.auth-form textarea.form-control {
+  width: 100%;
+  min-height: 110px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-input);
+  color: white;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  resize: vertical;
+  transition: 0.3s;
+}
+
+.auth-form textarea.form-control::placeholder {
+  color: #65738d;
+}
+
+.auth-form textarea.form-control:focus {
+  background: var(--bg-input);
+  color: white;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(66, 217, 255, 0.08);
+}
+
+/* UPLOAD FOTO */
+
+.auth-form input[type="file"].form-control {
+  width: 100%;
+  padding: 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+}
+
+.auth-form input[type="file"]::file-selector-button {
+  background: #172e5a;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 7px 12px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+.auth-form input[type="file"].form-control:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(66, 217, 255, 0.08);
+}
+
+/* KETERANGAN FORM */
+
+.keterangan-form {
+  display: block;
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+/* INFORMASI PENDAFTARAN ARTIS */
+
+.info-pendaftaran-artis {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 12px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background: rgba(66, 217, 255, 0.08);
+  border: 1px solid rgba(66, 217, 255, 0.15);
+  color: #b6ddec;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.info-pendaftaran-artis i {
+  color: var(--cyan);
+  font-size: 15px;
+}
+
+/* ==============================
+     TOMBOL LIHAT PASSWORD
+  ============================== */
+
 .toggle-password {
-    position: absolute;
-    right: 15px;
-    border: none;
-    background: transparent;
-    color: #8292ae;
-    font-size: 17px;
-    cursor: pointer;
+  position: absolute;
+  right: 15px;
+  border: none;
+  background: transparent;
+  color: #8292ae;
+  font-size: 17px;
+  cursor: pointer;
 }
 
 .toggle-password:hover {
-    color: var(--cyan);
+  color: var(--cyan);
 }
 
+/* ==============================
+     TOMBOL DAFTAR / MASUK
+  ============================== */
+
 .btn-auth {
-    width: 100%;
-    padding: 14px;
-    margin-top: 8px;
-    border: none;
-    border-radius: 11px;
-    background: linear-gradient(135deg, #477cff, #42bfff);
-    color: white;
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-    transition: 0.3s;
+  width: 100%;
+  padding: 14px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #477cff, #42bfff);
+  color: white;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s;
 }
 
 .btn-auth i {
-    margin-left: 8px;
+  margin-left: 8px;
 }
 
 .btn-auth:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(71,124,255,0.3);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(71, 124, 255, 0.3);
 }
 
+/* ==============================
+     LINK PINDAH HALAMAN
+  ============================== */
+
 .auth-switch {
-    text-align: center;
-    margin-top: 25px;
-    font-size: 12px;
-    color: var(--text-muted);
+  text-align: center;
+  margin-top: 25px;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .auth-switch a {
-    color: var(--cyan);
-    font-weight: 700;
-    margin-left: 4px;
+  color: var(--cyan);
+  font-weight: 700;
+  margin-left: 4px;
 }
 
 .auth-switch a:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
 .back-home {
-    text-align: center;
-    margin-top: 20px;
+  text-align: center;
+  margin-top: 20px;
 }
 
 .back-home a {
-    color: #8796b0;
-    font-size: 12px;
-    transition: 0.3s;
+  color: #8796b0;
+  font-size: 12px;
+  transition: 0.3s;
 }
 
 .back-home a:hover {
-    color: var(--cyan);
+  color: var(--cyan);
 }
 
+/* ==============================
+     PESAN ERROR DAN SUKSES
+  ============================== */
+
 .alert-message {
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 12px;
-    line-height: 1.6;
-    margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 20px;
 }
 
 .error-message {
-    color: #ffb4bd;
-    background: rgba(255, 75, 100, 0.1);
-    border: 1px solid rgba(255, 75, 100, 0.2);
+  color: #ffb4bd;
+  background: rgba(255, 75, 100, 0.1);
+  border: 1px solid rgba(255, 75, 100, 0.2);
 }
 
 .success-message {
-    color: #9df2c0;
-    background: rgba(50, 200, 120, 0.1);
-    border: 1px solid rgba(50, 200, 120, 0.2);
+  color: #9df2c0;
+  background: rgba(50, 200, 120, 0.1);
+  border: 1px solid rgba(50, 200, 120, 0.2);
 }
 
 .success-message a {
-    display: inline-block;
-    color: var(--cyan);
-    font-weight: 700;
-    margin-left: 5px;
+  display: inline-block;
+  color: var(--cyan);
+  font-weight: 700;
+  margin-left: 5px;
 }
+
+/* ==============================
+     FOOTER
+  ============================== */
 
 .auth-footer {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    color: #65738d;
-    font-size: 11px;
-    padding-top: 25px;
-    margin: 0;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: #65738d;
+  font-size: 11px;
+  padding-top: 25px;
+  margin: 0;
 }
+
+/* ==============================
+     ANIMASI
+  ============================== */
 
 @keyframes authFloat {
-    0%, 100% {
-        transform: translateY(0) rotate(-20deg);
-    }
+  0%,
+  100% {
+    transform: translateY(0) rotate(-20deg);
+  }
 
-    50% {
-        transform: translateY(-15px) rotate(-15deg);
-    }
+  50% {
+    transform: translateY(-15px) rotate(-15deg);
+  }
 }
+
+/* ==============================
+     RESPONSIVE TABLET
+  ============================== */
 
 @media (max-width: 850px) {
-    .auth-container {
-        grid-template-columns: 1fr;
-        max-width: 550px;
-        margin: 40px auto;
-    }
+  .auth-container {
+    grid-template-columns: 1fr;
+    max-width: 550px;
+    margin: 40px auto;
+  }
 
-    .auth-info {
-        min-height: 260px;
-        padding: 40px;
-    }
+  .auth-info {
+    min-height: 260px;
+    padding: 40px;
+  }
 
-    .auth-info h1 {
-        font-size: 38px;
-        margin: 15px 0;
-    }
+  .auth-info h1 {
+    font-size: 38px;
+    margin: 15px 0;
+  }
 
-    .auth-decoration {
-        font-size: 180px;
-        right: -10px;
-        bottom: -55px;
-    }
+  .auth-decoration {
+    font-size: 180px;
+    right: -10px;
+    bottom: -55px;
+  }
 
-    .auth-form-wrapper {
-        padding: 40px;
-    }
+  .auth-form-wrapper {
+    padding: 40px;
+  }
 }
 
+/* ==============================
+     RESPONSIVE HANDPHONE
+  ============================== */
+
 @media (max-width: 500px) {
-    .auth-page {
-        padding: 20px;
-    }
+  .auth-page {
+    padding: 20px;
+  }
 
-    .auth-info {
-        min-height: 220px;
-        padding: 30px;
-    }
+  .auth-info {
+    min-height: 220px;
+    padding: 30px;
+  }
 
-    .auth-info h1 {
-        font-size: 32px;
-    }
+  .auth-info h1 {
+    font-size: 32px;
+  }
 
-    .auth-info p {
-        font-size: 12px;
-    }
+  .auth-info p {
+    font-size: 12px;
+  }
 
-    .auth-form-wrapper {
-        padding: 30px 22px;
-    }
+  .auth-form-wrapper {
+    padding: 30px 22px;
+  }
 
-    .form-heading h2 {
-        font-size: 26px;
-    }
+  .form-heading h2 {
+    font-size: 26px;
+  }
+}
+
+/* DROPDOWN JENIS AKUN */
+#jenis-akun {
+  width: 100%;
+  height: 52px;
+  padding: 0 45px 0 48px;
+  background-color: #0b1629 !important;
+  color: #f4f7ff !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#jenis-akun:focus {
+  border-color: #477cff;
+  box-shadow: 0 0 0 3px rgba(71, 124, 255, 0.12);
+}
+
+#jenis-akun option {
+  background-color: #111c30;
+  color: #f4f7ff;
+}
+
+.pilihan-jenis-akun {
+  position: relative;
+}
+
+.pilihan-jenis-akun .ikon-panah {
+  position: absolute;
+  right: 18px;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #a3aec4;
+  pointer-events: none;
+}
+
+/* ==============================
+   PERAPIAN TAMPILAN REGISTER
+============================== */
+
+@media (min-width: 851px) {
+  .auth-page {
+    padding: 18px 7% 10px;
+  }
+
+  .auth-container {
+    margin: 12px auto;
+  }
+
+  .auth-form-wrapper {
+    padding: 28px 45px;
+  }
+
+  .form-heading {
+    margin-bottom: 18px;
+  }
+
+  .form-heading h2 {
+    font-size: 28px;
+    margin-bottom: 5px;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    margin-bottom: 6px;
+  }
+
+  .input-wrapper input,
+  #jenis-akun {
+    height: 44px;
+    font-size: 13px;
+  }
+
+  .btn-auth {
+    padding: 11px;
+    margin-top: 4px;
+  }
+
+  .auth-switch {
+    margin-top: 15px;
+  }
+
+  .auth-footer {
+    padding-top: 10px;
+  }
+}
+
+/* TABLET DAN HANDPHONE */
+@media (max-width: 850px) {
+  .auth-form-wrapper {
+    padding: 30px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-heading {
+    margin-bottom: 22px;
+  }
+
+  .input-wrapper input,
+  #jenis-akun {
+    height: 46px;
+  }
 }
