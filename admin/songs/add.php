@@ -4,7 +4,7 @@ session_start();
 require_once "../../config/database.php";
 
 // Cek hak akses admin
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../../auth/login.php");
     exit;
 }
@@ -12,6 +12,20 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 // Fungsi untuk mengamankan teks
 function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+}
+
+// Mengubah format MM:SS menjadi detik
+function konversiDurasiKeDetik($durasi) {
+    if (!preg_match('/^(\d{1,3}):([0-5]\d)$/', $durasi, $hasil)) {
+        return false;
+    }
+
+    $menit = (int) $hasil[1];
+    $detik = (int) $hasil[2];
+
+    $totalDetik = ($menit * 60) + $detik;
+
+    return $totalDetik > 0 ? $totalDetik : false;
 }
 
 // Ambil data artis
@@ -33,19 +47,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $lirik = trim($_POST['lyrics'] ?? '');
     $artis = $_POST['artist_id'] ?? '';
     $album = !empty($_POST['album_id']) ? $_POST['album_id'] : null;
-    $durasi = trim($_POST['duration'] ?? '');
+
+    $durasiInput = trim($_POST['duration'] ?? '');
+    $durasi = konversiDurasiKeDetik($durasiInput);
 
     $audio = $_FILES['audio_file'] ?? null;
     $cover = $_FILES['cover_image'] ?? null;
 
-    $folderAudio = "../../assets/audio/";
+    $folderAudio = "../../assets/music/";
     $folderCover = "../../assets/images/";
 
     $namaAudio = "";
     $namaCover = "";
 
-    if ($judul === '' || $artis === '' || $durasi === '') {
+    if ($judul === '' || $artis === '' || $durasiInput === '') {
         $pesan = "Judul, artis, dan durasi wajib diisi.";
+        $jenisPesan = "error";
+    } elseif ($durasi === false) {
+        $pesan = "Format durasi harus MM:SS, contoh 03:30.";
         $jenisPesan = "error";
     } elseif (!$audio || $audio['error'] !== UPLOAD_ERR_OK) {
         $pesan = "File audio wajib diunggah.";
@@ -54,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ekstensiAudio = strtolower(pathinfo($audio['name'], PATHINFO_EXTENSION));
         $ekstensiDiizinkan = ['mp3', 'wav', 'ogg'];
 
-        if (!in_array($ekstensiAudio, $ekstensiDiizinkan)) {
+        if (!in_array($ekstensiAudio, $ekstensiDiizinkan, true)) {
             $pesan = "Format audio harus MP3, WAV, atau OGG.";
             $jenisPesan = "error";
         } else {
@@ -75,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $ekstensiCover = strtolower(pathinfo($cover['name'], PATHINFO_EXTENSION));
                 $coverDiizinkan = ['jpg', 'jpeg', 'png', 'webp'];
 
-                if (!in_array($ekstensiCover, $coverDiizinkan)) {
+                if (!in_array($ekstensiCover, $coverDiizinkan, true)) {
                     $pesan = "Format cover harus JPG, JPEG, PNG, atau WEBP.";
                     $jenisPesan = "error";
                 } else {
@@ -239,15 +258,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
 
                             <div class="kelompok-input-lagu">
-                                <label for="duration">Durasi</label>
+                                <label for="duration">Durasi Lagu (MM:SS)</label>
+
                                 <input
                                     type="text"
                                     id="duration"
                                     name="duration"
-                                    placeholder="Contoh: 03:45"
+                                    placeholder="Contoh: 03:30"
+                                    pattern="[0-9]{1,3}:[0-5][0-9]"
+                                    title="Gunakan format menit:detik, contoh 03:30"
                                     value="<?= aman($_POST['duration'] ?? '') ?>"
+                                    maxlength="6"
                                     required
                                 >
+
+                                <small>Masukkan durasi dengan format menit:detik, contoh 03:30.</small>
                             </div>
 
                         </div>

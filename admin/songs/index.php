@@ -1,13 +1,48 @@
-
 <?php
 session_start();
 
 require_once "../../config/database.php";
 
 // Pastikan hanya admin yang bisa masuk
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../../auth/login.php");
     exit;
+}
+
+// Mengamankan teks
+function aman($teks) {
+    return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+}
+
+// Mengubah detik menjadi format MM:SS
+function formatDurasi($durasi) {
+    $durasi = trim((string) $durasi);
+
+    if ($durasi === '') {
+        return '-';
+    }
+
+    // Mendukung data lama yang sudah berbentuk MM:SS
+    if (strpos($durasi, ':') !== false) {
+        $bagian = explode(':', $durasi);
+
+        if (count($bagian) === 2) {
+            return sprintf('%02d:%02d', (int) $bagian[0], (int) $bagian[1]);
+        }
+
+        return '-';
+    }
+
+    $totalDetik = (int) $durasi;
+
+    if ($totalDetik < 0) {
+        return '-';
+    }
+
+    $menit = floor($totalDetik / 60);
+    $detik = $totalDetik % 60;
+
+    return sprintf('%02d:%02d', $menit, $detik);
 }
 
 $adminName = $_SESSION['name'] ?? 'Administrator';
@@ -46,7 +81,7 @@ if ($kataKunci !== '') {
 }
 
 $stmt->execute();
-$daftarLagu = $stmt->fetchAll();
+$daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Menghitung jumlah seluruh lagu
 $totalLagu = (int) $conn->query("SELECT COUNT(*) FROM songs")->fetchColumn();
@@ -259,7 +294,7 @@ $status = $_GET['status'] ?? '';
                             type="text"
                             name="cari"
                             placeholder="Cari judul lagu, artis, atau album..."
-                            value="<?= htmlspecialchars($kataKunci) ?>"
+                            value="<?= aman($kataKunci) ?>"
                         >
 
                         <?php if ($kataKunci !== ''): ?>
@@ -312,7 +347,7 @@ $status = $_GET['status'] ?? '';
                                             <?php if (!empty($lagu['cover_image'])): ?>
 
                                                 <img
-                                                    src="../../assets/images/<?= htmlspecialchars($lagu['cover_image']) ?>"
+                                                    src="../../assets/images/<?= aman($lagu['cover_image']) ?>"
                                                     alt="Cover lagu"
                                                     class="cover-lagu"
                                                 >
@@ -326,23 +361,23 @@ $status = $_GET['status'] ?? '';
                                             <?php endif; ?>
 
                                             <strong>
-                                                <?= htmlspecialchars($lagu['title']) ?>
+                                                <?= aman($lagu['title']) ?>
                                             </strong>
 
                                         </div>
                                     </td>
 
                                     <td>
-                                        <?= htmlspecialchars($lagu['artist_name'] ?? 'Tidak diketahui') ?>
+                                        <?= aman($lagu['artist_name'] ?? 'Tidak diketahui') ?>
                                     </td>
 
                                     <td>
-                                        <?= htmlspecialchars($lagu['album_name'] ?? 'Tanpa album') ?>
+                                        <?= aman($lagu['album_name'] ?? 'Tanpa album') ?>
                                     </td>
 
                                     <td>
                                         <span class="durasi-lagu">
-                                            <?= htmlspecialchars($lagu['duration'] ?? '-') ?>
+                                            <?= aman(formatDurasi($lagu['duration'] ?? '')) ?>
                                         </span>
                                     </td>
 
@@ -350,7 +385,7 @@ $status = $_GET['status'] ?? '';
                                         <div class="aksi-lagu">
 
                                             <a
-                                                href="edit.php?id=<?= $lagu['id'] ?>"
+                                                href="edit.php?id=<?= (int) $lagu['id'] ?>"
                                                 class="tombol-edit-lagu"
                                                 title="Edit lagu"
                                             >
@@ -362,7 +397,7 @@ $status = $_GET['status'] ?? '';
                                                 <input
                                                     type="hidden"
                                                     name="id"
-                                                    value="<?= $lagu['id'] ?>"
+                                                    value="<?= (int) $lagu['id'] ?>"
                                                 >
 
                                                 <button
@@ -434,7 +469,7 @@ $status = $_GET['status'] ?? '';
                                     <?php if (!empty($lagu['cover_image'])): ?>
 
                                         <img
-                                            src="../../assets/images/<?= htmlspecialchars($lagu['cover_image']) ?>"
+                                            src="../../assets/images/<?= aman($lagu['cover_image']) ?>"
                                             alt="Cover lagu"
                                             class="mobile-cover-lagu"
                                         >
@@ -449,11 +484,11 @@ $status = $_GET['status'] ?? '';
 
                                     <div class="mobile-lagu-nama">
                                         <strong>
-                                            <?= htmlspecialchars($lagu['title']) ?>
+                                            <?= aman($lagu['title']) ?>
                                         </strong>
 
                                         <span>
-                                            <?= htmlspecialchars($lagu['artist_name'] ?? 'Tidak diketahui') ?>
+                                            <?= aman($lagu['artist_name'] ?? 'Tidak diketahui') ?>
                                         </span>
                                     </div>
 
@@ -470,14 +505,14 @@ $status = $_GET['status'] ?? '';
                                 <div>
                                     <span>Album</span>
                                     <strong>
-                                        <?= htmlspecialchars($lagu['album_name'] ?? 'Tanpa album') ?>
+                                        <?= aman($lagu['album_name'] ?? 'Tanpa album') ?>
                                     </strong>
                                 </div>
 
                                 <div>
                                     <span>Durasi</span>
                                     <strong>
-                                        <?= htmlspecialchars($lagu['duration'] ?? '-') ?>
+                                        <?= aman(formatDurasi($lagu['duration'] ?? '')) ?>
                                     </strong>
                                 </div>
 
@@ -485,7 +520,7 @@ $status = $_GET['status'] ?? '';
 
                             <div class="mobile-lagu-aksi">
 
-                                <a href="edit.php?id=<?= $lagu['id'] ?>">
+                                <a href="edit.php?id=<?= (int) $lagu['id'] ?>">
                                     <i class="bi bi-pencil-square"></i>
                                     Edit
                                 </a>
@@ -495,7 +530,7 @@ $status = $_GET['status'] ?? '';
                                     <input
                                         type="hidden"
                                         name="id"
-                                        value="<?= $lagu['id'] ?>"
+                                        value="<?= (int) $lagu['id'] ?>"
                                     >
 
                                     <button type="submit">

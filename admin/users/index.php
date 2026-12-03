@@ -64,6 +64,11 @@ $totalUser = (int) $conn->query(
     "SELECT COUNT(*) FROM users WHERE role = 'user'"
 )->fetchColumn();
 
+// Menghitung jumlah artis
+$totalArtis = (int) $conn->query(
+    "SELECT COUNT(*) FROM users WHERE role = 'artist'"
+)->fetchColumn();
+
 // Menghitung nomor urut
 $nomorAwal = 1;
 ?>
@@ -245,6 +250,28 @@ $nomorAwal = 1;
 
                 </div>
 
+                <!-- TOTAL ARTIS -->
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <div class="stat-icon icon-purple">
+                            <i class="bi bi-mic-fill"></i>
+                        </div>
+
+                        <span class="stat-tag">Artis</span>
+                    </div>
+
+                    <h2><?= number_format($totalArtis); ?></h2>
+
+                    <p>Total akun artis</p>
+
+                    <div class="stat-bottom">
+                        <i class="bi bi-music-note-beamed"></i>
+                        Kreator musik SONORA
+                    </div>
+
+                </div>
+
                 <!-- TOTAL ADMIN -->
                 <div class="stat-card">
 
@@ -389,8 +416,14 @@ $nomorAwal = 1;
                                     </td>
 
                                     <td>
-                                        <span class="label-peran <?= $pengguna['role'] === 'admin' ? 'peran-admin' : 'peran-user'; ?>">
-                                            <?= $pengguna['role'] === 'admin' ? 'Admin' : 'User'; ?>
+                                        <span class="label-peran <?= 
+                                            $pengguna['role'] === 'admin' ? 'peran-admin' : 
+                                            ($pengguna['role'] === 'artist' ? 'peran-artis' : 'peran-user'); 
+                                        ?>">
+                                            <?= 
+                                                $pengguna['role'] === 'admin' ? 'Admin' : 
+                                                ($pengguna['role'] === 'artist' ? 'Artis' : 'User'); 
+                                            ?>
                                         </span>
                                     </td>
 
@@ -507,8 +540,14 @@ $nomorAwal = 1;
 
                                 </div>
 
-                                <span class="label-peran <?= $pengguna['role'] === 'admin' ? 'peran-admin' : 'peran-user'; ?>">
-                                    <?= $pengguna['role'] === 'admin' ? 'Admin' : 'User'; ?>
+                                <span class="label-peran <?= 
+                                    $pengguna['role'] === 'admin' ? 'peran-admin' : 
+                                    ($pengguna['role'] === 'artist' ? 'peran-artis' : 'peran-user'); 
+                                ?>">
+                                    <?= 
+                                        $pengguna['role'] === 'admin' ? 'Admin' : 
+                                        ($pengguna['role'] === 'artist' ? 'Artis' : 'User'); 
+                                    ?>
                                 </span>
 
                             </div>

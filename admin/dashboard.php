@@ -291,8 +291,11 @@ try {
                                     <td>
                                         <?php if ($user['role'] === 'admin'): ?>
                                             <span class="role-badge role-admin">Admin</span>
+                                        <?php elseif ($user['role'] === 'artist'): ?>
+                                            <span class="role-badge role-artist">Artis</span>
                                         <?php else: ?>
-                                            <span class="role-badge role-user">Pengguna</span>
+                                            <span class="role-badge role-user">User</span>
+
                                         <?php endif; ?>
                                     </td>
 
@@ -352,8 +355,10 @@ try {
 
                                 <?php if ($user['role'] === 'admin'): ?>
                                     <span class="role-badge role-admin">Admin</span>
+                                <?php elseif ($user['role'] === 'artist'): ?>
+                                    <span class="role-badge role-artist">Artis</span>
                                 <?php else: ?>
-                                    <span class="role-badge role-user">Pengguna</span>
+                                    <span class="role-badge role-user">User</span>
                                 <?php endif; ?>
 
                             </div>

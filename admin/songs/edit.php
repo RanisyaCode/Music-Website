@@ -1,11 +1,10 @@
-
 <?php
 session_start();
 
 require_once "../../config/database.php";
 
 // Cek hak akses admin
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../../auth/login.php");
     exit;
 }
@@ -13,6 +12,47 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 // Mengamankan teks
 function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+}
+
+// Mengubah format MM:SS menjadi detik
+function konversiDurasiKeDetik($durasi) {
+    if (!preg_match('/^(\d{1,3}):([0-5]\d)$/', $durasi, $hasil)) {
+        return false;
+    }
+
+    $menit = (int) $hasil[1];
+    $detik = (int) $hasil[2];
+
+    $totalDetik = ($menit * 60) + $detik;
+
+    return $totalDetik > 0 ? $totalDetik : false;
+}
+
+// Mengubah detik menjadi format MM:SS
+function formatDurasi($durasi) {
+    $durasi = trim((string) $durasi);
+
+    // Mendukung data lama yang sudah berbentuk MM:SS
+    if (strpos($durasi, ':') !== false) {
+        $bagian = explode(':', $durasi);
+
+        if (count($bagian) === 2) {
+            return sprintf('%02d:%02d', (int) $bagian[0], (int) $bagian[1]);
+        }
+
+        return '00:00';
+    }
+
+    $totalDetik = (int) $durasi;
+
+    if ($totalDetik < 0) {
+        $totalDetik = 0;
+    }
+
+    $menit = floor($totalDetik / 60);
+    $detik = $totalDetik % 60;
+
+    return sprintf('%02d:%02d', $menit, $detik);
 }
 
 // Mengambil ID lagu
@@ -60,7 +100,7 @@ $pesanError = '';
 $judul = $lagu['title'];
 $artistId = $lagu['artist_id'];
 $albumId = $lagu['album_id'];
-$durasi = $lagu['duration'];
+$durasi = formatDurasi($lagu['duration']);
 $lirik = $lagu['lyrics'] ?? '';
 
 // Folder penyimpanan
@@ -71,6 +111,7 @@ $folderCover = "../../assets/images/";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $judul = trim($_POST['title'] ?? '');
+
     $artistId = !empty($_POST['artist_id'])
         ? (int) $_POST['artist_id']
         : null;
@@ -79,7 +120,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ? (int) $_POST['album_id']
         : null;
 
-    $durasi = (int) ($_POST['duration'] ?? 0);
+    $durasiInput = trim($_POST['duration'] ?? '');
+    $durasi = konversiDurasiKeDetik($durasiInput);
+
+    $durasiForm = $durasiInput;
     $lirik = trim($_POST['lyrics'] ?? '');
 
     // File lama tetap digunakan jika tidak ada upload baru
@@ -95,8 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($judul === '') {
         $pesanError = 'Judul lagu wajib diisi.';
-    } elseif ($durasi < 0) {
-        $pesanError = 'Durasi lagu tidak boleh negatif.';
+    } elseif ($durasi === false) {
+        $pesanError = 'Format durasi harus MM:SS, contoh 03:30.';
     }
 
     // =====================================
@@ -240,10 +284,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $stmt->execute($data);
 
-                // =====================================
-                // HAPUS FILE LAMA SETELAH UPDATE BERHASIL
-                // =====================================
-
+                // Hapus file lama setelah update berhasil
                 if (
                     $audioBaru !== null &&
                     !empty($audioLama) &&
@@ -314,6 +355,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Nilai pilihan artis dan album
 $pilihanArtis = $_POST['artist_id'] ?? $lagu['artist_id'];
 $pilihanAlbum = $_POST['album_id'] ?? $lagu['album_id'];
+
+// Menjaga nilai durasi yang diketik jika validasi gagal
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $durasiForm = $durasi;
+}
 
 ?>
 
@@ -559,18 +605,21 @@ $pilihanAlbum = $_POST['album_id'] ?? $lagu['album_id'];
 
                     <div class="kelompok-input-lagu">
 
-                        <label for="duration">Durasi Lagu (detik)</label>
+                        <label for="duration">Durasi Lagu (MM:SS)</label>
 
                         <input
-                            type="number"
+                            type="text"
                             id="duration"
                             name="duration"
-                            min="0"
-                            value="<?= aman($durasi) ?>"
-                            placeholder="Contoh: 180"
+                            pattern="[0-9]{1,3}:[0-5][0-9]"
+                            title="Gunakan format menit:detik, contoh 03:30"
+                            maxlength="6"
+                            value="<?= aman($durasiForm) ?>"
+                            placeholder="Contoh: 03:30"
+                            required
                         >
 
-                        <small>Contoh: 200 detik = 03:20.</small>
+                        <small>Gunakan format menit:detik, contoh 03:30.</small>
 
                     </div>
 
