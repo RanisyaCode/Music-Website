@@ -99,8 +99,8 @@ $status = $_GET['status'] ?? '';
         rel="stylesheet">
 
     <!-- CSS User -->
-    <link rel="stylesheet" href="../assets/css/user/user.css?v=5">
-    <link rel="stylesheet" href="../assets/css/user.css?v=5">
+    <link rel="stylesheet" href="../assets/css/user/user.css?v=7">
+    <link rel="stylesheet" href="../assets/css/user.css?v=7">
 </head>
 
 <body>

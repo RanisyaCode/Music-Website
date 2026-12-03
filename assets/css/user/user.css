@@ -1712,7 +1712,6 @@
     }
 }
 
-<<<<<<< HEAD
 /* =====================================
    HALAMAN PROFIL USER
 ===================================== */
@@ -2119,7 +2118,12 @@
     .kartu-form-profil {
         padding: 20px 18px;
     }
-=======
+}
+
+/* =====================================
+   TOMBOL LOVE CARD & HALAMAN FAVORIT
+===================================== */
+
 .tombol-love-kartu {
     position: absolute;
     top: 10px;
@@ -2148,5 +2152,160 @@
     background: rgba(255, 75, 130, 0.22);
     border-color: #ff5b8d;
     color: #ff5b8d;
->>>>>>> favoutireList
+}
+
+.favorit-hero-banner {
+    padding: 30px 36px;
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 85% 25%, rgba(255, 90, 150, 0.22), transparent 38%),
+        linear-gradient(120deg, #2a183b, #1d1e46 58%, #122442);
+    border: 1px solid rgba(255, 110, 165, 0.25);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.ikon-hati-hero {
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #ff5b8d, #9b5cff);
+    color: white;
+    font-size: 42px;
+    box-shadow: 0 16px 38px rgba(255, 75, 130, 0.3);
+}
+
+.info-hero-favorit {
+    flex: 1;
+}
+
+.label-favorit-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #ff8ab5;
+}
+
+.info-hero-favorit h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(25px, 3.2vw, 35px);
+    font-weight: 700;
+    margin: 8px 0 6px;
+}
+
+.info-hero-favorit h1 span {
+    color: #ff7aa8;
+}
+
+.info-hero-favorit p {
+    color: #bcc6e0;
+    font-size: 13px;
+    max-width: 520px;
+    margin-bottom: 14px;
+}
+
+.header-list-favorit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--garis);
+}
+
+.header-list-favorit h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 2px;
+}
+
+.header-list-favorit span {
+    font-size: 11px;
+    color: var(--teks-redup);
+}
+
+.kotak-cari-favorit {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 14px;
+    border-radius: 11px;
+    background: rgba(8, 13, 27, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    width: 260px;
+    max-width: 100%;
+    transition: 0.25s;
+}
+
+.kotak-cari-favorit:focus-within {
+    border-color: #ff5b8d;
+    box-shadow: 0 0 0 3px rgba(255, 91, 141, 0.15);
+}
+
+.kotak-cari-favorit i {
+    color: var(--teks-redup);
+    font-size: 13px;
+}
+
+.kotak-cari-favorit input {
+    width: 100%;
+    height: 38px;
+    border: 0;
+    background: transparent;
+    color: var(--teks);
+    font-size: 12px;
+    outline: none;
+}
+
+.kotak-cari-favorit input::placeholder {
+    color: #6c7a99;
+}
+
+.tombol-love-baris {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 91, 141, 0.35);
+    background: rgba(255, 91, 141, 0.14);
+    color: #ff5b8d;
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tombol-love-baris:hover {
+    transform: scale(1.1);
+    background: rgba(255, 91, 141, 0.28);
+}
+
+.ikon-kosong-fav {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 16px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 91, 141, 0.15);
+    color: #ff7aa8;
+    font-size: 30px;
+}
+
+@media (max-width: 768px) {
+    .favorit-hero-banner,
+    .header-list-favorit {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .kotak-cari-favorit {
+        width: 100%;
+    }
 }
