@@ -3,11 +3,17 @@ session_start();
 require_once "../config/database.php";
 
 if (isset($_SESSION['user_id'])) {
+
     if ($_SESSION['role'] === 'admin') {
         header("Location: ../admin/dashboard.php");
+
+    } elseif ($_SESSION['role'] === 'artist') {
+        header("Location: ../artist/dashboard.php");
+
     } else {
         header("Location: ../user/dashboard.php");
     }
+
     exit;
 }
 
@@ -45,9 +51,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             // Arahkan sesuai role
             if ($user['role'] === 'admin') {
+
                 header("Location: ../admin/dashboard.php");
+
+            } elseif ($user['role'] === 'artist') {
+
+                header("Location: ../artist/dashboard.php");
+
             } else {
+
                 header("Location: ../user/dashboard.php");
+
             }
 
             exit;

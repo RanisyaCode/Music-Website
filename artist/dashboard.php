@@ -1,5 +1,6 @@
 <?php
-require_once "auth-artis.php";
+require_once __DIR__ . '/../includes/artist_check.php';
+require_once __DIR__ . '/auth-artis.php';
 
 $menuAktif = 'dashboard';
 

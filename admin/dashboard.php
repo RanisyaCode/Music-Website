@@ -1,7 +1,8 @@
 <?php
 session_start();
 
-require_once "../config/database.php";
+require_once __DIR__ . '/../includes/admin_check.php';
+require_once __DIR__ . '/../config/database.php';
 
 // Pastikan hanya admin yang bisa masuk
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {

@@ -907,3 +907,299 @@ a {
         transform: none;
     }
 }
+
+
+/* =====================================
+   ANIMASI TAMBAHAN SONORA
+===================================== */
+
+/* NAVBAR LEBIH INTERAKTIF */
+
+.navbar {
+    transition:
+        background 0.4s ease,
+        padding 0.4s ease,
+        box-shadow 0.4s ease;
+}
+
+.navbar.navbar-gulir {
+    padding: 14px 0;
+    background: rgba(8, 15, 32, 0.96);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.navbar-nav .nav-link {
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.navbar-nav .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #477cff, #42d9ff);
+    transform: translateX(-50%);
+    transition: width 0.35s ease;
+}
+
+.navbar-nav .nav-link:hover::after,
+.navbar-nav .nav-link.aktif::after {
+    width: 65%;
+}
+
+.navbar-nav .nav-link.aktif {
+    color: #42d9ff !important;
+}
+
+
+/* ANIMASI MASUK HERO */
+
+.hero-content.hero-animasi-masuk > * {
+    opacity: 0;
+    animation: heroMuncul 0.85s ease forwards;
+}
+
+.hero-content.hero-animasi-masuk > *:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.hero-content.hero-animasi-masuk > *:nth-child(2) {
+    animation-delay: 0.25s;
+}
+
+.hero-content.hero-animasi-masuk > *:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+.hero-content.hero-animasi-masuk > *:nth-child(4) {
+    animation-delay: 0.55s;
+}
+
+.hero-content.hero-animasi-masuk > *:nth-child(5) {
+    animation-delay: 0.7s;
+}
+
+@keyframes heroMuncul {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+        filter: blur(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+
+/* CAHAYA DI BELAKANG VISUAL MUSIK */
+
+.circle-one {
+    animation: cahayaSatu 9s ease-in-out infinite alternate;
+}
+
+.circle-two {
+    animation: cahayaDua 11s ease-in-out infinite alternate;
+}
+
+@keyframes cahayaSatu {
+    from {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.16;
+    }
+
+    to {
+        transform: translate(-50px, 35px) scale(1.2);
+        opacity: 0.3;
+    }
+}
+
+@keyframes cahayaDua {
+    from {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.15;
+    }
+
+    to {
+        transform: translate(45px, -35px) scale(1.25);
+        opacity: 0.3;
+    }
+}
+
+
+/* GERAKAN HALUS VISUAL PIRINGAN */
+
+.music-orb {
+    translate:
+        var(--gerak-x, 0px)
+        var(--gerak-y, 0px);
+    transition: translate 0.25s ease-out;
+    will-change: translate;
+}
+
+
+/* CAHAYA BERDENYUT DI PIRINGAN */
+
+.vinyl {
+    position: relative;
+    isolation: isolate;
+}
+
+.vinyl::before {
+    content: "";
+    position: absolute;
+    inset: -15px;
+    border-radius: 50%;
+    border: 1px solid rgba(66, 217, 255, 0.18);
+    box-shadow: 0 0 35px rgba(66, 217, 255, 0.12);
+    animation: vinylGlow 3s ease-in-out infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes vinylGlow {
+    0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.98);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+
+
+/* KARTU MUSIK LEBIH HIDUP */
+
+.card-top {
+    animation: kartuAtas 4.5s ease-in-out infinite;
+}
+
+.card-bottom {
+    animation: kartuBawah 5s ease-in-out infinite;
+}
+
+@keyframes kartuAtas {
+    0%, 100% {
+        transform: translateY(0) rotate(0);
+    }
+
+    50% {
+        transform: translateY(-16px) rotate(2deg);
+    }
+}
+
+@keyframes kartuBawah {
+    0%, 100% {
+        transform: translateY(0) rotate(0);
+    }
+
+    50% {
+        transform: translateY(13px) rotate(-2deg);
+    }
+}
+
+
+/* KARTU JELAJAHI DAN FITUR */
+
+.genre-card,
+.feature-card {
+    transition:
+        transform 0.4s ease,
+        border-color 0.4s ease,
+        box-shadow 0.4s ease;
+}
+
+.genre-card.kartu-terangkat,
+.feature-card.kartu-terangkat {
+    transform: translateY(-10px) scale(1.02);
+    border-color: rgba(66, 217, 255, 0.55);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+
+
+/* TOMBOL LEBIH RESPONSIF */
+
+.btn-primary-custom,
+.btn-secondary-custom,
+.btn-register {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary-custom::before,
+.btn-register::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(
+        110deg,
+        transparent,
+        rgba(255, 255, 255, 0.25),
+        transparent
+    );
+    transform: skewX(-20deg);
+    transition: left 0.65s ease;
+}
+
+.btn-primary-custom:hover::before,
+.btn-register:hover::before {
+    left: 150%;
+}
+
+
+/* GERAKAN RING LEBIH HALUS */
+
+.ring-one {
+    animation: rotate 22s linear infinite;
+}
+
+.ring-two {
+    animation: rotate 32s linear infinite reverse;
+}
+
+
+/* ANIMASI SCROLL LEBIH HALUS */
+
+.reveal {
+    transition:
+        opacity 0.9s ease,
+        transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+        filter 0.9s ease;
+    filter: blur(5px);
+}
+
+.reveal.show {
+    filter: blur(0);
+}
+
+
+/* AKSESIBILITAS */
+
+@media (prefers-reduced-motion: reduce) {
+    .music-orb,
+    .vinyl,
+    .vinyl::before,
+    .orb-ring,
+    .floating-card,
+    .hero-bg-circle,
+    .hero-content > *,
+    .equalizer span {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .music-orb {
+        translate: none !important;
+    }
+}

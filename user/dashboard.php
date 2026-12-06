@@ -6,6 +6,8 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'user') {
     exit;
 }
 
+require_once __DIR__ . '/../includes/notifikasi.php';
+
 $namaPengguna = $_SESSION['name'] ?? 'Pengguna';
 $namaDepan = explode(' ', trim($namaPengguna))[0];
 ?>
@@ -237,7 +239,7 @@ $namaDepan = explode(' ', trim($namaPengguna))[0];
                         </a>
 
 
-                        <a href="songs.php" class="kartu-akses warna-ungu">
+                        <a href="explore.php" class="kartu-akses warna-ungu">
 
                             <div class="ikon-akses">
                                 <i class="bi bi-vinyl-fill"></i>
@@ -360,7 +362,7 @@ $namaDepan = explode(' ', trim($namaPengguna))[0];
                         </p>
                     </div>
 
-                    <a href="songs.php" class="tombol-lihat-lagu">
+                    <a href="explore.php" class="tombol-lihat-lagu">
                         Lihat Koleksi Lagu
                         <i class="bi bi-arrow-right"></i>
                     </a>
@@ -389,6 +391,10 @@ $namaDepan = explode(' ', trim($namaPengguna))[0];
 
     <!-- JAVASCRIPT USER -->
     <script src="../assets/js/user.js"></script>
+
+    <!-- NOTIFIKASI AKSES -->
+    <?php require_once __DIR__ . '/../includes/notifikasi.php'; ?>
+
 
 </body>
 
