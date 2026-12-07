@@ -61,3 +61,70 @@ tombolKeluar.addEventListener('click', function (event) {
     });
 
 });
+
+// =====================================
+// GRAFIK AKTIVITAS KOLEKSI USER
+// =====================================
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const elemenGrafik = document.getElementById('grafikKoleksiUser');
+
+    if (!elemenGrafik || typeof Chart === 'undefined') return;
+
+    const jumlahPlaylist = Number(elemenGrafik.dataset.playlist) || 0;
+    const jumlahFavorit = Number(elemenGrafik.dataset.favorit) || 0;
+
+    new Chart(elemenGrafik, {
+        type: 'doughnut',
+
+        data: {
+            labels: ['Playlist', 'Lagu Favorit'],
+
+            datasets: [{
+                data: [jumlahPlaylist, jumlahFavorit],
+
+                backgroundColor: [
+                    '#3998ff',
+                    '#f16b91'
+                ],
+
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            cutout: '70%',
+
+            plugins: {
+                legend: {
+                    position: 'bottom',
+
+                    labels: {
+                        color: '#aebbd0',
+                        padding: 22,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+
+                        font: {
+                            family: 'DM Sans',
+                            size: 12
+                        }
+                    }
+                },
+
+                tooltip: {
+                    backgroundColor: '#17243b',
+                    titleColor: '#ffffff',
+                    bodyColor: '#ffffff',
+                    padding: 12
+                }
+            }
+        }
+    });
+
+});

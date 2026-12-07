@@ -6,10 +6,45 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'user') {
     exit;
 }
 
+require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/notifikasi.php';
 
 $namaPengguna = $_SESSION['name'] ?? 'Pengguna';
 $namaDepan = explode(' ', trim($namaPengguna))[0];
+
+// ==============================
+// MENGHITUNG KOLEKSI MUSIK USER
+// ==============================
+
+require_once __DIR__ . '/../config/database.php';
+
+$userId = (int) $_SESSION['user_id'];
+
+// Total playlist
+$totalPlaylistUser = 0;
+
+$stmtPlaylist = $conn->prepare("
+    SELECT COUNT(*) 
+    FROM playlists 
+    WHERE user_id = ?
+");
+$stmtPlaylist->execute([$userId]);
+
+$totalPlaylistUser = (int) $stmtPlaylist->fetchColumn();
+
+
+// Total lagu favorit
+$totalFavoritUser = 0;
+
+$stmtFavorit = $conn->prepare("
+    SELECT COUNT(*) 
+    FROM favorites 
+    WHERE user_id = ?
+");
+$stmtFavorit->execute([$userId]);
+
+$totalFavoritUser = (int) $stmtFavorit->fetchColumn();
+
 ?>
 
 <!DOCTYPE html>
@@ -34,6 +69,7 @@ $namaDepan = explode(' ', trim($namaPengguna))[0];
 
     <!-- CSS User -->
     <link rel="stylesheet" href="../assets/css/user.css">
+    <link rel="stylesheet" href="../assets/css/user/user.css">
 </head>
 
 <body>
@@ -290,6 +326,59 @@ $namaDepan = explode(' ', trim($namaPengguna))[0];
 
                 </section>
 
+                <!-- GRAFIK AKTIVITAS KOLEKSI -->
+                <section class="bagian-dashboard bagian-grafik-user">
+
+                    <div class="judul-bagian">
+                        <div>
+                            <span>RINGKASAN AKTIVITASMU</span>
+                            <h3>Koleksi Musik Saya</h3>
+                            <p>Lihat ringkasan playlist dan lagu favorit yang kamu simpan.</p>
+                        </div>
+                    </div>
+
+                    <div class="kartu-grafik-user">
+
+                        <div class="informasi-grafik-user">
+
+                            <div class="item-statistik-user">
+                                <div class="ikon-statistik-user ikon-playlist-user">
+                                    <i class="bi bi-collection-play-fill"></i>
+                                </div>
+
+                                <div>
+                                    <span>Total Playlist</span>
+                                    <h3><?= number_format($totalPlaylistUser) ?></h3>
+                                </div>
+                            </div>
+
+                            <div class="item-statistik-user">
+                                <div class="ikon-statistik-user ikon-favorit-user">
+                                    <i class="bi bi-heart-fill"></i>
+                                </div>
+
+                                <div>
+                                    <span>Total Lagu Favorit</span>
+                                    <h3><?= number_format($totalFavoritUser) ?></h3>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="area-grafik-user">
+
+                            <canvas
+                                id="grafikKoleksiUser"
+                                data-playlist="<?= (int) $totalPlaylistUser ?>"
+                                data-favorit="<?= (int) $totalFavoritUser ?>"
+                            ></canvas>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
 
                 <!-- PILIHAN MOOD -->
                 <section class="bagian-dashboard">
@@ -388,6 +477,10 @@ $namaDepan = explode(' ', trim($namaPengguna))[0];
 
     <!-- SWEETALERT -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- CHART JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 
     <!-- JAVASCRIPT USER -->
     <script src="../assets/js/user.js"></script>
