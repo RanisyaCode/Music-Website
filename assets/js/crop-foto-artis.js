@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
     const inputFoto = document.getElementById("pilih-foto-artis");
     const tombolPilih = document.getElementById("tombol-pilih-foto");
@@ -21,13 +20,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const form = document.getElementById("form-profil-artis");
 
+    // Pastikan seluruh elemen tersedia.
     if (
         !inputFoto ||
+        !tombolPilih ||
         !modal ||
         !gambarCrop ||
-        !form ||
-        typeof Cropper === "undefined"
+        !tombolTutup ||
+        !tombolBatal ||
+        !tombolTerapkan ||
+        !tombolPutar ||
+        !tombolUlang ||
+        !tombolZoomTambah ||
+        !tombolZoomKurang ||
+        !latarModal ||
+        !areaPratinjau ||
+        !gambarHasil ||
+        !form
     ) {
+        console.error("Elemen crop foto artis belum lengkap.");
+        return;
+    }
+
+    if (typeof Cropper === "undefined") {
+        console.error("CropperJS belum berhasil dimuat.");
         return;
     }
 
@@ -35,6 +51,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let urlFotoSumber = null;
     let urlPratinjau = null;
 
+    // Menampilkan peringatan.
     function tampilkanPeringatan(pesan) {
         if (typeof Swal !== "undefined") {
             Swal.fire({
@@ -51,6 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // Menghancurkan CropperJS.
     function hancurkanCropper() {
         if (cropper) {
             cropper.destroy();
@@ -58,29 +76,44 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // Membersihkan URL sementara.
+    function bersihkanUrlSumber() {
+        if (urlFotoSumber) {
+            URL.revokeObjectURL(urlFotoSumber);
+            urlFotoSumber = null;
+        }
+    }
+
+    function bersihkanUrlPratinjau() {
+        if (urlPratinjau) {
+            URL.revokeObjectURL(urlPratinjau);
+            urlPratinjau = null;
+        }
+    }
+
+    // Menutup modal.
     function tutupModal() {
         modal.hidden = true;
         document.body.style.overflow = "";
 
         hancurkanCropper();
-
-        if (urlFotoSumber) {
-            URL.revokeObjectURL(urlFotoSumber);
-            urlFotoSumber = null;
-        }
+        bersihkanUrlSumber();
 
         gambarCrop.removeAttribute("src");
     }
 
+    // Membatalkan proses crop.
     function batalkanCrop() {
         tutupModal();
         inputFoto.value = "";
     }
 
+    // Membuka pemilih foto.
     tombolPilih.addEventListener("click", function () {
         inputFoto.click();
     });
 
+    // Ketika pengguna memilih foto.
     inputFoto.addEventListener("change", function () {
         const file = this.files[0];
 
@@ -113,17 +146,27 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         hancurkanCropper();
-
-        if (urlFotoSumber) {
-            URL.revokeObjectURL(urlFotoSumber);
-        }
+        bersihkanUrlSumber();
 
         urlFotoSumber = URL.createObjectURL(file);
 
+        // Tampilkan modal terlebih dahulu agar ukuran gambar terbaca.
         modal.hidden = false;
         document.body.style.overflow = "hidden";
 
         gambarCrop.onload = function () {
+            if (
+                !gambarCrop.naturalWidth ||
+                !gambarCrop.naturalHeight
+            ) {
+                tampilkanPeringatan(
+                    "Foto tidak dapat dibaca. Silakan pilih foto lain."
+                );
+
+                batalkanCrop();
+                return;
+            }
+
             hancurkanCropper();
 
             cropper = new Cropper(gambarCrop, {
@@ -141,87 +184,91 @@ document.addEventListener("DOMContentLoaded", function () {
                 scalable: false,
                 cropBoxMovable: false,
                 cropBoxResizable: false,
-                toggleDragModeOnDblclick: false
+                toggleDragModeOnDblclick: false,
+                minContainerWidth: 200,
+                minContainerHeight: 250
             });
+        };
+
+        gambarCrop.onerror = function () {
+            tampilkanPeringatan(
+                "Foto gagal dimuat. Silakan pilih foto lain."
+            );
+
+            batalkanCrop();
         };
 
         gambarCrop.src = urlFotoSumber;
     });
 
+    // Putar foto.
     tombolPutar.addEventListener("click", function () {
         if (cropper) {
             cropper.rotate(90);
         }
     });
 
+    // Atur ulang foto.
     tombolUlang.addEventListener("click", function () {
         if (cropper) {
             cropper.reset();
         }
     });
 
+    // Perbesar foto.
     tombolZoomTambah.addEventListener("click", function () {
         if (cropper) {
             cropper.zoom(0.1);
         }
     });
 
+    // Perkecil foto.
     tombolZoomKurang.addEventListener("click", function () {
         if (cropper) {
             cropper.zoom(-0.1);
         }
     });
 
+    // Terapkan hasil crop.
     tombolTerapkan.addEventListener("click", function () {
         if (!cropper) {
             tampilkanPeringatan(
-                "Foto belum siap dipotong. Silakan pilih ulang foto."
+                "Foto belum siap dipotong."
+            );
+            return;
+        }
+
+        const canvas = cropper.getCroppedCanvas({
+            width: 600,
+            height: 600,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: "high"
+        });
+
+        if (!canvas) {
+            tampilkanPeringatan(
+                "Gagal memproses foto. Silakan coba lagi."
             );
             return;
         }
 
         tombolTerapkan.disabled = true;
         tombolTerapkan.innerHTML =
-            '<span class="spinner-border spinner-border-sm"></span> Memproses...';
-
-        const canvas = cropper.getCroppedCanvas({
-            width: 600,
-            height: 600,
-            imageSmoothingEnabled: true,
-            imageSmoothingQuality: "high",
-            fillColor: "#ffffff"
-        });
-
-        if (!canvas) {
-            tombolTerapkan.disabled = false;
-            tombolTerapkan.innerHTML =
-                '<i class="bi bi-check-lg"></i> Gunakan Foto';
-
-            tampilkanPeringatan(
-                "Foto gagal diproses. Silakan coba lagi."
-            );
-            return;
-        }
+            '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
 
         canvas.toBlob(function (blob) {
             tombolTerapkan.disabled = false;
             tombolTerapkan.innerHTML =
-                '<i class="bi bi-check-lg"></i> Gunakan Foto';
+                '<i class="bi bi-check-circle"></i> Terapkan Foto';
 
             if (!blob) {
                 tampilkanPeringatan(
-                    "Foto gagal diproses. Silakan coba lagi."
+                    "Gagal membuat hasil foto. Silakan coba lagi."
                 );
                 return;
             }
 
-            if (blob.size > 2 * 1024 * 1024) {
-                tampilkanPeringatan(
-                    "Hasil foto masih terlalu besar. Silakan pilih foto lain."
-                );
-                return;
-            }
-
+            // Buat file baru dari hasil crop.
             const fileHasil = new File(
                 [blob],
                 "foto-profil-artis.jpg",
@@ -231,53 +278,61 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             );
 
+            // Masukkan hasil crop ke input file.
             const dataTransfer = new DataTransfer();
             dataTransfer.items.add(fileHasil);
-
             inputFoto.files = dataTransfer.files;
 
-            if (urlPratinjau) {
-                URL.revokeObjectURL(urlPratinjau);
-            }
+            // Tampilkan pratinjau.
+            bersihkanUrlPratinjau();
 
             urlPratinjau = URL.createObjectURL(blob);
-
             gambarHasil.src = urlPratinjau;
+
             areaPratinjau.hidden = false;
 
+            // Tutup modal tanpa menghapus file hasil crop.
             tutupModal();
 
-            if (typeof Swal !== "undefined") {
-                Swal.fire({
-                    icon: "success",
-                    title: "Foto Siap Digunakan!",
-                    text: "Foto sudah berhasil dipotong. Klik Simpan Perubahan untuk menyimpannya.",
-                    background: "#111c30",
-                    color: "#f4f7ff",
-                    confirmButtonColor: "#477cff",
-                    confirmButtonText: "Oke"
-                });
-            }
-        }, "image/jpeg", 0.82);
+        }, "image/jpeg", 0.88);
     });
 
-    tombolTutup.addEventListener("click", batalkanCrop);
-    tombolBatal.addEventListener("click", batalkanCrop);
-    latarModal.addEventListener("click", batalkanCrop);
+    // Tombol tutup.
+    tombolTutup.addEventListener("click", function () {
+        batalkanCrop();
+    });
 
+    // Tombol batal.
+    tombolBatal.addEventListener("click", function () {
+        batalkanCrop();
+    });
+
+    // Klik area gelap untuk menutup modal.
+    latarModal.addEventListener("click", function () {
+        batalkanCrop();
+    });
+
+    // Tombol Escape untuk menutup modal.
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !modal.hidden) {
             batalkanCrop();
         }
     });
 
+    // Validasi sebelum formulir dikirim.
     form.addEventListener("submit", function (event) {
-        const namaPanggung = document.getElementById("artist_name");
-
-        if (!namaPanggung.value.trim()) {
+        if (modal.hidden === false) {
             event.preventDefault();
-            namaPanggung.focus();
-            tampilkanPeringatan("Nama panggung wajib diisi.");
+
+            tampilkanPeringatan(
+                "Terapkan atau batalkan crop foto terlebih dahulu."
+            );
         }
+    });
+
+    // Bersihkan URL pratinjau ketika halaman ditinggalkan.
+    window.addEventListener("beforeunload", function () {
+        bersihkanUrlSumber();
+        bersihkanUrlPratinjau();
     });
 });
