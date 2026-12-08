@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -10,7 +9,6 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     exit;
 }
 
-// Mengamankan teks agar tidak menjalankan kode HTML
 function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
 }
@@ -63,34 +61,22 @@ $gambarAlbum = !empty($album['cover_image'])
 // Ambil status untuk notifikasi
 $status = $_GET['status'] ?? '';
 
+// Pengaturan halaman
+$jenisHalaman = 'admin';
+$judulHalaman = 'Detail Album';
+$halamanAktif = 'album';
+$fileCssTambahan = 'assets/css/detail-album.css';
+
+include "../../includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Detail Album - SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/detail-album.css">
-</head>
-
-<body>
 
 <div class="admin-wrapper">
 
     <?php include "../../includes/sidebar_admin.php"; ?>
 
     <main class="main-content">
+
+        <?php include "../../includes/navbar.php"; ?>
 
         <section class="dashboard-content">
 
@@ -112,7 +98,10 @@ $status = $_GET['status'] ?? '';
                     </p>
                 </div>
 
-                <a href="tambah-lagu.php?id=<?= $id; ?>" class="tombol-tambah-lagu-album">
+                <a
+                    href="tambah-lagu.php?id=<?= $id; ?>"
+                    class="tombol-tambah-lagu-album"
+                >
                     <i class="bi bi-plus-lg"></i>
                     Tambah Lagu
                 </a>
@@ -253,9 +242,17 @@ $status = $_GET['status'] ?? '';
                                     onsubmit="return konfirmasiLepasLagu(event, this);"
                                 >
 
-                                    <input type="hidden" name="album_id" value="<?= $id; ?>">
+                                    <input
+                                        type="hidden"
+                                        name="album_id"
+                                        value="<?= $id; ?>"
+                                    >
 
-                                    <input type="hidden" name="lagu_id" value="<?= (int) $lagu['id']; ?>">
+                                    <input
+                                        type="hidden"
+                                        name="lagu_id"
+                                        value="<?= (int) $lagu['id']; ?>"
+                                    >
 
                                     <button
                                         type="submit"
@@ -288,7 +285,10 @@ $status = $_GET['status'] ?? '';
                             Tambahkan lagu agar album lebih lengkap.
                         </p>
 
-                        <a href="tambah-lagu.php?id=<?= $id; ?>" class="tombol-tambah-lagu-album">
+                        <a
+                            href="tambah-lagu.php?id=<?= $id; ?>"
+                            class="tombol-tambah-lagu-album"
+                        >
                             <i class="bi bi-plus-lg"></i>
                             Tambahkan Lagu
                         </a>
@@ -299,10 +299,13 @@ $status = $_GET['status'] ?? '';
 
             </div>
 
-            <!-- FOOTER -->
+            <!-- FOOTER HALAMAN -->
             <footer class="dashboard-footer">
-                <span>© 2026 SONORA Music Website</span>
-                <span>Dibuat dengan <i class="bi bi-heart-fill"></i> untuk pecinta musik</span>
+                <span>© <?= date('Y') ?> SONORA Music Website</span>
+                <span>
+                    Dibuat dengan <i class="bi bi-heart-fill"></i>
+                    untuk pecinta musik
+                </span>
             </footer>
 
         </section>
@@ -311,12 +314,7 @@ $status = $_GET['status'] ?? '';
 
 </div>
 
-<!-- SWEETALERT2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script>
-
-// Konfirmasi sebelum melepas lagu
 function konfirmasiLepasLagu(event, form) {
 
     event.preventDefault();
@@ -344,9 +342,9 @@ function konfirmasiLepasLagu(event, form) {
 }
 
 // Notifikasi setelah proses melepas lagu
-const status = <?= json_encode($status); ?>;
+const statusAlbum = <?= json_encode($status); ?>;
 
-if (status === 'berhasil_lepas') {
+if (statusAlbum === 'berhasil_lepas') {
 
     Swal.fire({
         icon: 'success',
@@ -357,7 +355,7 @@ if (status === 'berhasil_lepas') {
         confirmButtonColor: '#3998ff'
     });
 
-} else if (status === 'gagal_lepas') {
+} else if (statusAlbum === 'gagal_lepas') {
 
     Swal.fire({
         icon: 'error',
@@ -368,7 +366,7 @@ if (status === 'berhasil_lepas') {
         confirmButtonColor: '#3998ff'
     });
 
-} else if (status === 'lagu_tidak_ditemukan') {
+} else if (statusAlbum === 'lagu_tidak_ditemukan') {
 
     Swal.fire({
         icon: 'warning',
@@ -380,19 +378,6 @@ if (status === 'berhasil_lepas') {
     });
 
 }
-
 </script>
 
-<script>
-const tombolMenu = document.getElementById("tombolMenu");
-const sidebar = document.querySelector(".sidebar");
-
-if (tombolMenu && sidebar) {
-    tombolMenu.addEventListener("click", function () {
-        sidebar.classList.toggle("show");
-    });
-}
-</script>
-
-</body>
-</html>
+<?php include "../../includes/footer.php"; ?>

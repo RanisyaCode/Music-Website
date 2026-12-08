@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -18,6 +17,11 @@ if (empty($_SESSION['token_album'])) {
 }
 
 $id = (int) ($_GET['id'] ?? 0);
+
+if ($id <= 0) {
+    header("Location: index.php?status=notfound");
+    exit;
+}
 
 $stmt = $conn->prepare("SELECT * FROM albums WHERE id = ?");
 $stmt->execute([$id]);
@@ -68,12 +72,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $namaFile = $album['cover_image'];
 
     // Jika admin memilih cover baru
-    if (isset($_FILES['cover_image']) && $_FILES['cover_image']['error'] !== UPLOAD_ERR_NO_FILE) {
+    if (
+        isset($_FILES['cover_image']) &&
+        $_FILES['cover_image']['error'] !== UPLOAD_ERR_NO_FILE
+    ) {
 
         if ($_FILES['cover_image']['error'] !== UPLOAD_ERR_OK) {
             $pesanError[] = "Cover album gagal diunggah.";
+
         } elseif ($_FILES['cover_image']['size'] > 5 * 1024 * 1024) {
             $pesanError[] = "Ukuran cover maksimal 5 MB.";
+
         } else {
             $mime = mime_content_type($_FILES['cover_image']['tmp_name']);
 
@@ -141,7 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            header("Location: index.php?status=updated");
+            header("Location: index.php?status=berhasil_edit");
             exit;
 
         } catch (PDOException $e) {
@@ -157,84 +166,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+// Pengaturan halaman
+$jenisHalaman = 'admin';
+$judulHalaman = 'Edit Album';
+$halamanAktif = 'album';
+$fileCssTambahan = 'assets/css/form-album.css';
+
+include "../../includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Album | SONORA Admin</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/form-album.css">
-</head>
-<body>
 
 <div class="admin-wrapper">
 
-    <aside class="sidebar" id="sidebar">
-        <a href="../../index.php" class="brand">
-            <div class="brand-icon"><i class="bi bi-soundwave"></i></div>
-            <span>SONORA</span>
-        </a>
-
-        <div class="sidebar-label">MENU UTAMA</div>
-
-        <nav class="sidebar-menu">
-            <a href="../dashboard.php" class="menu-link">
-                <i class="bi bi-grid"></i><span>Dashboard</span>
-            </a>
-            <a href="../songs/index.php" class="menu-link">
-                <i class="bi bi-music-note-list"></i><span>Kelola Lagu</span>
-            </a>
-            <a href="../artists/index.php" class="menu-link">
-                <i class="bi bi-mic"></i><span>Kelola Artis</span>
-            </a>
-            <a href="index.php" class="menu-link active">
-                <i class="bi bi-disc"></i><span>Kelola Album</span>
-            </a>
-            <a href="../users.php" class="menu-link">
-                <i class="bi bi-people"></i><span>Data Pengguna</span>
-            </a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <a href="../../auth/logout.php" class="menu-link logout-link" id="logoutButton">
-                <i class="bi bi-box-arrow-left"></i><span>Keluar</span>
-            </a>
-        </div>
-    </aside>
+    <?php include "../../includes/sidebar_admin.php"; ?>
 
     <main class="main-content">
 
-        <header class="topbar">
-            <div class="topbar-left">
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
-                <div>
-                    <h5>Kelola Album</h5>
-                    <small>Perbarui informasi album</small>
-                </div>
-            </div>
-
-            <div class="topbar-right">
-                <div class="admin-status">
-                    <span class="status-dot"></span>
-                    Administrator
-                </div>
-                <div class="topbar-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-            </div>
-        </header>
+        <?php include "../../includes/navbar.php"; ?>
 
         <section class="dashboard-content">
 
@@ -253,6 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php if (!empty($pesanError)): ?>
                 <div class="alert alert-danger">
                     <strong>Terjadi kesalahan:</strong>
+
                     <ul class="mb-0 mt-2">
                         <?php foreach ($pesanError as $pesan): ?>
                             <li><?= aman($pesan) ?></li>
@@ -267,6 +216,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="form-icon">
                         <i class="bi bi-pencil-square"></i>
                     </div>
+
                     <div>
                         <h5>Informasi Album</h5>
                         <p>Ubah detail album sesuai kebutuhan.</p>
@@ -275,12 +225,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <form method="POST" enctype="multipart/form-data">
 
-                    <input type="hidden" name="token" value="<?= aman($_SESSION['token_album']) ?>">
+                    <input
+                        type="hidden"
+                        name="token"
+                        value="<?= aman($_SESSION['token_album']) ?>"
+                    >
 
                     <div class="row g-4">
 
                         <div class="col-md-7">
-                            <label class="form-label">Nama Album <span>*</span></label>
+                            <label class="form-label">
+                                Nama Album <span>*</span>
+                            </label>
+
                             <input
                                 type="text"
                                 name="album_name"
@@ -291,7 +248,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <div class="col-md-5">
-                            <label class="form-label">Artis <span>*</span></label>
+                            <label class="form-label">
+                                Artis <span>*</span>
+                            </label>
+
                             <select name="artist_id" class="form-select" required>
                                 <option value="">Pilih artis</option>
 
@@ -308,29 +268,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         <div class="col-md-6">
                             <label class="form-label">Tanggal Rilis</label>
+
                             <input
                                 type="date"
                                 name="release_date"
                                 class="form-control"
                                 value="<?= aman($tanggalRilis) ?>"
                             >
-                            <small class="form-hint">Tanggal rilis album (opsional).</small>
+
+                            <small class="form-hint">
+                                Tanggal rilis album (opsional).
+                            </small>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label">Ganti Cover Album</label>
+
                             <input
                                 type="file"
                                 name="cover_image"
                                 class="form-control"
                                 accept="image/jpeg,image/png,image/webp"
                             >
-                            <small class="form-hint">Kosongkan jika tidak ingin mengganti cover.</small>
+
+                            <small class="form-hint">
+                                Kosongkan jika tidak ingin mengganti cover.
+                            </small>
                         </div>
 
                         <?php if (!empty($album['cover_image'])): ?>
                             <div class="col-12">
                                 <label class="form-label">Cover Saat Ini</label>
+
                                 <div class="cover-preview">
                                     <img
                                         src="../../assets/images/<?= aman(basename($album['cover_image'])) ?>"
@@ -344,19 +313,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <div class="form-actions">
                         <a href="index.php" class="btn-batal">Batal</a>
+
                         <button type="submit" class="btn-simpan">
-                            <i class="bi bi-check-circle"></i> Simpan Perubahan
+                            <i class="bi bi-check-circle"></i>
+                            Simpan Perubahan
                         </button>
                     </div>
 
                 </form>
+
             </div>
 
         </section>
 
     </main>
+
 </div>
 
-<script src="../../assets/js/admin.js"></script>
-</body>
-</html>
+<?php include "../../includes/footer.php"; ?>

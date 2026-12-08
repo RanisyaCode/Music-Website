@@ -4,14 +4,22 @@ session_start();
 
 require_once "../../config/database.php";
 
+// Pastikan hanya admin yang bisa menghapus album
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header("Location: ../../auth/login.php");
     exit;
 }
 
-$id = (int) ($_GET['id'] ?? 0);
+// Penghapusan hanya boleh melalui POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header("Location: index.php");
+    exit;
+}
 
-if ($id <= 0) {
+// Ambil ID album
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+if (!$id || $id < 1) {
     header("Location: index.php?status=invalid");
     exit;
 }
@@ -19,11 +27,11 @@ if ($id <= 0) {
 try {
     $conn->beginTransaction();
 
-    // Ambil informasi album
+    // Pastikan album tersedia
     $stmt = $conn->prepare("SELECT id FROM albums WHERE id = ?");
     $stmt->execute([$id]);
 
-    $album = $stmt->fetch();
+    $album = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$album) {
         $conn->rollBack();
@@ -31,7 +39,7 @@ try {
         exit;
     }
 
-    // Lepaskan lagu dari album yang akan dihapus
+    // Lepaskan relasi lagu dari album
     $stmt = $conn->prepare("
         UPDATE songs
         SET album_id = NULL

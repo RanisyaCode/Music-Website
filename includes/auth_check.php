@@ -5,7 +5,17 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Lokasi utama project
-define('SONORA_URL', '/Music-Website');
+if (!defined('SONORA_URL')) {
+    $direktoriDasar = str_replace(
+        '\\',
+        '/',
+        dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'))
+    );
+
+    $direktoriDasar = rtrim($direktoriDasar, '/');
+
+    define('SONORA_URL', $direktoriDasar);
+}
 
 // Menentukan halaman tujuan berdasarkan role
 function halamanSesuaiRole()

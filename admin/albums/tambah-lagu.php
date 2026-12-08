@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -14,6 +13,7 @@ function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
 }
 
+// Ambil ID album
 $idAlbum = (int) ($_GET['id'] ?? 0);
 
 if ($idAlbum <= 0) {
@@ -21,16 +21,16 @@ if ($idAlbum <= 0) {
     exit;
 }
 
-// Ambil informasi album
-$stmt = $conn->prepare("
+// Ambil data album
+$stmtAlbum = $conn->prepare("
     SELECT albums.*, artists.artist_name
     FROM albums
     LEFT JOIN artists ON albums.artist_id = artists.id
     WHERE albums.id = ?
 ");
-$stmt->execute([$idAlbum]);
 
-$album = $stmt->fetch(PDO::FETCH_ASSOC);
+$stmtAlbum->execute([$idAlbum]);
+$album = $stmtAlbum->fetch(PDO::FETCH_ASSOC);
 
 if (!$album) {
     header("Location: index.php?status=notfound");
@@ -38,64 +38,45 @@ if (!$album) {
 }
 
 // Pencarian lagu
-$cari = trim($_GET['cari'] ?? '');
+$kataKunci = trim($_GET['cari'] ?? '');
 
-// Ambil lagu yang belum memiliki album
 $sql = "
     SELECT
-        songs.id,
-        songs.title,
-        songs.duration,
-        songs.audio_file,
-        songs.cover_image,
+        songs.*,
         artists.artist_name
     FROM songs
     LEFT JOIN artists ON songs.artist_id = artists.id
     WHERE songs.album_id IS NULL
 ";
 
-$parameter = [];
-
-if ($cari !== '') {
+if ($kataKunci !== '') {
     $sql .= "
         AND (
-            songs.title LIKE ?
-            OR artists.artist_name LIKE ?
+            songs.title LIKE :cari
+            OR artists.artist_name LIKE :cari
         )
     ";
-
-    $parameter[] = "%$cari%";
-    $parameter[] = "%$cari%";
 }
 
 $sql .= " ORDER BY songs.id DESC";
 
-$stmt = $conn->prepare($sql);
-$stmt->execute($parameter);
+$stmtLagu = $conn->prepare($sql);
 
-$daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
+if ($kataKunci !== '') {
+    $stmtLagu->bindValue(':cari', '%' . $kataKunci . '%');
+}
+
+$stmtLagu->execute();
+$daftarLagu = $stmtLagu->fetchAll(PDO::FETCH_ASSOC);
+
+// Pengaturan halaman
+$jenisHalaman = 'admin';
+$judulHalaman = 'Tambah Lagu ke Album';
+$halamanAktif = 'album';
+$fileCssTambahan = 'assets/css/detail-album.css';
+
+include "../../includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Tambah Lagu - SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/detail-album.css">
-</head>
-
-<body>
 
 <div class="admin-wrapper">
 
@@ -103,79 +84,116 @@ $daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <main class="main-content">
 
+        <?php include "../../includes/navbar.php"; ?>
+
         <section class="dashboard-content">
 
-            <!-- JUDUL HALAMAN -->
             <div class="judul-halaman-album">
 
                 <div>
-                    <a href="detail.php?id=<?= $idAlbum; ?>" class="tombol-kembali-album">
+                    <a
+                        href="detail.php?id=<?= $idAlbum; ?>"
+                        class="tombol-kembali-album"
+                    >
                         <i class="bi bi-arrow-left"></i>
                         Kembali ke Detail Album
                     </a>
 
-                    <p class="label-halaman-album">KELOLA ISI ALBUM</p>
+                    <p class="label-halaman-album">TAMBAHKAN LAGU</p>
 
-                    <h2>Tambah Lagu</h2>
+                    <h2><?= aman($album['album_name']); ?></h2>
 
                     <p class="deskripsi-halaman-album">
-                        Pilih lagu yang ingin dimasukkan ke album
-                        <strong><?= aman($album['album_name']); ?></strong>.
+                        Pilih lagu yang ingin dimasukkan ke dalam album ini.
                     </p>
                 </div>
 
             </div>
 
-            <!-- PENCARIAN -->
-            <div class="bagian-pencarian-lagu">
+            <!-- INFORMASI ALBUM -->
+            <div class="kartu-informasi-album">
 
-                <form action="" method="GET" class="form-pencarian-lagu">
+                <div class="sampul-informasi-album">
+                    <?php
+                    $gambarAlbum = !empty($album['cover_image'])
+                        ? "../../assets/images/" . basename($album['cover_image'])
+                        : "../../assets/images/default-album.png";
+                    ?>
 
-                    <input type="hidden" name="id" value="<?= $idAlbum; ?>">
+                    <img
+                        src="<?= aman($gambarAlbum); ?>"
+                        alt="Cover <?= aman($album['album_name']); ?>"
+                        onerror="this.src='../../assets/images/default-album.png'"
+                    >
+                </div>
 
-                    <div class="kolom-pencarian-lagu">
-                        <i class="bi bi-search"></i>
+                <div class="isi-informasi-album">
 
-                        <input
-                            type="text"
-                            name="cari"
-                            placeholder="Cari judul lagu atau nama artis..."
-                            value="<?= aman($cari); ?>"
-                        >
+                    <span class="label-kecil-album">ALBUM SONORA</span>
+
+                    <h3><?= aman($album['album_name']); ?></h3>
+
+                    <div class="detail-informasi-album">
+                        <p>
+                            <i class="bi bi-person"></i>
+                            <?= aman($album['artist_name'] ?? 'Artis tidak tersedia'); ?>
+                        </p>
                     </div>
 
-                    <button type="submit" class="tombol-cari-lagu">
-                        <i class="bi bi-search"></i>
-                        Cari Lagu
-                    </button>
-
-                    <?php if ($cari !== ''): ?>
-                        <a href="tambah-lagu.php?id=<?= $idAlbum; ?>" class="tombol-reset-cari">
-                            Reset
-                        </a>
-                    <?php endif; ?>
-
-                </form>
+                </div>
 
             </div>
 
-            <!-- DAFTAR LAGU -->
+            <!-- DAFTAR LAGU YANG BISA DITAMBAHKAN -->
             <div class="bagian-daftar-lagu-album">
 
                 <div class="judul-daftar-lagu-album">
 
                     <div>
-                        <h3>Lagu yang Tersedia</h3>
-                        <p>Pilih lagu yang belum dimasukkan ke album lain.</p>
+                        <h3>Pilih Lagu</h3>
+                        <p>
+                            Lagu yang tersedia dan belum dimasukkan ke album lain.
+                        </p>
                     </div>
-
-                    <span class="jumlah-daftar-lagu">
-                        <?= count($daftarLagu); ?> Lagu
-                    </span>
 
                 </div>
 
-                <?php if (count($daftarLagu) > 0): ?>
+                <!-- PENCARIAN -->
+                <form method="GET" action="tambah-lagu.php" class="mb-4">
+
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="<?= $idAlbum; ?>"
+                    >
+
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            name="cari"
+                            class="form-control"
+                            placeholder="Cari judul lagu atau nama artis..."
+                            value="<?= aman($kataKunci); ?>"
+                        >
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                            Cari
+                        </button>
+
+                        <?php if ($kataKunci !== ''): ?>
+                            <a
+                                href="tambah-lagu.php?id=<?= $idAlbum; ?>"
+                                class="btn btn-secondary"
+                            >
+                                Reset
+                            </a>
+                        <?php endif; ?>
+                    </div>
+
+                </form>
+
+                <?php if (!empty($daftarLagu)): ?>
 
                     <div class="daftar-lagu-album">
 
@@ -183,24 +201,32 @@ $daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                             <div class="kartu-lagu-album">
 
-                                <!-- NOMOR LAGU -->
                                 <div class="nomor-lagu-album">
                                     <?= $nomor + 1; ?>
                                 </div>
 
-                                <!-- GAMBAR COVER -->
                                 <div class="gambar-lagu-album">
 
                                     <?php
-                                    $lokasiCover = "../../assets/images/" . ($lagu['cover_image'] ?? '');
+                                    $gambarLagu = !empty($lagu['cover_image'])
+                                        ? "../../assets/images/" . basename($lagu['cover_image'])
+                                        : "";
                                     ?>
 
-                                    <?php if (!empty($lagu['cover_image']) && file_exists($lokasiCover)): ?>
+                                    <?php if ($gambarLagu !== ''): ?>
 
                                         <img
-                                            src="<?= aman($lokasiCover); ?>"
+                                            src="<?= aman($gambarLagu); ?>"
                                             alt="<?= aman($lagu['title']); ?>"
+                                            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
                                         >
+
+                                        <div
+                                            class="gambar-lagu-kosong"
+                                            style="display:none;"
+                                        >
+                                            <i class="bi bi-music-note-beamed"></i>
+                                        </div>
 
                                     <?php else: ?>
 
@@ -212,7 +238,6 @@ $daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                 </div>
 
-                                <!-- INFORMASI LAGU -->
                                 <div class="informasi-lagu-album">
 
                                     <h5><?= aman($lagu['title']); ?></h5>
@@ -223,7 +248,6 @@ $daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                 </div>
 
-                                <!-- DURASI -->
                                 <div class="durasi-lagu-album">
                                     <?php
                                     $durasi = (int) ($lagu['duration'] ?? 0);
@@ -233,16 +257,30 @@ $daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     ?>
                                 </div>
 
-                                <!-- TOMBOL TAMBAHKAN -->
-                                <form action="simpan-lagu.php" method="POST">
+                                <form
+                                    action="simpan-lagu.php"
+                                    method="POST"
+                                    class="form-lepas-lagu"
+                                >
 
-                                    <input type="hidden" name="album_id" value="<?= $idAlbum; ?>">
+                                    <input
+                                        type="hidden"
+                                        name="album_id"
+                                        value="<?= $idAlbum; ?>"
+                                    >
 
-                                    <input type="hidden" name="lagu_id" value="<?= (int) $lagu['id']; ?>">
+                                    <input
+                                        type="hidden"
+                                        name="lagu_id"
+                                        value="<?= (int) $lagu['id']; ?>"
+                                    >
 
-                                    <button type="submit" class="tombol-pilih-lagu">
+                                    <button
+                                        type="submit"
+                                        class="tombol-tambah-lagu-album"
+                                        title="Tambahkan lagu ke album"
+                                    >
                                         <i class="bi bi-plus-lg"></i>
-                                        Tambahkan
                                     </button>
 
                                 </form>
@@ -261,15 +299,24 @@ $daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <i class="bi bi-music-note-list"></i>
                         </div>
 
-                        <h4>Tidak Ada Lagu Tersedia</h4>
+                        <?php if ($kataKunci !== ''): ?>
 
-                        <p>
-                            <?php if ($cari !== ''): ?>
-                                Lagu yang kamu cari tidak ditemukan atau sudah memiliki album.
-                            <?php else: ?>
-                                Semua lagu sudah memiliki album atau belum ada lagu yang ditambahkan.
-                            <?php endif; ?>
-                        </p>
+                            <h4>Lagu Tidak Ditemukan</h4>
+
+                            <p>
+                                Tidak ada lagu yang cocok dengan pencarian
+                                "<?= aman($kataKunci); ?>".
+                            </p>
+
+                        <?php else: ?>
+
+                            <h4>Semua Lagu Sudah Memiliki Album</h4>
+
+                            <p>
+                                Belum ada lagu yang tersedia untuk ditambahkan.
+                            </p>
+
+                        <?php endif; ?>
 
                     </div>
 
@@ -277,17 +324,10 @@ $daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             </div>
 
-            <!-- FOOTER -->
-            <footer class="dashboard-footer">
-                <span>© 2026 SONORA Music Website</span>
-                <span>Dibuat dengan <i class="bi bi-heart-fill"></i> untuk pecinta musik</span>
-            </footer>
-
         </section>
 
     </main>
 
 </div>
 
-</body>
-</html>
+<?php include "../../includes/footer.php"; ?>

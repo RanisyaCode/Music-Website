@@ -1080,3 +1080,296 @@ body {
     height: 240px;
   }
 }
+
+/* =========================================
+   NAVBAR ADMIN
+========================================= */
+
+.navbar-admin {
+  min-height: 97px;
+  padding: 20px 45px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #080f1e;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 20px;
+}
+
+.navbar-admin-kiri {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.judul-halaman-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.breadcrumb-admin {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8d9bb3;
+  font-size: 12px;
+}
+
+.judul-halaman-admin h5 {
+  margin: 0;
+  color: #f4f7ff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.navbar-admin-kanan {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.status-admin {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  border-radius: 30px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.titik-status-admin {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+}
+
+.ikon-admin {
+  color: #f4f7ff;
+  font-size: 19px;
+}
+
+/* Tombol menu */
+.menu-toggle {
+  display: none;
+  border: none;
+  background: transparent;
+  color: #f4f7ff;
+  font-size: 25px;
+}
+
+/* Responsif */
+@media (max-width: 768px) {
+  .navbar-admin {
+    min-height: 80px;
+    padding: 15px 20px;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .judul-halaman-admin h5 {
+    font-size: 18px;
+  }
+
+  .breadcrumb-admin {
+    font-size: 10px;
+  }
+
+  .navbar-admin-kanan {
+    gap: 10px;
+  }
+
+  .status-admin {
+    padding: 8px 11px;
+    font-size: 10px;
+  }
+}
+
+/* FOTO PROFIL ADMIN NAVBAR */
+
+.tautan-profil-admin {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  aspect-ratio: 1 / 1;
+}
+
+.foto-profil-navbar-admin {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+  object-fit: cover;
+  object-position: center;
+
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+}
+
+.inisial-profil-admin {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3998ff, #2865db);
+
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+
+/* NAVBAR ADMIN - UKURAN LEBIH RINGKAS */
+
+.navbar-admin {
+  width: 100%;
+  min-height: 88px;
+  padding: 16px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-sizing: border-box;
+}
+
+.navbar-admin-kiri,
+.navbar-admin-kanan {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-admin-kiri {
+  gap: 16px;
+  min-width: 0;
+}
+
+.navbar-admin-kanan {
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.judul-halaman-admin {
+  min-width: 0;
+}
+
+.judul-halaman-admin h5 {
+  margin: 5px 0 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.breadcrumb-admin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.status-admin {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  border-radius: 30px;
+  white-space: nowrap;
+}
+
+.tautan-profil-admin {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.foto-profil-navbar-admin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.inisial-profil-admin {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #3998ff, #477cff);
+  font-size: 19px;
+  font-weight: 700;
+  border-radius: 50%;
+}
+
+@media (max-width: 768px) {
+  .navbar-admin {
+      min-height: 72px;
+      padding: 12px 18px;
+      gap: 10px;
+  }
+
+  .navbar-admin-kanan {
+      gap: 10px;
+  }
+
+  .status-admin {
+      padding: 8px 10px;
+      font-size: 10px;
+  }
+
+  .tautan-profil-admin {
+      width: 39px;
+      height: 39px;
+      flex-basis: 39px;
+  }
+
+  .judul-halaman-admin h5 {
+      font-size: 17px;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-admin {
+      padding: 11px 13px;
+  }
+
+  .status-admin {
+      padding: 7px 9px;
+  }
+
+  .status-admin span:last-child {
+      display: none;
+  }
+
+  .breadcrumb-admin {
+      font-size: 10px;
+  }
+}

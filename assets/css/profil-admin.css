@@ -1,0 +1,1144 @@
+/* =========================================
+   PROFIL ADMIN
+========================================= */
+
+.isi-profil-admin {
+  padding: 30px;
+  color: #f4f7ff;
+}
+
+.judul-halaman-profil {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.label-halaman-admin {
+  color: #63b3ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.judul-halaman-profil h1 {
+  margin: 7px 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.judul-halaman-profil p {
+  margin: 0;
+  color: #8d9bb3;
+  font-size: 13px;
+}
+
+/* IDENTITAS ADMIN */
+
+.kartu-identitas-admin {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 23px;
+  margin-bottom: 22px;
+  background: #111c30;
+  border: 1px solid rgba(141, 155, 179, 0.12);
+  border-radius: 17px;
+}
+
+.foto-identitas-admin {
+  width: 76px;
+  height: 76px;
+  min-width: 76px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3998ff, #2865db);
+  color: #fff;
+  font-size: 29px;
+  font-weight: 700;
+}
+
+.foto-identitas-admin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+}
+
+.info-identitas-admin h2 {
+  margin: 8px 0 3px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.info-identitas-admin p {
+  margin: 0;
+  color: #8d9bb3;
+  font-size: 13px;
+}
+
+.status-identitas-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #63b3ff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* KARTU FORM */
+
+.kartu-form-admin {
+  padding: 25px;
+  margin-bottom: 20px;
+  background: #111c30;
+  border: 1px solid rgba(141, 155, 179, 0.12);
+  border-radius: 17px;
+}
+
+.judul-kartu-profil {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.ikon-judul-profil {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(57, 152, 255, 0.13);
+  color: #63b3ff;
+  font-size: 20px;
+}
+
+.ikon-keamanan-profil {
+  background: rgba(44, 190, 139, 0.12);
+  color: #48d6a4;
+}
+
+.judul-kartu-profil h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.judul-kartu-profil p {
+  margin: 0;
+  color: #8d9bb3;
+  font-size: 12px;
+}
+
+/* FOTO PROFIL */
+
+.area-foto-admin {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.pratinjau-foto-admin {
+  width: 88px;
+  height: 88px;
+  min-width: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid rgba(99, 179, 255, 0.35);
+  border-radius: 50%;
+  background: #17243b;
+  color: #63b3ff;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.pratinjau-foto-admin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+}
+
+.aksi-foto-admin h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.aksi-foto-admin p {
+  max-width: 390px;
+  margin: 0 0 12px;
+  color: #8d9bb3;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tombol-pilih-foto-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid rgba(57, 152, 255, 0.35);
+  border-radius: 9px;
+  background: rgba(57, 152, 255, 0.1);
+  color: #63b3ff;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.tombol-pilih-foto-admin:hover {
+  background: #3998ff;
+  color: #fff;
+}
+
+.garis-pemisah-profil {
+  height: 1px;
+  margin-bottom: 23px;
+  background: rgba(141, 155, 179, 0.13);
+}
+
+/* FORM INPUT */
+
+.form-grid-admin {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.form-group-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.form-group-panjang-admin {
+  grid-column: 1 / -1;
+}
+
+.form-group-admin label {
+  color: #dce6f7;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form-group-admin input {
+  width: 100%;
+  height: 45px;
+  padding: 0 14px;
+  outline: none;
+  border: 1px solid #293a55;
+  border-radius: 9px;
+  background: #0b1527;
+  color: #f4f7ff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.form-group-admin input::placeholder {
+  color: #66758e;
+}
+
+.form-group-admin input:focus {
+  border-color: #3998ff;
+  box-shadow: 0 0 0 3px rgba(57, 152, 255, 0.1);
+}
+
+/* TOMBOL SIMPAN */
+
+.aksi-simpan-profil-admin {
+  display: flex;
+  justify-content: flex-end;
+  margin: 25px 0 35px;
+}
+
+.tombol-simpan-profil-admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #3998ff, #2865db);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.tombol-simpan-profil-admin:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(57, 152, 255, 0.2);
+}
+
+/* PESAN ERROR */
+
+.pesan-error-profil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(231, 76, 91, 0.25);
+  border-radius: 10px;
+  background: rgba(231, 76, 91, 0.09);
+  color: #ff929c;
+  font-size: 13px;
+}
+
+/* MODAL CROP */
+
+.modal-crop-admin[hidden] {
+  display: none !important;
+}
+
+.modal-crop-admin:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: rgba(3, 8, 18, 0.82);
+  backdrop-filter: blur(5px);
+}
+
+.isi-modal-crop-admin {
+  width: 100%;
+  max-width: 520px;
+  padding: 22px;
+  border: 1px solid rgba(141, 155, 179, 0.16);
+  border-radius: 17px;
+  background: #111c30;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.4);
+}
+
+.kepala-modal-crop-admin {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.kepala-modal-crop-admin h3 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.kepala-modal-crop-admin p {
+  margin: 0;
+  color: #8d9bb3;
+  font-size: 12px;
+}
+
+.tombol-tutup-crop-admin {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: #1b2a42;
+  color: #c7d3e5;
+}
+
+.area-crop-admin {
+  width: 100%;
+  height: 350px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #080f1e;
+}
+
+.area-crop-admin img {
+  display: block;
+  max-width: 100%;
+}
+
+.kontrol-crop-admin {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 17px 0;
+}
+
+.kontrol-crop-admin button {
+  width: 39px;
+  height: 39px;
+  border: 1px solid #293a55;
+  border-radius: 9px;
+  background: #17243b;
+  color: #dce6f7;
+  font-size: 16px;
+}
+
+.kontrol-crop-admin button:hover {
+  border-color: #3998ff;
+  color: #63b3ff;
+}
+
+.aksi-modal-crop-admin {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.tombol-batal-crop-admin,
+.tombol-terapkan-crop-admin {
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tombol-batal-crop-admin {
+  background: #293a55;
+  color: #dce6f7;
+}
+
+.tombol-terapkan-crop-admin {
+  background: #3998ff;
+  color: #fff;
+}
+
+/* RESPONSIF */
+
+@media (max-width: 768px) {
+  .isi-profil-admin {
+    padding: 22px 16px;
+  }
+
+  .judul-halaman-profil h1 {
+    font-size: 23px;
+  }
+
+  .kartu-identitas-admin,
+  .kartu-form-admin {
+    padding: 19px;
+  }
+
+  .form-grid-admin {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .form-group-panjang-admin {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .isi-profil-admin {
+    padding: 18px 12px;
+  }
+
+  .kartu-identitas-admin {
+    gap: 13px;
+    padding: 16px;
+  }
+
+  .foto-identitas-admin {
+    width: 62px;
+    height: 62px;
+    min-width: 62px;
+    font-size: 24px;
+  }
+
+  .info-identitas-admin h2 {
+    font-size: 16px;
+  }
+
+  .kartu-form-admin {
+    padding: 16px;
+  }
+
+  .area-foto-admin {
+    align-items: flex-start;
+    gap: 13px;
+  }
+
+  .pratinjau-foto-admin {
+    width: 70px;
+    height: 70px;
+    min-width: 70px;
+  }
+
+  .aksi-simpan-profil-admin {
+    justify-content: stretch;
+  }
+
+  .tombol-simpan-profil-admin {
+    width: 100%;
+  }
+
+  .area-crop-admin {
+    height: 280px;
+  }
+
+  .isi-modal-crop-admin {
+    padding: 17px;
+  }
+}
+
+.tombol-pilih-foto-admin {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* =========================================
+   PERBAIKAN LAYOUT PROFIL ADMIN
+========================================= */
+
+.isi-profil-artis {
+  width: 100%;
+  max-width: 100%;
+  padding: 28px 32px;
+  color: #f4f7ff;
+  box-sizing: border-box;
+}
+
+.isi-profil-artis *,
+.isi-profil-artis *::before,
+.isi-profil-artis *::after {
+  box-sizing: border-box;
+}
+
+/* TOPBAR */
+
+.main-content > .topbar {
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #111c30;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.topbar-left h4 {
+  margin: 3px 0 0;
+  color: #f4f7ff;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.breadcrumb-text {
+  color: #8d9bb3;
+  font-size: 12px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.identitas-topbar-artis {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.avatar-topbar-artis {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #17243b;
+  color: #63b3ff;
+}
+
+.avatar-topbar-artis img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identitas-topbar-artis strong,
+.identitas-topbar-artis small {
+  display: block;
+}
+
+.identitas-topbar-artis strong {
+  color: #f4f7ff;
+  font-size: 13px;
+}
+
+.identitas-topbar-artis small {
+  color: #8d9bb3;
+  font-size: 11px;
+}
+
+/* SUSUNAN PROFIL */
+
+.susunan-profil-artis {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.kolom-identitas-artis,
+.kolom-form-profil-artis {
+  min-width: 0;
+  width: 100%;
+}
+
+.kolom-form-profil-artis {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* KARTU IDENTITAS */
+
+.kartu-identitas-artis {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  background: #111c30;
+}
+
+.latar-identitas-artis {
+  height: 105px;
+  background: linear-gradient(135deg, #1764bd, #3998ff, #172f59);
+}
+
+.isi-identitas-artis {
+  position: relative;
+  padding: 0 22px 24px;
+  text-align: center;
+}
+
+.bungkus-avatar-artis {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: -56px auto 15px;
+  border: 5px solid #111c30;
+  border-radius: 50%;
+  background: #17243b;
+}
+
+.foto-profil-artis {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.foto-profil-kosong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #63b3ff;
+  font-size: 42px;
+}
+
+.ikon-kamera-artis {
+  position: absolute;
+  right: -2px;
+  bottom: 2px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #111c30;
+  border-radius: 50%;
+  background: #3998ff;
+  color: white;
+  font-size: 12px;
+}
+
+.nama-identitas-artis {
+  margin: 8px 0 4px;
+  color: #f4f7ff;
+  font-size: 19px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.username-identitas-artis {
+  color: #63b3ff;
+  font-size: 13px;
+}
+
+.bio-identitas-artis {
+  margin: 17px 0;
+  color: #8d9bb3;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.pemisah-identitas-artis {
+  width: 100%;
+  height: 1px;
+  margin: 18px 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ringkasan-identitas-artis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.item-identitas-artis {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.item-identitas-artis i {
+  color: #63b3ff;
+  font-size: 19px;
+}
+
+.item-identitas-artis strong {
+  color: #f4f7ff;
+  font-size: 11px;
+}
+
+.item-identitas-artis small {
+  color: #8d9bb3;
+  font-size: 9px;
+}
+
+/* KARTU FORM */
+
+.form-artis-card {
+  width: 100%;
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 17px;
+  background: #111c30;
+}
+
+.judul-bagian-profil h5 {
+  margin: 9px 0 5px;
+  color: #f4f7ff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.judul-bagian-profil p {
+  margin: 0;
+  color: #8d9bb3;
+  font-size: 12px;
+}
+
+.label-bagian-artis {
+  color: #63b3ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.garis-pemisah-artis {
+  width: 100%;
+  height: 1px;
+  margin: 20px 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* PILIH FOTO */
+
+.pilihan-foto-artis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.pilihan-foto-artis strong,
+.pilihan-foto-artis small {
+  display: block;
+}
+
+.pilihan-foto-artis strong {
+  margin-bottom: 5px;
+  color: #f4f7ff;
+  font-size: 13px;
+}
+
+.pilihan-foto-artis small {
+  color: #8d9bb3;
+  font-size: 11px;
+}
+
+.tombol-pilih-foto-artis {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: 1px solid rgba(57, 152, 255, 0.4);
+  border-radius: 9px;
+  background: rgba(57, 152, 255, 0.12);
+  color: #63b3ff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol-pilih-foto-artis:hover {
+  background: #3998ff;
+  color: white;
+}
+
+.pratinjau-foto-baru {
+  margin-top: 18px;
+}
+
+.pratinjau-foto-baru p {
+  color: #8d9bb3;
+  font-size: 12px;
+}
+
+.pratinjau-foto-baru img {
+  display: block;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #3998ff;
+}
+
+/* FORM INPUT */
+
+.baris-form-artis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-group-artis {
+  min-width: 0;
+  margin-bottom: 17px;
+}
+
+.form-group-artis label {
+  display: block;
+  margin-bottom: 8px;
+  color: #dce6f7;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bungkus-input-artis {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.bungkus-input-artis > i {
+  position: absolute;
+  left: 13px;
+  color: #8d9bb3;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.bungkus-input-artis input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 10px 13px 10px 39px;
+  border: 1px solid #293954;
+  border-radius: 9px;
+  outline: none;
+  background: #080f1e;
+  color: #f4f7ff;
+  font-size: 12px;
+}
+
+.bungkus-input-artis input:focus {
+  border-color: #3998ff;
+  box-shadow: 0 0 0 3px rgba(57, 152, 255, 0.12);
+}
+
+.bungkus-input-artis input::placeholder {
+  color: #64748b;
+}
+
+.form-group-artis > small {
+  display: block;
+  margin-top: 6px;
+  color: #8d9bb3;
+  font-size: 10px;
+}
+
+/* TOMBOL SIMPAN */
+
+.aksi-simpan-profil {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.tombol-artis-utama {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 19px;
+  border: none;
+  border-radius: 9px;
+  background: #3998ff;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tombol-artis-utama:hover {
+  background: #267fdf;
+}
+
+/* CATATAN PASSWORD */
+
+.catatan-password-artis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(57, 152, 255, 0.09);
+  color: #8dbae9;
+  font-size: 11px;
+}
+
+/* MODAL CROP */
+
+.modal-crop-admin[hidden],
+.pratinjau-foto-baru[hidden] {
+  display: none !important;
+}
+
+.modal-crop-admin {
+  position: fixed;
+  z-index: 99999;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.isi-modal-crop-admin {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: #111c30;
+}
+
+.kepala-modal-crop-admin {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.kepala-modal-crop-admin h3 {
+  margin: 5px 0;
+  color: #f4f7ff;
+  font-size: 18px;
+}
+
+.kepala-modal-crop-admin p {
+  margin: 0;
+  color: #8d9bb3;
+  font-size: 12px;
+}
+
+.tombol-tutup-crop-admin {
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 8px;
+  background: #17243b;
+  color: white;
+  cursor: pointer;
+}
+
+.area-crop-admin {
+  width: 100%;
+  height: 330px;
+  overflow: hidden;
+  background: #080f1e;
+}
+
+.area-crop-admin img {
+  display: block;
+  max-width: 100%;
+}
+
+.kontrol-crop-admin,
+.aksi-modal-crop-admin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.kontrol-crop-admin button {
+  width: 40px;
+  height: 38px;
+  border: 1px solid #293954;
+  border-radius: 8px;
+  background: #17243b;
+  color: #f4f7ff;
+  cursor: pointer;
+}
+
+.aksi-modal-crop-admin {
+  justify-content: flex-end;
+}
+
+.aksi-modal-crop-admin button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol-batal-crop-admin {
+  background: #293954;
+  color: white;
+}
+
+.tombol-terapkan-crop-admin {
+  background: #3998ff;
+  color: white;
+}
+
+/* FOOTER */
+
+.dashboard-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: #8d9bb3;
+  font-size: 11px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .susunan-profil-artis {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 17px;
+  }
+
+  .form-artis-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .isi-profil-artis {
+    padding: 20px 15px;
+  }
+
+  .susunan-profil-artis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kolom-identitas-artis {
+    max-width: 100%;
+  }
+
+  .kartu-identitas-artis {
+    max-width: 100%;
+  }
+
+  .main-content > .topbar {
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .baris-form-artis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .form-artis-card {
+    padding: 17px;
+  }
+
+  .pilihan-foto-artis {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .aksi-simpan-profil {
+    justify-content: stretch;
+  }
+
+  .tombol-artis-utama {
+    width: 100%;
+  }
+
+  .dashboard-footer {
+    flex-direction: column;
+  }
+
+  .topbar-right {
+    display: none;
+  }
+}
