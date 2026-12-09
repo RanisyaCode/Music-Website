@@ -324,6 +324,22 @@ class SonoraPersistentPlayer {
 
         this.tutupDetail.addEventListener('click', () => this.tutupPanelDetail());
         this.lapisanDetail.addEventListener('click', () => this.tutupPanelDetail());
+
+        // Shortcut Keyboard: Spasi untuk Play / Pause global
+        document.addEventListener('keydown', (e) => {
+            if (e.code !== 'Space' && e.key !== ' ') return;
+
+            // Jangan ganggu kalau user sedang ngetik di input pencarian / textarea
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) {
+                return;
+            }
+
+            if (this.audio && this.audio.src) {
+                e.preventDefault(); // Mencegah halaman scroll ke bawah atau klik ulang tombol yang fokus
+                this.togglePlay();
+            }
+        });
     }
 
     // Bind event kartu lagu & tombol favorit di konten halaman (dipanggil ulang setelah pindah halaman)
@@ -335,9 +351,11 @@ class SonoraPersistentPlayer {
             const song = daftarLaguHalaman[idx];
 
             const btnPutar = kartu.querySelector('.tombol-putar-kartu');
+
             if (btnPutar) {
                 btnPutar.addEventListener('click', (e) => {
                     e.stopPropagation();
+                    btnPutar.blur();
                     const laguAktif = this.queue[this.currentIndex];
                     if (laguAktif && laguAktif.id === song.id) {
                         this.togglePlay();
