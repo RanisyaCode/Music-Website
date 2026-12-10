@@ -7,67 +7,35 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'user') {
 }
 
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/notifikasi.php';
 
 $namaPengguna = $_SESSION['name'] ?? 'Pengguna';
 $namaDepan = explode(' ', trim($namaPengguna))[0];
-
-// ==============================
-// MENGHITUNG KOLEKSI MUSIK USER
-// ==============================
-
-require_once __DIR__ . '/../config/database.php';
-
 $userId = (int) $_SESSION['user_id'];
 
 // Total playlist
-$totalPlaylistUser = 0;
-
-$stmtPlaylist = $conn->prepare("
-    SELECT COUNT(*) 
-    FROM playlists 
-    WHERE user_id = ?
-");
+$stmtPlaylist = $conn->prepare("SELECT COUNT(*) FROM playlists WHERE user_id = ?");
 $stmtPlaylist->execute([$userId]);
-
 $totalPlaylistUser = (int) $stmtPlaylist->fetchColumn();
 
-
 // Total lagu favorit
-$totalFavoritUser = 0;
-
-$stmtFavorit = $conn->prepare("
-    SELECT COUNT(*) 
-    FROM favorites 
-    WHERE user_id = ?
-");
+$stmtFavorit = $conn->prepare("SELECT COUNT(*) FROM favorites WHERE user_id = ?");
 $stmtFavorit->execute([$userId]);
-
 $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
-
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Dashboard User - SONORA</title>
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-    <!-- Google Fonts -->
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet">
 
-    <!-- CSS User -->
     <link rel="stylesheet" href="../assets/css/user.css">
     <link rel="stylesheet" href="../assets/css/user/user.css">
 </head>
@@ -78,7 +46,6 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
 
         <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
-
             <a href="dashboard.php" class="logo-sonora">
                 <div class="logo-icon">
                     <i class="bi bi-soundwave"></i>
@@ -87,65 +54,49 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
             </a>
 
             <div class="judul-menu">MENU UTAMA</div>
-
             <nav class="daftar-menu">
-
                 <a href="dashboard.php" class="tautan-menu aktif">
                     <i class="bi bi-grid-fill"></i>
                     <span>Dashboard</span>
                 </a>
-
                 <a href="explore.php" class="tautan-menu">
                     <i class="bi bi-compass"></i>
                     <span>Jelajahi & Semua lagu</span>
                 </a>
-
             </nav>
 
             <div class="judul-menu">KOLEKSI SAYA</div>
-
             <nav class="daftar-menu">
-
                 <a href="playlist.php" class="tautan-menu">
                     <i class="bi bi-collection-play"></i>
                     <span>Playlist</span>
                 </a>
-
                 <a href="favorites.php" class="tautan-menu">
                     <i class="bi bi-heart"></i>
                     <span>Favorit</span>
                 </a>
-
             </nav>
 
             <div class="judul-menu">AKUN</div>
-
             <nav class="daftar-menu">
-
                 <a href="profile.php" class="tautan-menu">
                     <i class="bi bi-person-circle"></i>
                     <span>Profil Saya</span>
                 </a>
-
             </nav>
 
-            <!-- TOMBOL KELUAR -->
             <div class="bagian-bawah-sidebar">
                 <a href="../auth/logout.php" class="tautan-menu tautan-keluar" id="tombolKeluar">
                     <i class="bi bi-box-arrow-left"></i>
                     <span>Keluar</span>
                 </a>
             </div>
-
         </aside>
 
-
         <!-- KONTEN UTAMA -->
-        <main class="konten-utama">
+        <main class="konten-utama konten-dengan-player">
 
-            <!-- TOPBAR -->
             <header class="bilah-atas">
-
                 <button class="tombol-menu" id="tombolMenu">
                     <i class="bi bi-list"></i>
                 </button>
@@ -156,32 +107,23 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                 </div>
 
                 <a href="profile.php" class="profil-pengguna">
-
                     <div class="foto-pengguna">
                         <i class="bi bi-person-fill"></i>
                     </div>
-
                     <div class="info-pengguna">
                         <strong><?= htmlspecialchars($namaPengguna) ?></strong>
                         <span>Member SONORA</span>
                     </div>
-
                 </a>
-
             </header>
 
-
-            <!-- ISI DASHBOARD -->
             <div class="isi-dashboard">
 
                 <!-- SAPAAN -->
                 <section class="bagian-sapaan">
-
                     <div>
                         <span class="label-sapaan">SELAMAT DATANG DI SONORA</span>
-
                         <h1>Halo, <?= htmlspecialchars($namaDepan) ?>!</h1>
-
                         <p>
                             Temukan musik yang sesuai dengan suasana hatimu
                             dan nikmati setiap iramanya.
@@ -192,15 +134,11 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                         <i class="bi bi-calendar3"></i>
                         <?= date('d/m/Y') ?>
                     </div>
-
                 </section>
-
 
                 <!-- BANNER UTAMA -->
                 <section class="banner-utama">
-
                     <div class="gambar-banner">
-
                         <div class="lingkaran-banner lingkaran-satu"></div>
                         <div class="lingkaran-banner lingkaran-dua"></div>
 
@@ -209,11 +147,9 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                         </div>
 
                         <span class="teks-gambar">SONORA MUSIC</span>
-
                     </div>
 
                     <div class="isi-banner">
-
                         <span class="label-banner">
                             <i class="bi bi-stars"></i>
                             TEMUKAN IRAMA FAVORITMU
@@ -239,17 +175,13 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                             <span></span>
                             MUSIC THAT MOVES YOU
                         </div>
-
                     </div>
 
                     <div class="hiasan-banner">♫</div>
-
                 </section>
-
 
                 <!-- AKSES CEPAT -->
                 <section class="bagian-dashboard">
-
                     <div class="judul-bagian">
                         <div>
                             <span>AKSES MUDAH</span>
@@ -258,77 +190,54 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                     </div>
 
                     <div class="kisi-akses">
-
                         <a href="explore.php" class="kartu-akses warna-biru">
-
                             <div class="ikon-akses">
                                 <i class="bi bi-compass-fill"></i>
                             </div>
-
                             <div class="isi-kartu-akses">
                                 <h4>Jelajahi</h4>
                                 <p>Temukan musik baru</p>
                             </div>
-
                             <i class="bi bi-arrow-up-right panah-kartu"></i>
-
                         </a>
 
-
                         <a href="explore.php" class="kartu-akses warna-ungu">
-
                             <div class="ikon-akses">
                                 <i class="bi bi-vinyl-fill"></i>
                             </div>
-
                             <div class="isi-kartu-akses">
                                 <h4>Semua Lagu</h4>
                                 <p>Lihat koleksi musik</p>
                             </div>
-
                             <i class="bi bi-arrow-up-right panah-kartu"></i>
-
                         </a>
 
-
                         <a href="playlist.php" class="kartu-akses warna-oranye">
-
                             <div class="ikon-akses">
                                 <i class="bi bi-collection-play-fill"></i>
                             </div>
-
                             <div class="isi-kartu-akses">
                                 <h4>Playlist</h4>
                                 <p>Musik pilihanmu</p>
                             </div>
-
                             <i class="bi bi-arrow-up-right panah-kartu"></i>
-
                         </a>
 
-
                         <a href="favorites.php" class="kartu-akses warna-merah">
-
                             <div class="ikon-akses">
                                 <i class="bi bi-heart-fill"></i>
                             </div>
-
                             <div class="isi-kartu-akses">
                                 <h4>Favorit</h4>
                                 <p>Lagu kesukaanmu</p>
                             </div>
-
                             <i class="bi bi-arrow-up-right panah-kartu"></i>
-
                         </a>
-
                     </div>
-
                 </section>
 
                 <!-- GRAFIK AKTIVITAS KOLEKSI -->
                 <section class="bagian-dashboard bagian-grafik-user">
-
                     <div class="judul-bagian">
                         <div>
                             <span>RINGKASAN AKTIVITASMU</span>
@@ -338,14 +247,11 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                     </div>
 
                     <div class="kartu-grafik-user">
-
                         <div class="informasi-grafik-user">
-
                             <div class="item-statistik-user">
                                 <div class="ikon-statistik-user ikon-playlist-user">
                                     <i class="bi bi-collection-play-fill"></i>
                                 </div>
-
                                 <div>
                                     <span>Total Playlist</span>
                                     <h3><?= number_format($totalPlaylistUser) ?></h3>
@@ -356,33 +262,22 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                                 <div class="ikon-statistik-user ikon-favorit-user">
                                     <i class="bi bi-heart-fill"></i>
                                 </div>
-
                                 <div>
                                     <span>Total Lagu Favorit</span>
                                     <h3><?= number_format($totalFavoritUser) ?></h3>
                                 </div>
                             </div>
-
                         </div>
 
                         <div class="area-grafik-user">
-
-                            <canvas
-                                id="grafikKoleksiUser"
-                                data-playlist="<?= (int) $totalPlaylistUser ?>"
-                                data-favorit="<?= (int) $totalFavoritUser ?>"
-                            ></canvas>
-
+                            <canvas id="grafikKoleksiUser" data-playlist="<?= (int) $totalPlaylistUser ?>"
+                                data-favorit="<?= (int) $totalFavoritUser ?>"></canvas>
                         </div>
-
                     </div>
-
                 </section>
-
 
                 <!-- PILIHAN MOOD -->
                 <section class="bagian-dashboard">
-
                     <div class="judul-bagian">
                         <div>
                             <span>SESUAIKAN DENGAN SUASANA HATIMU</span>
@@ -391,7 +286,6 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                     </div>
 
                     <div class="kisi-mood">
-
                         <a href="explore.php" class="kartu-mood mood-happy">
                             <span class="ikon-mood">☀</span>
                             <div>
@@ -429,15 +323,11 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                                 <p>Musik penuh perasaan</p>
                             </div>
                         </a>
-
                     </div>
-
                 </section>
-
 
                 <!-- BANNER BAWAH -->
                 <section class="banner-bawah">
-
                     <div class="ikon-banner-bawah">
                         <i class="bi bi-headphones"></i>
                     </div>
@@ -455,11 +345,8 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
                         Lihat Koleksi Lagu
                         <i class="bi bi-arrow-right"></i>
                     </a>
-
                 </section>
 
-
-                <!-- FOOTER -->
                 <footer class="footer-dashboard">
                     <p>© <?= date('Y') ?> SONORA. Made for music lovers.</p>
                 </footer>
@@ -470,24 +357,16 @@ $totalFavoritUser = (int) $stmtFavorit->fetchColumn();
 
     </div>
 
+    <!-- MINI AUDIO PLAYER & DRAWER DETAIL -->
+    <?php require_once __DIR__ . '/../includes/player_user.php'; ?>
 
     <!-- OVERLAY SIDEBAR MOBILE -->
     <div class="lapisan-sidebar" id="lapisanSidebar"></div>
 
-
-    <!-- SWEETALERT -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <!-- CHART JS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-
-    <!-- JAVASCRIPT USER -->
     <script src="../assets/js/user.js"></script>
-
-    <!-- NOTIFIKASI AKSES -->
     <?php require_once __DIR__ . '/../includes/notifikasi.php'; ?>
-
 
 </body>
 
