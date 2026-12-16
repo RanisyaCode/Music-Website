@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -16,6 +17,9 @@ if (
 
 require_once __DIR__ . '/../config/database.php';
 
+// ==========================================
+// DATA PENGGUNA
+// ==========================================
 $namaPengguna = $_SESSION['name'] ?? 'Pengguna';
 $namaDepan = explode(' ', trim($namaPengguna))[0];
 $userId = (int) $_SESSION['user_id'];
@@ -95,7 +99,7 @@ for ($i = 6; $i >= 0; $i--) {
     ];
 }
 
-$stmtGrafik = $conn->prepare("
+$stmtAktivitas = $conn->prepare("
     SELECT
         DATE(played_at) AS tanggal,
         COUNT(*) AS jumlah
@@ -107,10 +111,10 @@ $stmtGrafik = $conn->prepare("
     ORDER BY tanggal ASC
 ");
 
-$stmtGrafik->execute([$userId]);
-$hasilGrafik = $stmtGrafik->fetchAll(PDO::FETCH_ASSOC);
+$stmtAktivitas->execute([$userId]);
+$hasilAktivitas = $stmtAktivitas->fetchAll(PDO::FETCH_ASSOC);
 
-foreach ($hasilGrafik as $baris) {
+foreach ($hasilAktivitas as $baris) {
     if (isset($dataAktivitas[$baris['tanggal']])) {
         $dataAktivitas[$baris['tanggal']]['jumlah'] = (int) $baris['jumlah'];
     }
@@ -156,7 +160,7 @@ require_once __DIR__ . '/../includes/header.php';
     <?php require_once __DIR__ . '/../includes/sidebar_user.php'; ?>
 
     <!-- KONTEN UTAMA -->
-    <main class="konten-utama">
+    <main class="konten-utama konten-dengan-player">
 
         <!-- NAVBAR -->
         <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
@@ -225,6 +229,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
 
                 <div class="hiasan-banner">♫</div>
+
             </section>
 
             <!-- AKSES CEPAT -->
@@ -243,10 +248,12 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="ikon-akses">
                             <i class="bi bi-compass-fill"></i>
                         </div>
+
                         <div class="isi-kartu-akses">
                             <h4>Jelajahi</h4>
                             <p>Temukan musik baru</p>
                         </div>
+
                         <i class="bi bi-arrow-up-right panah-kartu"></i>
                     </a>
 
@@ -254,10 +261,12 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="ikon-akses">
                             <i class="bi bi-vinyl-fill"></i>
                         </div>
+
                         <div class="isi-kartu-akses">
                             <h4>Semua Lagu</h4>
                             <p>Lihat koleksi musik</p>
                         </div>
+
                         <i class="bi bi-arrow-up-right panah-kartu"></i>
                     </a>
 
@@ -265,10 +274,12 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="ikon-akses">
                             <i class="bi bi-collection-play-fill"></i>
                         </div>
+
                         <div class="isi-kartu-akses">
                             <h4>Playlist</h4>
                             <p>Musik pilihanmu</p>
                         </div>
+
                         <i class="bi bi-arrow-up-right panah-kartu"></i>
                     </a>
 
@@ -276,10 +287,12 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="ikon-akses">
                             <i class="bi bi-heart-fill"></i>
                         </div>
+
                         <div class="isi-kartu-akses">
                             <h4>Favorit</h4>
                             <p>Lagu kesukaanmu</p>
                         </div>
+
                         <i class="bi bi-arrow-up-right panah-kartu"></i>
                     </a>
 
@@ -329,9 +342,11 @@ require_once __DIR__ . '/../includes/header.php';
 
                         <div class="isi-ringkasan">
                             <span>Hari Paling Aktif</span>
+
                             <h3 class="teks-hari-aktif">
                                 <?= amanDashboard($hariPalingAktif) ?>
                             </h3>
+
                             <small>
                                 <?= number_format($jumlahHariAktif) ?>
                                 pemutaran pada hari tersebut
@@ -342,35 +357,6 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
             </section>
 
-            <!-- AKTIVITAS MINGGUAN -->
-            <section class="bagian-dashboard bagian-aktivitas-baru">
-
-                <div class="judul-bagian">
-                    <div>
-                        <span>POLA MENDENGARKAN MUSIK</span>
-                        <h3>Aktivitas Mingguan</h3>
-                        <p>Lihat perkembangan aktivitas mendengarkan musikmu.</p>
-                    </div>
-                </div>
-
-                <div class="kartu-hari-aktif">
-                    <div>
-                        <span>HARI PALING AKTIF MENDENGARKAN MUSIK</span>
-                        <h4>
-                            <?= amanDashboard($hariPalingAktif) ?>
-                            <small>
-                                (<?= number_format($jumlahHariAktif) ?> pemutaran)
-                            </small>
-                        </h4>
-                    </div>
-
-                    <div class="ikon-hari-aktif">
-                        <i class="bi bi-headphones"></i>
-                    </div>
-                </div>
-
-            </section>
-
             <!-- KOLEKSI MUSIK -->
             <section class="bagian-dashboard bagian-grafik-user">
 
@@ -379,7 +365,8 @@ require_once __DIR__ . '/../includes/header.php';
                         <span>RINGKASAN KOLEKSI</span>
                         <h3>Koleksi Musik Saya</h3>
                         <p>
-                            Lihat ringkasan playlist dan lagu favorit yang kamu simpan.
+                            Lihat ringkasan playlist dan lagu favorit
+                            yang kamu simpan.
                         </p>
                     </div>
                 </div>
@@ -392,6 +379,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <div class="ikon-statistik-user ikon-playlist-user">
                                 <i class="bi bi-collection-play-fill"></i>
                             </div>
+
                             <div>
                                 <span>Total Playlist</span>
                                 <h3><?= number_format($totalPlaylistUser) ?></h3>
@@ -402,6 +390,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <div class="ikon-statistik-user ikon-favorit-user">
                                 <i class="bi bi-heart-fill"></i>
                             </div>
+
                             <div>
                                 <span>Total Lagu Favorit</span>
                                 <h3><?= number_format($totalFavoritUser) ?></h3>
@@ -491,6 +480,9 @@ require_once __DIR__ . '/../includes/header.php';
 
         </div>
 
+        <!-- MINI AUDIO PLAYER & DRAWER DETAIL -->
+        <?php require_once __DIR__ . '/../includes/player_user.php'; ?>
+
     </main>
 
 </div>
@@ -503,3 +495,12 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- FOOTER -->
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+
+<!-- SWEETALERT -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- JAVASCRIPT USER -->
+<script src="../assets/js/user.js"></script>
+
+<!-- NOTIFIKASI -->
+<?php require_once __DIR__ . '/../includes/notifikasi.php'; ?>
