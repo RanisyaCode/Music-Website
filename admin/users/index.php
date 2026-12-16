@@ -71,118 +71,25 @@ $totalArtis = (int) $conn->query(
 
 // Menghitung nomor urut
 $nomorAwal = 1;
+
+$fileCssTambahan = 'assets/css/kelola-pengguna.css';
+$fileJsTambahan = 'assets/js/kelola-pengguna.js';
+
+
+include "../../includes/header.php";
+
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Data Pengguna | SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/kelola-pengguna.css">
-</head>
-
-<body>
 
 <div class="admin-wrapper">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-
-        <a href="../../index.php" class="brand">
-            <span class="brand-icon">
-                <i class="bi bi-soundwave"></i>
-            </span>
-            <span>SONORA</span>
-        </a>
-
-        <div class="sidebar-label">MENU UTAMA</div>
-
-        <nav class="sidebar-menu">
-
-            <a href="../dashboard.php" class="menu-link">
-                <i class="bi bi-grid-1x2-fill"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="../songs/index.php" class="menu-link">
-                <i class="bi bi-music-note-list"></i>
-                <span>Kelola Lagu</span>
-            </a>
-
-            <a href="../artists/index.php" class="menu-link">
-                <i class="bi bi-mic-fill"></i>
-                <span>Kelola Artis</span>
-            </a>
-
-            <a href="../albums/index.php" class="menu-link">
-                <i class="bi bi-disc-fill"></i>
-                <span>Kelola Album</span>
-            </a>
-
-            <a href="index.php" class="menu-link active">
-                <i class="bi bi-people-fill"></i>
-                <span>Data Pengguna</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-footer">
-            <a href="../../auth/logout.php"
-               class="menu-link logout-link"
-               id="logoutButton">
-
-                <i class="bi bi-box-arrow-left"></i>
-                <span>Keluar</span>
-
-            </a>
-        </div>
-
-    </aside>
+    <?php include "../../includes/sidebar_admin.php"; ?>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <!-- TOPBAR -->
-        <header class="topbar">
-
-            <div class="topbar-left">
-
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
-
-                <div>
-                    <div class="breadcrumb-text">
-                        Halaman / Data Pengguna
-                    </div>
-
-                    <h4>Data Pengguna</h4>
-                </div>
-
-            </div>
-
-            <div class="topbar-right">
-
-                <div class="admin-status">
-                    <span class="status-dot"></span>
-                    Admin Aktif
-                </div>
-
-                <div class="topbar-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-
-            </div>
-
-        </header>
+        <?php include "../../includes/navbar.php"; ?>
 
         <!-- CONTENT -->
         <section class="dashboard-content">
@@ -636,9 +543,7 @@ $nomorAwal = 1;
 <!-- SWEETALERT -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- JAVASCRIPT -->
-<script src="../../assets/js/admin.js"></script>
-<script src="../../assets/js/kelola-pengguna.js"></script>
+<?php include "../../includes/footer.php"; ?>
 
 </body>
 </html>

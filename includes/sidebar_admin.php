@@ -1,6 +1,32 @@
 
 <?php
-$halamanAktif = $halamanAktif ?? 'dashboard';
+// ==========================================
+// MENENTUKAN MENU SIDEBAR YANG AKTIF
+// ==========================================
+
+$halamanSekarang = basename($_SERVER['PHP_SELF']);
+$folderSekarang = basename(dirname($_SERVER['PHP_SELF']));
+
+if (!isset($halamanAktif)) {
+
+    $halamanAktif = 'dashboard';
+
+    if ($folderSekarang === 'songs') {
+        $halamanAktif = 'lagu';
+
+    } elseif ($folderSekarang === 'artists') {
+        $halamanAktif = 'artis';
+
+    } elseif ($folderSekarang === 'albums') {
+        $halamanAktif = 'album';
+
+    } elseif ($folderSekarang === 'users') {
+        $halamanAktif = 'pengguna';
+
+    } elseif ($halamanSekarang === 'dashboard.php') {
+        $halamanAktif = 'dashboard';
+    }
+}
 ?>
 
 <!-- SIDEBAR ADMIN -->
@@ -11,6 +37,7 @@ $halamanAktif = $halamanAktif ?? 'dashboard';
         <span class="brand-icon">
             <i class="bi bi-soundwave"></i>
         </span>
+
         <span>SONORA</span>
     </a>
 
@@ -22,6 +49,7 @@ $halamanAktif = $halamanAktif ?? 'dashboard';
     <!-- MENU SIDEBAR -->
     <nav class="sidebar-menu">
 
+        <!-- DASHBOARD -->
         <a
             href="<?= SONORA_URL; ?>/admin/dashboard.php"
             class="menu-link <?= $halamanAktif === 'dashboard' ? 'active' : ''; ?>"
@@ -30,6 +58,7 @@ $halamanAktif = $halamanAktif ?? 'dashboard';
             <span>Dashboard</span>
         </a>
 
+        <!-- KELOLA LAGU -->
         <a
             href="<?= SONORA_URL; ?>/admin/songs/index.php"
             class="menu-link <?= $halamanAktif === 'lagu' ? 'active' : ''; ?>"
@@ -38,6 +67,7 @@ $halamanAktif = $halamanAktif ?? 'dashboard';
             <span>Kelola Lagu</span>
         </a>
 
+        <!-- KELOLA ARTIS -->
         <a
             href="<?= SONORA_URL; ?>/admin/artists/index.php"
             class="menu-link <?= $halamanAktif === 'artis' ? 'active' : ''; ?>"
@@ -46,6 +76,7 @@ $halamanAktif = $halamanAktif ?? 'dashboard';
             <span>Kelola Artis</span>
         </a>
 
+        <!-- KELOLA ALBUM -->
         <a
             href="<?= SONORA_URL; ?>/admin/albums/index.php"
             class="menu-link <?= $halamanAktif === 'album' ? 'active' : ''; ?>"
@@ -54,6 +85,7 @@ $halamanAktif = $halamanAktif ?? 'dashboard';
             <span>Kelola Album</span>
         </a>
 
+        <!-- DATA PENGGUNA -->
         <a
             href="<?= SONORA_URL; ?>/admin/users/index.php"
             class="menu-link <?= $halamanAktif === 'pengguna' ? 'active' : ''; ?>"

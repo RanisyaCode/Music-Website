@@ -1,5 +1,12 @@
+
 <?php
 require_once __DIR__ . "/../auth-artis.php";
+
+/* PENGATURAN HALAMAN */
+$menuAktif = 'album';
+$judulHalaman = 'Album Saya';
+$jenisHalaman = 'artist';
+$fileCssTambahan = '../../assets/css/kelola-album.css';
 
 function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
@@ -46,73 +53,19 @@ $stmtTotal->execute([$idArtis]);
 $totalAlbum = (int) $stmtTotal->fetchColumn();
 
 $status = $_GET['status'] ?? '';
+
+/* HEADER */
+include __DIR__ . "/../../includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Album Saya | SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/kelola-album.css">
-    <link rel="stylesheet" href="../../assets/css/artist.css">
-</head>
-
-<body>
 
 <div class="admin-wrapper">
 
-    <!-- SIDEBAR -->
-    <?php
-    $menuAktif = 'album';
-    include __DIR__ . "/../../includes/sidebar_artist.php";
-    ?>
+    <?php include __DIR__ . "/../../includes/sidebar_artist.php"; ?>
 
-    <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOPBAR -->
-        <header class="topbar">
+        <?php include __DIR__ . "/../../includes/navbar.php"; ?>
 
-            <div class="topbar-left">
-
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
-
-                <div>
-                    <div class="breadcrumb-text">
-                        Halaman / Album Saya
-                    </div>
-
-                    <h4>Album Saya</h4>
-                </div>
-
-            </div>
-
-            <div class="topbar-right">
-
-                <div class="admin-status">
-                    <span class="status-dot"></span>
-                    Artis Aktif
-                </div>
-
-                <div class="topbar-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-
-            </div>
-
-        </header>
-
-        <!-- CONTENT -->
         <section class="dashboard-content">
 
             <!-- HEADER HALAMAN -->
@@ -183,7 +136,7 @@ $status = $_GET['status'] ?? '';
 
                 <div>
                     <h5>Ringkasan Album</h5>
-                    <p>Informasi jumlah album yang kamu miliki.</p>
+                    <p>Lihat jumlah koleksi album yang sudah kamu buat.</p>
                 </div>
 
                 <span class="update-label">
@@ -193,29 +146,32 @@ $status = $_GET['status'] ?? '';
 
             </div>
 
-            <div class="stats-grid album-stats">
+            <!-- KARTU TOTAL ALBUM -->
+            <div class="album-summary-card">
 
-                <div class="stat-card">
+                <div class="album-summary-info">
 
-                    <div class="stat-top">
-
-                        <div class="stat-icon icon-purple">
-                            <i class="bi bi-disc-fill"></i>
-                        </div>
-
-                        <span class="stat-tag">Album</span>
-
+                    <div class="album-summary-icon">
+                        <i class="bi bi-disc-fill"></i>
                     </div>
 
-                    <h2><?= number_format($totalAlbum) ?></h2>
+                    <div>
+                        <span class="album-summary-label">TOTAL ALBUM SAYA</span>
 
-                    <p>Total album saya</p>
+                        <h2><?= number_format($totalAlbum) ?></h2>
 
-                    <div class="stat-bottom">
-                        <i class="bi bi-vinyl-fill"></i>
-                        Koleksi album <?= aman($namaArtis) ?>
+                        <p>
+                            <?= $totalAlbum > 0
+                                ? 'Album yang sudah kamu tambahkan ke SONORA.'
+                                : 'Koleksi album kamu masih kosong. Mulai buat album pertamamu!' ?>
+                        </p>
                     </div>
 
+                </div>
+
+                <div class="album-summary-decoration">
+                    <i class="bi bi-vinyl-fill"></i>
+                    <span>MY COLLECTION</span>
                 </div>
 
             </div>
@@ -458,5 +414,4 @@ $status = $_GET['status'] ?? '';
 <script src="../../assets/js/admin.js"></script>
 <script src="../../assets/js/kelola-album.js?v=2"></script>
 
-</body>
-</html>
+<?php include __DIR__ . "/../../includes/footer.php"; ?>

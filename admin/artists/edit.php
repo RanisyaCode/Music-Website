@@ -92,69 +92,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$fileCssTambahan = 'assets/css/kelola-artis.css';
+
+include "../../includes/header.php";
+
 ?>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Artis - SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/kelola-artis.css">
-</head>
-<body>
-
 <div class="admin-wrapper">
-    <aside class="sidebar" id="sidebar">
-        <div class="brand">
-            <div class="brand-icon"><i class="bi bi-soundwave"></i></div>
-            <span>SONORA</span>
-        </div>
+    <?php include "../../includes/sidebar_admin.php"; ?>
 
-        <div class="sidebar-label">MENU UTAMA</div>
-        <nav class="sidebar-menu">
-            <a href="../dashboard.php" class="menu-link">
-                <i class="bi bi-grid"></i><span>Dashboard</span>
-            </a>
-            <a href="../songs/index.php" class="menu-link">
-                <i class="bi bi-music-note-list"></i><span>Kelola Lagu</span>
-            </a>
-            <a href="index.php" class="menu-link active">
-                <i class="bi bi-mic"></i><span>Kelola Artis</span>
-            </a>
-            <a href="../albums.php" class="menu-link">
-                <i class="bi bi-disc"></i><span>Kelola Album</span>
-            </a>
-            <a href="../users.php" class="menu-link">
-                <i class="bi bi-people"></i><span>Data Pengguna</span>
-            </a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <a href="../../auth/logout.php" class="menu-link logout-link" id="logoutButton">
-                <i class="bi bi-box-arrow-left"></i><span>Keluar</span>
-            </a>
-        </div>
-    </aside>
 
     <main class="main-content">
-        <header class="topbar">
-            <div class="topbar-left">
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
-                <div class="breadcrumb-text">Kelola Artis / Edit Artis</div>
-            </div>
-            <div class="topbar-right">
-                <div class="admin-status"><span class="status-dot"></span> Administrator</div>
-                <div class="topbar-avatar"><i class="bi bi-person-fill"></i></div>
-            </div>
-        </header>
+        <?php include "../../includes/navbar.php"; ?>
 
         <section class="dashboard-content">
             <div class="welcome-section">
@@ -228,8 +178,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="../../assets/js/admin.js"></script>
-<script src="../../assets/js/kelola-artis.js"></script>
-</body>
-</html>
+<?php include "../../includes/footer.php"; ?>

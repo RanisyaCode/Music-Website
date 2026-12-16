@@ -1,8 +1,32 @@
+
 <?php
 require_once __DIR__ . "/../auth-artis.php";
 
+$menuAktif = 'album';
+$judulHalaman = 'Tambah Album';
+$jenisHalaman = 'artist';
+$fileCssTambahan = '../../assets/css/form-album.css';
+
 function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+}
+
+// Ambil nama artis yang sedang login
+$namaArtis = $namaArtis ?? '';
+
+if (isset($conn, $idArtis)) {
+    $stmtArtis = $conn->prepare("
+        SELECT artist_name
+        FROM artists
+        WHERE id = :artist_id
+        LIMIT 1
+    ");
+    $stmtArtis->execute([':artist_id' => $idArtis]);
+    $dataArtis = $stmtArtis->fetch(PDO::FETCH_ASSOC);
+
+    if ($dataArtis) {
+        $namaArtis = $dataArtis['artist_name'];
+    }
 }
 
 // Token keamanan form
@@ -152,79 +176,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+// Panggil header setelah seluruh proses PHP selesai
+include __DIR__ . "/../../includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Tambah Album | SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/form-album.css">
-    <link rel="stylesheet" href="../../assets/css/artist.css">
-
-</head>
-
-<body>
 
 <div class="admin-wrapper">
 
-    <!-- SIDEBAR -->
-    <?php
-    $menuAktif = 'album';
-    include __DIR__ . "/../../includes/sidebar_artist.php";
-    ?>
+    <?php include __DIR__ . "/../../includes/sidebar_artist.php"; ?>
 
-    <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOPBAR -->
-        <header class="topbar">
+        <?php include __DIR__ . "/../../includes/navbar.php"; ?>
 
-            <div class="topbar-left">
-
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
-
-                <div>
-                    <div class="breadcrumb-text">
-                        Halaman / Album Saya / Tambah Album
-                    </div>
-
-                    <h4>Tambah Album</h4>
-                </div>
-
-            </div>
-
-            <div class="topbar-right">
-
-                <div class="admin-status">
-                    <span class="status-dot"></span>
-                    Artis Aktif
-                </div>
-
-                <div class="topbar-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-
-            </div>
-
-        </header>
-
-        <!-- CONTENT -->
         <section class="dashboard-content">
 
             <!-- HEADER FORM -->
@@ -404,9 +368,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </div>
 
-<script src="../../assets/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/admin.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-</body>
-</html>
+<?php include __DIR__ . "/../../includes/footer.php"; ?>

@@ -2,113 +2,207 @@
 <?php
 $judulHalaman = $judulHalaman ?? 'Dashboard';
 
-$namaAdmin = $_SESSION['name'] ?? 'Administrator';
-$fotoAdmin = null;
+$peranPengguna = $_SESSION['role'] ?? 'user';
+$idPengguna = $_SESSION['user_id'] ?? null;
 
-// Ambil data profil admin.
-if (
-    isset($conn, $_SESSION['user_id']) &&
-    ($_SESSION['role'] ?? '') === 'admin'
-) {
+$namaPengguna = $_SESSION['name'] ?? 'Pengguna';
+$fotoPengguna = null;
+
+// Ambil profil sesuai akun yang sedang login.
+if (isset($conn, $idPengguna)) {
     try {
-        $stmtAdmin = $conn->prepare("
-            SELECT name, avatar
-            FROM users
-            WHERE id = :id AND role = 'admin'
-            LIMIT 1
-        ");
 
-        $stmtAdmin->execute([
-            ':id' => $_SESSION['user_id']
-        ]);
+        // Khusus role artis: ambil foto dari tabel artists.
+        if (in_array($peranPengguna, ['artist', 'artis'], true)) {
 
-        $dataAdmin = $stmtAdmin->fetch(PDO::FETCH_ASSOC);
+            $stmtProfil = $conn->prepare("
+                SELECT 
+                    u.name,
+                    a.image AS foto_profil
+                FROM users u
+                LEFT JOIN artists a ON a.user_id = u.id
+                WHERE u.id = :id
+                LIMIT 1
+            ");
 
-        if ($dataAdmin) {
-            $namaAdmin = $dataAdmin['name'];
-            $fotoAdmin = $dataAdmin['avatar'];
+            $stmtProfil->execute([
+                ':id' => $idPengguna
+            ]);
+
+            $dataProfil = $stmtProfil->fetch(PDO::FETCH_ASSOC);
+
+            if ($dataProfil) {
+                $namaPengguna = $dataProfil['name'];
+                $fotoPengguna = $dataProfil['foto_profil'];
+            }
+
+        } else {
+
+            // Admin dan user tetap menggunakan query sebelumnya.
+            $stmtProfil = $conn->prepare("
+                SELECT name, avatar
+                FROM users
+                WHERE id = :id AND role = :role
+                LIMIT 1
+            ");
+
+            $stmtProfil->execute([
+                ':id' => $idPengguna,
+                ':role' => $peranPengguna
+            ]);
+
+            $dataProfil = $stmtProfil->fetch(PDO::FETCH_ASSOC);
+
+            if ($dataProfil) {
+                $namaPengguna = $dataProfil['name'];
+                $fotoPengguna = $dataProfil['avatar'];
+            }
         }
+
     } catch (PDOException $e) {
-        // Gunakan data session jika query gagal.
+        // Gunakan data dari session jika query gagal.
     }
 }
 
-$inisialAdmin = mb_strtoupper(
-    mb_substr(trim($namaAdmin), 0, 1, 'UTF-8'),
+// Tentukan label dan alamat profil.
+if ($peranPengguna === 'admin') {
+    $labelPeran = 'Administrator';
+    $alamatProfil = SONORA_URL . '/admin/profile.php';
+
+} elseif (in_array($peranPengguna, ['artist', 'artis'], true)) {
+    $labelPeran = 'Artis SONORA';
+    $alamatProfil = SONORA_URL . '/artist/profile.php';
+
+} else {
+    $labelPeran = 'Member SONORA';
+    $alamatProfil = SONORA_URL . '/user/profile.php';
+}
+
+// Inisial nama pengguna.
+$inisialPengguna = mb_strtoupper(
+    mb_substr(trim($namaPengguna), 0, 1, 'UTF-8'),
     'UTF-8'
 );
 
-$alamatFotoAdmin = '';
+// Alamat foto profil.
+$alamatFoto = '';
 
-if (!empty($fotoAdmin)) {
-    $alamatFotoAdmin = '/assets/images/' .
-        rawurlencode(basename($fotoAdmin));
+if (!empty($fotoPengguna)) {
+    $alamatFoto = SONORA_URL . '/assets/images/' .
+        rawurlencode(basename($fotoPengguna));
 }
 ?>
 
-<header class="navbar-admin">
+<?php if ($peranPengguna === 'admin'): ?>
 
-    <div class="navbar-admin-kiri">
+    <header class="navbar-admin">
 
-        <button
-            type="button"
-            class="menu-toggle"
-            id="menuToggle"
-            aria-label="Buka menu"
-        >
-            <i class="bi bi-list"></i>
-        </button>
+        <div class="navbar-admin-kiri">
 
-        <div class="judul-halaman-admin">
-            <div class="breadcrumb-admin">
-                <span>Halaman</span>
-                <span>/</span>
-                <span><?= htmlspecialchars($judulHalaman, ENT_QUOTES, 'UTF-8'); ?></span>
+            <button
+                type="button"
+                class="menu-toggle"
+                id="menuToggle"
+                aria-label="Buka menu"
+            >
+                <i class="bi bi-list"></i>
+            </button>
+
+            <div class="judul-halaman-admin">
+                <div class="breadcrumb-admin">
+                    <span>Halaman</span>
+                    <span>/</span>
+                    <span><?= htmlspecialchars($judulHalaman, ENT_QUOTES, 'UTF-8'); ?></span>
+                </div>
+
+                <h5><?= htmlspecialchars($judulHalaman, ENT_QUOTES, 'UTF-8'); ?></h5>
             </div>
 
-            <h5><?= htmlspecialchars($judulHalaman, ENT_QUOTES, 'UTF-8'); ?></h5>
         </div>
 
-    </div>
+        <div class="navbar-admin-kanan">
 
-    <div class="navbar-admin-kanan">
+            <div class="status-admin">
+                <span class="titik-status-admin"></span>
+                <span>Admin Aktif</span>
+            </div>
 
-        <div class="status-admin">
-            <span class="titik-status-admin"></span>
-            <span>Admin Aktif</span>
+            <a href="<?= htmlspecialchars($alamatProfil, ENT_QUOTES, 'UTF-8'); ?>"
+               class="ikon-admin tautan-profil-admin"
+               title="Profil Admin">
+               title="Profil Admin">
+
+                <?php if ($alamatFoto !== ''): ?>
+                    <img
+                        src="<?= htmlspecialchars($alamatFoto, ENT_QUOTES, 'UTF-8'); ?>"
+                        alt="Foto profil"
+                        class="foto-profil-navbar-admin"
+                    >
+                <?php else: ?>
+                    <span class="inisial-profil-admin">
+                        <?= htmlspecialchars($inisialPengguna, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
+                <?php endif; ?>
+
+            </a>
+
         </div>
 
-        <a
-            href="/admin/profile.php"
-            class="ikon-admin tautan-profil-admin"
-            title="Profil Admin"
-            aria-label="Buka profil admin"
-        >
-            <?php if ($alamatFotoAdmin !== ''): ?>
+    </header>
 
-                <img
-                    src="<?= htmlspecialchars($alamatFotoAdmin, ENT_QUOTES, 'UTF-8'); ?>"
-                    alt="Foto profil admin"
-                    class="foto-profil-navbar-admin"
-                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                >
+<?php else: ?>
 
-                <span
-                    class="inisial-profil-admin"
-                    style="display:none;"
-                >
-                    <?= htmlspecialchars($inisialAdmin, ENT_QUOTES, 'UTF-8'); ?>
-                </span>
+    <header class="bilah-atas">
 
-            <?php else: ?>
+        <div class="bilah-atas-kiri">
 
-                <span class="inisial-profil-admin">
-                    <?= htmlspecialchars($inisialAdmin, ENT_QUOTES, 'UTF-8'); ?>
-                </span>
+            <button
+                type="button"
+                class="tombol-menu"
+                id="tombolMenu"
+                aria-label="Buka menu"
+            >
+                <i class="bi bi-list"></i>
+            </button>
 
-            <?php endif; ?>
+            <div class="judul-halaman">
+                <span>RUANG MUSIKMU</span>
+                <h2><?= htmlspecialchars($judulHalaman, ENT_QUOTES, 'UTF-8'); ?></h2>
+            </div>
+
+        </div>
+
+        <a href="<?= htmlspecialchars($alamatProfil, ENT_QUOTES, 'UTF-8'); ?>"
+            class="profil-pengguna"
+            style="<?= $judulHalaman === 'Dashboard' ? 'position: relative; left: 90px;' : ''; ?>">
+
+            <div class="foto-pengguna">
+
+                <?php if ($alamatFoto !== ''): ?>
+                    <img
+                        src="<?= htmlspecialchars($alamatFoto, ENT_QUOTES, 'UTF-8'); ?>"
+                        alt="Foto profil pengguna"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+
+                    <span class="inisial-pengguna" style="display:none;">
+                        <?= htmlspecialchars($inisialPengguna, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
+                <?php else: ?>
+                    <span class="inisial-pengguna">
+                        <?= htmlspecialchars($inisialPengguna, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
+                <?php endif; ?>
+
+            </div>
+
+            <div class="info-pengguna">
+                <strong><?= htmlspecialchars($namaPengguna, ENT_QUOTES, 'UTF-8'); ?></strong>
+                <span><?= htmlspecialchars($labelPeran, ENT_QUOTES, 'UTF-8'); ?></span>
+            </div>
+
         </a>
 
-    </div>
+    </header>
 
-</header>
+<?php endif; ?>

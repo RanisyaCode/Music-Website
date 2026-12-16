@@ -1,0 +1,510 @@
+
+/* =========================================
+   DASHBOARD USER - SONORA
+========================================= */
+
+.bagian-aktivitas-baru {
+    margin-top: 32px;
+}
+
+/* =========================================
+   PERBAIKAN UKURAN PROFIL NAVBAR
+========================================= */
+
+.bilah-atas {
+    min-width: 0;
+    width: 100%;
+}
+
+.profil-pengguna {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 1 210px;
+    width: 210px;
+    max-width: 210px;
+    min-width: 0;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.foto-pengguna {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    flex: 0 0 42px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.foto-pengguna img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.info-pengguna {
+    flex: 1;
+    min-width: 0;
+    max-width: 150px;
+    overflow: hidden;
+}
+
+.info-pengguna strong,
+.info-pengguna span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.info-pengguna strong {
+    font-size: 13px;
+}
+
+.info-pengguna span {
+    font-size: 11px;
+}
+
+/* =========================================
+   RINGKASAN AKTIVITAS
+========================================= */
+
+.kisi-ringkasan {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.kartu-ringkasan {
+    background: linear-gradient(145deg, #14243d, #101b30);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 18px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    transition: .3s ease;
+}
+
+.kartu-ringkasan:hover {
+    transform: translateY(-4px);
+    border-color: rgba(57,152,255,.35);
+}
+
+.ikon-ringkasan {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.ikon-ringkasan.biru {
+    color: #63b3ff;
+    background: rgba(57,152,255,.15);
+}
+
+.ikon-ringkasan.ungu {
+    color: #b69cff;
+    background: rgba(155,110,255,.15);
+}
+
+.ikon-ringkasan.hijau {
+    color: #55dfb0;
+    background: rgba(50,210,160,.13);
+}
+
+.isi-ringkasan {
+    min-width: 0;
+}
+
+.isi-ringkasan span {
+    display: block;
+    color: #8d9bb3;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.isi-ringkasan h3 {
+    color: #f4f7ff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.isi-ringkasan small {
+    display: block;
+    color: #8d9bb3;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.isi-ringkasan .teks-hari-aktif {
+    font-size: 22px;
+}
+
+/* =========================================
+   GRAFIK AKTIVITAS MINGGUAN
+========================================= */
+
+.kartu-aktivitas-mingguan {
+    background: #111c30;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 20px;
+    padding: 24px;
+    margin-top: 22px;
+}
+
+.kepala-grafik-aktivitas {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.kepala-grafik-aktivitas h4 {
+    color: #f4f7ff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.kepala-grafik-aktivitas p {
+    color: #8d9bb3;
+    font-size: 13px;
+    margin: 0;
+}
+
+.label-periode {
+    background: rgba(57,152,255,.12);
+    color: #63b3ff;
+    border: 1px solid rgba(57,152,255,.2);
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.area-grafik-aktivitas {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+.keterangan-grafik {
+    color: #8d9bb3;
+    font-size: 12px;
+    margin-top: 14px;
+}
+
+/* =========================================
+   HARI PALING AKTIF
+========================================= */
+
+.kartu-hari-aktif {
+    margin-top: 18px;
+    padding: 20px 22px;
+    border-radius: 17px;
+    background: linear-gradient(
+        110deg,
+        rgba(57,152,255,.13),
+        rgba(128,91,255,.10)
+    );
+    border: 1px solid rgba(99,179,255,.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.kartu-hari-aktif span {
+    display: block;
+    color: #8d9bb3;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.kartu-hari-aktif h4 {
+    color: #f4f7ff;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.kartu-hari-aktif h4 small {
+    font-size: 13px;
+    color: #8d9bb3;
+    font-weight: 400;
+}
+
+.ikon-hari-aktif {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    border-radius: 14px;
+    background: rgba(57,152,255,.16);
+    color: #63b3ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+/* =========================================
+   GRAFIK KOLEKSI
+========================================= */
+
+.bagian-grafik-user .kartu-grafik-user {
+    overflow: hidden;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    .kisi-ringkasan {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .kisi-ringkasan {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .kartu-ringkasan {
+        padding: 17px;
+    }
+
+    .kartu-aktivitas-mingguan {
+        padding: 17px;
+    }
+
+    .kepala-grafik-aktivitas {
+        flex-direction: column;
+    }
+
+    .area-grafik-aktivitas {
+        height: 230px;
+    }
+
+    .kartu-hari-aktif {
+        padding: 17px;
+    }
+
+    .profil-pengguna {
+        flex: 0 1 155px;
+        width: 155px;
+        max-width: 155px;
+        gap: 7px;
+    }
+
+    .foto-pengguna {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        max-width: 36px;
+        flex-basis: 36px;
+    }
+
+    .info-pengguna {
+        max-width: 110px;
+    }
+
+    .info-pengguna strong {
+        font-size: 11px;
+    }
+
+    .info-pengguna span {
+        font-size: 10px;
+    }
+}
+
+
+/* ==========================================
+   KOLEKSI MUSIK SAYA - SONORA
+========================================== */
+
+.bagian-grafik-user {
+    margin-top: 30px;
+}
+
+.bagian-grafik-user .judul-bagian p {
+    color: #8d9bb3;
+    font-size: 13px;
+    margin-top: 7px;
+    line-height: 1.6;
+}
+
+.kartu-grafik-user {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 35px;
+    padding: 30px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #111c30, #17243b);
+    border: 1px solid rgba(99, 179, 255, 0.12);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+}
+
+/* Hiasan latar kartu */
+.kartu-grafik-user::before {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    right: -90px;
+    top: -120px;
+    background: rgba(57, 152, 255, 0.08);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.informasi-grafik-user {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+    z-index: 1;
+}
+
+.item-statistik-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 19px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 15px;
+    transition: 0.3s ease;
+}
+
+.item-statistik-user:hover {
+    transform: translateX(5px);
+    background: rgba(57, 152, 255, 0.08);
+    border-color: rgba(57, 152, 255, 0.2);
+}
+
+.ikon-statistik-user {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 14px;
+    font-size: 21px;
+}
+
+.ikon-playlist-user {
+    color: #63b3ff;
+    background: rgba(57, 152, 255, 0.15);
+}
+
+.ikon-favorit-user {
+    color: #ff7196;
+    background: rgba(255, 92, 138, 0.13);
+}
+
+.item-statistik-user span {
+    display: block;
+    color: #8d9bb3;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.item-statistik-user h3 {
+    color: #f4f7ff;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.area-grafik-user {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 16px;
+    background: rgba(8, 15, 30, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.area-grafik-user canvas {
+    width: 100% !important;
+    max-width: 260px;
+    max-height: 240px;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 768px) {
+    .kartu-grafik-user {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 20px;
+    }
+
+    .informasi-grafik-user {
+        gap: 12px;
+    }
+
+    .area-grafik-user {
+        height: 240px;
+    }
+}
+
+@media (max-width: 480px) {
+    .kartu-grafik-user {
+        padding: 15px;
+        border-radius: 16px;
+    }
+
+    .item-statistik-user {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .ikon-statistik-user {
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        font-size: 18px;
+    }
+
+    .item-statistik-user h3 {
+        font-size: 23px;
+    }
+
+    .area-grafik-user {
+        height: 220px;
+    }
+}
+

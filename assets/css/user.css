@@ -916,3 +916,21 @@ a {
     }
 
 }
+
+/* Memperbaiki ukuran foto profil navbar */
+.foto-profil-navbar-admin,
+.foto-pengguna img,
+.topbar-avatar img {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px;
+    min-height: 42px;
+    max-width: 42px;
+    max-height: 42px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    display: block;
+    flex-shrink: 0;
+}

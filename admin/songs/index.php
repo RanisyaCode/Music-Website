@@ -1,28 +1,31 @@
+
 <?php
 session_start();
 
 require_once "../../config/database.php";
 
-// Pastikan hanya admin yang bisa masuk
+// ==========================================
+// KEAMANAN ADMIN
+// ==========================================
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../../auth/login.php");
     exit;
 }
 
-// Mengamankan teks
+// ==========================================
+// FUNGSI
+// ==========================================
 function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
 }
 
-// Mengubah detik menjadi format MM:SS
 function formatDurasi($durasi) {
     $durasi = trim((string) $durasi);
 
     if ($durasi === '') {
-        return '-';
+        return '00:00';
     }
 
-    // Mendukung data lama yang sudah berbentuk MM:SS
     if (strpos($durasi, ':') !== false) {
         $bagian = explode(':', $durasi);
 
@@ -30,25 +33,81 @@ function formatDurasi($durasi) {
             return sprintf('%02d:%02d', (int) $bagian[0], (int) $bagian[1]);
         }
 
-        return '-';
+        return '00:00';
     }
 
-    $totalDetik = (int) $durasi;
+    $detik = max(0, (int) $durasi);
 
-    if ($totalDetik < 0) {
-        return '-';
-    }
-
-    $menit = floor($totalDetik / 60);
-    $detik = $totalDetik % 60;
-
-    return sprintf('%02d:%02d', $menit, $detik);
+    return sprintf('%02d:%02d', floor($detik / 60), $detik % 60);
 }
 
-$adminName = $_SESSION['name'] ?? 'Administrator';
-$kataKunci = trim($_GET['cari'] ?? '');
+function statusLagu($status) {
+    $data = [
+        'menunggu' => [
+            'label' => 'Menunggu',
+            'ikon' => 'bi-hourglass-split',
+            'class' => 'status-menunggu'
+        ],
+        'disetujui' => [
+            'label' => 'Disetujui',
+            'ikon' => 'bi-check-circle-fill',
+            'class' => 'status-disetujui'
+        ],
+        'ditolak' => [
+            'label' => 'Ditolak',
+            'ikon' => 'bi-x-circle-fill',
+            'class' => 'status-ditolak'
+        ]
+    ];
 
-// Mengambil data lagu beserta artis dan album
+    return $data[$status] ?? $data['menunggu'];
+}
+
+// ==========================================
+// FILTER
+// ==========================================
+$kataKunci = trim($_GET['cari'] ?? '');
+$filterStatus = $_GET['status'] ?? 'semua';
+
+$statusValid = ['semua', 'menunggu', 'disetujui', 'ditolak'];
+
+if (!in_array($filterStatus, $statusValid, true)) {
+    $filterStatus = 'semua';
+}
+
+// ==========================================
+// TOKEN
+// ==========================================
+if (empty($_SESSION['token_persetujuan_lagu'])) {
+    $_SESSION['token_persetujuan_lagu'] = bin2hex(random_bytes(32));
+}
+
+if (empty($_SESSION['token_hapus_lagu'])) {
+    $_SESSION['token_hapus_lagu'] = bin2hex(random_bytes(32));
+}
+
+// ==========================================
+// RINGKASAN
+// ==========================================
+$stmtJumlah = $conn->query("
+    SELECT
+        COUNT(*) AS semua,
+        SUM(CASE WHEN status = 'menunggu' THEN 1 ELSE 0 END) AS menunggu,
+        SUM(CASE WHEN status = 'disetujui' THEN 1 ELSE 0 END) AS disetujui,
+        SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) AS ditolak
+    FROM songs
+");
+
+$jumlah = $stmtJumlah->fetch(PDO::FETCH_ASSOC);
+
+$totalSemua = (int) ($jumlah['semua'] ?? 0);
+$totalMenunggu = (int) ($jumlah['menunggu'] ?? 0);
+$totalDisetujui = (int) ($jumlah['disetujui'] ?? 0);
+$totalDitolak = (int) ($jumlah['ditolak'] ?? 0);
+
+// ==========================================
+// AMBIL DATA LAGU
+// ==========================================
 $sql = "
     SELECT
         songs.id,
@@ -57,504 +116,598 @@ $sql = "
         songs.duration,
         songs.audio_file,
         songs.cover_image,
+        songs.status,
+        songs.alasan_penolakan,
+        songs.play_count,
         artists.artist_name,
         albums.album_name
     FROM songs
     LEFT JOIN artists ON songs.artist_id = artists.id
     LEFT JOIN albums ON songs.album_id = albums.id
+    WHERE 1=1
 ";
+
+$parameter = [];
+
+if ($filterStatus !== 'semua') {
+    $sql .= " AND songs.status = :status";
+    $parameter[':status'] = $filterStatus;
+}
 
 if ($kataKunci !== '') {
     $sql .= "
-        WHERE songs.title LIKE :cari
-        OR artists.artist_name LIKE :cari
-        OR albums.album_name LIKE :cari
+        AND (
+            songs.title LIKE :cari
+            OR artists.artist_name LIKE :cari
+            OR albums.album_name LIKE :cari
+        )
     ";
+
+    $parameter[':cari'] = '%' . $kataKunci . '%';
 }
 
 $sql .= " ORDER BY songs.id DESC";
 
 $stmt = $conn->prepare($sql);
 
-if ($kataKunci !== '') {
-    $stmt->bindValue(':cari', '%' . $kataKunci . '%');
+foreach ($parameter as $key => $value) {
+    $stmt->bindValue($key, $value);
 }
 
 $stmt->execute();
+
 $daftarLagu = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Menghitung jumlah seluruh lagu
-$totalLagu = (int) $conn->query("SELECT COUNT(*) FROM songs")->fetchColumn();
+// PERBAIKAN ERROR VARIABEL
+$totalDitampilkan = count($daftarLagu);
 
-// Menyiapkan pesan notifikasi
-$status = $_GET['status'] ?? '';
+// ==========================================
+// NOTIFIKASI
+// ==========================================
+$hasil = $_GET['hasil'] ?? '';
+
+$notifikasi = [
+    'berhasil_setuju' => [
+        'class' => 'success',
+        'ikon' => 'bi-check-circle-fill',
+        'pesan' => 'Lagu berhasil disetujui.'
+    ],
+    'berhasil_tolak' => [
+        'class' => 'success',
+        'ikon' => 'bi-check-circle-fill',
+        'pesan' => 'Lagu berhasil ditolak.'
+    ],
+    'berhasil_hapus' => [
+        'class' => 'success',
+        'ikon' => 'bi-check-circle-fill',
+        'pesan' => 'Lagu berhasil dihapus.'
+    ],
+    'gagal' => [
+        'class' => 'danger',
+        'ikon' => 'bi-exclamation-circle-fill',
+        'pesan' => 'Tindakan gagal diproses. Silakan coba kembali.'
+    ]
+];
+
+$fileCssTambahan = 'assets/css/kelola-lagu.css';
+$fileJsTambahan = 'assets/js/kelola-lagu.js';
+
+$halamanAktif = 'lagu';
+
+include "../../includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Lagu | SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/kelola-lagu.css">
-</head>
 
 <body>
 
 <div class="admin-wrapper">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+    <?php include "../../includes/sidebar_admin.php"; ?>
 
-        <a href="../../index.php" class="brand">
-            <span class="brand-icon">
-                <i class="bi bi-soundwave"></i>
-            </span>
-            <span>SONORA</span>
-        </a>
-
-        <div class="sidebar-label">MENU UTAMA</div>
-
-        <nav class="sidebar-menu">
-
-            <a href="../dashboard.php" class="menu-link">
-                <i class="bi bi-grid-1x2-fill"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="index.php" class="menu-link active">
-                <i class="bi bi-music-note-list"></i>
-                <span>Kelola Lagu</span>
-            </a>
-
-            <a href="../artists/index.php" class="menu-link">
-                <i class="bi bi-mic-fill"></i>
-                <span>Kelola Artis</span>
-            </a>
-
-            <a href="../albums/index.php" class="menu-link">
-                <i class="bi bi-disc-fill"></i>
-                <span>Kelola Album</span>
-            </a>
-
-            <a href="../users/index.php" class="menu-link">
-                <i class="bi bi-people-fill"></i>
-                <span>Data Pengguna</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-footer">
-            <a href="../../auth/logout.php"
-               class="menu-link logout-link"
-               id="logoutButton">
-
-                <i class="bi bi-box-arrow-left"></i>
-                <span>Keluar</span>
-
-            </a>
-        </div>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOPBAR -->
-        <header class="topbar">
+        <?php include "../../includes/navbar.php"; ?>
 
-            <div class="topbar-left">
+        <section class="dashboard-content halaman-kelola-lagu">
 
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
+            <!-- HEADER -->
+            <div class="hero-kelola-lagu">
 
-                <div>
-                    <div class="breadcrumb-text">
-                        Halaman / Kelola Lagu
+                <div class="hero-kelola-info">
+
+                    <div class="hero-kelola-label">
+                        <span class="hero-label-dot"></span>
+                        MUSIC MANAGEMENT
                     </div>
-
-                    <h4>Kelola Lagu</h4>
-                </div>
-
-            </div>
-
-            <div class="topbar-right">
-
-                <div class="admin-status">
-                    <span class="status-dot"></span>
-                    Admin Aktif
-                </div>
-
-                <div class="topbar-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-
-            </div>
-
-        </header>
-
-        <!-- CONTENT -->
-        <section class="dashboard-content">
-
-            <!-- HEADER HALAMAN -->
-            <div class="welcome-section">
-
-                <div>
-                    <p class="welcome-date">
-                        <i class="bi bi-stars"></i>
-                        MANAJEMEN MUSIK SONORA
-                    </p>
 
                     <h1>Kelola Lagu</h1>
 
                     <p>
-                        Atur koleksi lagu, informasi musik, dan file audio
-                        yang tersedia di SONORA.
+                        Kelola koleksi musik dan tinjau lagu yang
+                        dikirimkan oleh para artis SONORA.
                     </p>
+
+                    <a href="add.php" class="tombol-tambah-modern">
+                        <i class="bi bi-plus-lg"></i>
+                        Tambah Lagu
+                    </a>
+
                 </div>
 
-                <div class="welcome-decoration">
-                    <i class="bi bi-music-note-beamed"></i>
-                    <span>SONORA MUSIC</span>
+                <div class="hero-kelola-visual">
+                    <div class="hero-orbit hero-orbit-satu"></div>
+                    <div class="hero-orbit hero-orbit-dua"></div>
+
+                    <div class="hero-music-icon">
+                        <i class="bi bi-disc-fill"></i>
+                    </div>
+
+                    <i class="bi bi-music-note hero-note hero-note-satu"></i>
+                    <i class="bi bi-music-note-beamed hero-note hero-note-dua"></i>
+                    <i class="bi bi-soundwave hero-wave"></i>
                 </div>
 
             </div>
 
-            <!-- RINGKASAN -->
-            <div class="section-heading">
+            <!-- NOTIFIKASI -->
+            <?php if (isset($notifikasi[$hasil])): ?>
+                <div class="notifikasi-lagu notifikasi-<?= aman($notifikasi[$hasil]['class']) ?>">
+                    <i class="bi <?= aman($notifikasi[$hasil]['ikon']) ?>"></i>
+                    <span><?= aman($notifikasi[$hasil]['pesan']) ?></span>
+                    <button type="button" class="tutup-notifikasi" aria-label="Tutup">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            <?php endif; ?>
 
+            <!-- STATISTIK -->
+            <div class="judul-bagian-lagu">
                 <div>
-                    <h5>Ringkasan Lagu</h5>
-                    <p>Informasi jumlah lagu yang tersimpan.</p>
+                    <span class="subjudul-bagian">OVERVIEW</span>
+                    <h2>Ringkasan Koleksi</h2>
+                    <p>Pantau seluruh aktivitas koleksi lagu SONORA.</p>
                 </div>
-
-                <span class="update-label">
-                    <i class="bi bi-arrow-repeat"></i>
-                    Data terbaru
-                </span>
-
             </div>
 
-            <div class="stats-grid">
+            <div class="statistik-lagu-grid">
 
-                <div class="stat-card">
-
-                    <div class="stat-top">
-                        <div class="stat-icon icon-purple">
-                            <i class="bi bi-music-note-beamed"></i>
+                <div class="statistik-lagu-card statistik-total">
+                    <div class="statistik-atas">
+                        <div class="statistik-ikon">
+                            <i class="bi bi-music-note-list"></i>
                         </div>
-
-                        <span class="stat-tag">Musik</span>
+                        <span class="statistik-keterangan">Seluruh koleksi</span>
                     </div>
 
-                    <h2><?= number_format($totalLagu) ?></h2>
+                    <div class="statistik-angka"><?= number_format($totalSemua) ?></div>
 
-                    <p>Total lagu tersedia</p>
+                    <div class="statistik-bawah">
+                        <span>Total lagu tersimpan</span>
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
+                </div>
 
-                    <div class="stat-bottom">
-                        <i class="bi bi-vinyl-fill"></i>
-                        Koleksi musik SONORA
+                <div class="statistik-lagu-card statistik-menunggu">
+                    <div class="statistik-atas">
+                        <div class="statistik-ikon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <span class="statistik-keterangan">Perlu diperiksa</span>
                     </div>
 
+                    <div class="statistik-angka"><?= number_format($totalMenunggu) ?></div>
+
+                    <div class="statistik-bawah">
+                        <span>Menunggu persetujuan</span>
+                        <i class="bi bi-clock"></i>
+                    </div>
+                </div>
+
+                <div class="statistik-lagu-card statistik-disetujui">
+                    <div class="statistik-atas">
+                        <div class="statistik-ikon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <span class="statistik-keterangan">Sudah lolos</span>
+                    </div>
+
+                    <div class="statistik-angka"><?= number_format($totalDisetujui) ?></div>
+
+                    <div class="statistik-bawah">
+                        <span>Lagu telah disetujui</span>
+                        <i class="bi bi-check2-all"></i>
+                    </div>
+                </div>
+
+                <div class="statistik-lagu-card statistik-ditolak">
+                    <div class="statistik-atas">
+                        <div class="statistik-ikon">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                        <span class="statistik-keterangan">Perlu diperbaiki</span>
+                    </div>
+
+                    <div class="statistik-angka"><?= number_format($totalDitolak) ?></div>
+
+                    <div class="statistik-bawah">
+                        <span>Lagu ditolak</span>
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
                 </div>
 
             </div>
 
             <!-- DAFTAR LAGU -->
-            <div class="section-heading users-heading">
+            <div class="bagian-daftar-lagu">
 
-                <div>
-                    <h5>Daftar Lagu</h5>
-                    <p>Kelola seluruh koleksi lagu SONORA.</p>
+                <div class="judul-bagian-lagu judul-daftar-modern">
+                    <div>
+                        <span class="subjudul-bagian">MUSIC LIBRARY</span>
+                        <h2>Perpustakaan Lagu</h2>
+                        <p>Pilih lagu untuk diperiksa atau dikelola.</p>
+                    </div>
                 </div>
 
-                <a href="add.php" class="tombol-tambah-lagu">
-                    <i class="bi bi-plus-lg"></i>
-                    Tambah Lagu
-                </a>
+                <!-- FILTER -->
+                <div class="filter-lagu-modern">
 
-            </div>
+                    <div class="tab-status-lagu">
 
-            <!-- PENCARIAN -->
-            <div class="pencarian-lagu">
+                        <a href="index.php?status=semua"
+                           class="tab-lagu <?= $filterStatus === 'semua' ? 'aktif' : '' ?>">
+                            Semua <span><?= $totalSemua ?></span>
+                        </a>
 
-                <form action="" method="GET">
+                        <a href="index.php?status=menunggu"
+                           class="tab-lagu <?= $filterStatus === 'menunggu' ? 'aktif' : '' ?>">
+                            Menunggu <span><?= $totalMenunggu ?></span>
+                        </a>
 
-                    <div class="input-pencarian-lagu">
+                        <a href="index.php?status=disetujui"
+                           class="tab-lagu <?= $filterStatus === 'disetujui' ? 'aktif' : '' ?>">
+                            Disetujui <span><?= $totalDisetujui ?></span>
+                        </a>
+
+                        <a href="index.php?status=ditolak"
+                           class="tab-lagu <?= $filterStatus === 'ditolak' ? 'aktif' : '' ?>">
+                            Ditolak <span><?= $totalDitolak ?></span>
+                        </a>
+
+                    </div>
+
+                    <form action="index.php" method="GET" class="form-cari-modern">
+
+                        <input type="hidden" name="status" value="<?= aman($filterStatus) ?>">
+
                         <i class="bi bi-search"></i>
 
                         <input
                             type="text"
                             name="cari"
-                            placeholder="Cari judul lagu, artis, atau album..."
                             value="<?= aman($kataKunci) ?>"
+                            placeholder="Cari lagu, artis, album..."
                         >
 
                         <?php if ($kataKunci !== ''): ?>
-                            <a href="index.php" class="hapus-pencarian-lagu">
+                            <a href="index.php?status=<?= aman($filterStatus) ?>" class="hapus-cari-modern">
                                 <i class="bi bi-x-lg"></i>
                             </a>
                         <?php endif; ?>
 
-                    </div>
+                        <button type="submit">Cari</button>
 
-                    <button type="submit" class="tombol-cari-lagu">
-                        Cari
-                    </button>
-
-                </form>
-
-            </div>
-
-            <!-- TABEL DESKTOP -->
-            <div class="table-card desktop-lagu">
-
-                <div class="table-responsive">
-
-                    <table class="table align-middle">
-
-                        <thead>
-                            <tr>
-                                <th>No.</th>
-                                <th>Judul Lagu</th>
-                                <th>Artis</th>
-                                <th>Album</th>
-                                <th>Durasi</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                        <?php if (!empty($daftarLagu)): ?>
-
-                            <?php foreach ($daftarLagu as $nomor => $lagu): ?>
-
-                                <tr>
-
-                                    <td><?= $nomor + 1 ?></td>
-
-                                    <td>
-                                        <div class="lagu-cell">
-
-                                            <?php if (!empty($lagu['cover_image'])): ?>
-
-                                                <img
-                                                    src="../../assets/images/<?= aman($lagu['cover_image']) ?>"
-                                                    alt="Cover lagu"
-                                                    class="cover-lagu"
-                                                >
-
-                                            <?php else: ?>
-
-                                                <div class="avatar-lagu">
-                                                    <i class="bi bi-music-note-beamed"></i>
-                                                </div>
-
-                                            <?php endif; ?>
-
-                                            <strong>
-                                                <?= aman($lagu['title']) ?>
-                                            </strong>
-
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <?= aman($lagu['artist_name'] ?? 'Tidak diketahui') ?>
-                                    </td>
-
-                                    <td>
-                                        <?= aman($lagu['album_name'] ?? 'Tanpa album') ?>
-                                    </td>
-
-                                    <td>
-                                        <span class="durasi-lagu">
-                                            <?= aman(formatDurasi($lagu['duration'] ?? '')) ?>
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <div class="aksi-lagu">
-
-                                            <a
-                                                href="edit.php?id=<?= (int) $lagu['id'] ?>"
-                                                class="tombol-edit-lagu"
-                                                title="Edit lagu"
-                                            >
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
-
-                                            <form action="delete.php" method="POST" class="form-hapus-lagu">
-
-                                                <input
-                                                    type="hidden"
-                                                    name="id"
-                                                    value="<?= (int) $lagu['id'] ?>"
-                                                >
-
-                                                <button
-                                                    type="submit"
-                                                    class="tombol-hapus-lagu"
-                                                    title="Hapus lagu"
-                                                >
-                                                    <i class="bi bi-trash3"></i>
-                                                </button>
-
-                                            </form>
-
-                                        </div>
-                                    </td>
-
-                                </tr>
-
-                            <?php endforeach; ?>
-
-                        <?php else: ?>
-
-                            <tr>
-                                <td colspan="6" class="empty-data">
-                                    <i class="bi bi-music-note-list"></i>
-                                    <p>
-                                        <?= $kataKunci !== ''
-                                            ? 'Lagu tidak ditemukan.'
-                                            : 'Belum ada koleksi lagu.' ?>
-                                    </p>
-                                </td>
-                            </tr>
-
-                        <?php endif; ?>
-
-                        </tbody>
-
-                    </table>
+                    </form>
 
                 </div>
 
-                <div class="table-footer">
-
+                <!-- INFORMASI HASIL -->
+                <div class="info-hasil-lagu">
                     <span>
-                        Menampilkan <?= count($daftarLagu) ?> dari
-                        <?= $totalLagu ?> lagu
+                        Menampilkan <strong><?= $totalDitampilkan ?></strong>
+                        lagu
+                        <?php if ($filterStatus !== 'semua'): ?>
+                            dengan status <strong><?= aman(ucfirst($filterStatus)) ?></strong>
+                        <?php endif; ?>
                     </span>
 
-                    <span class="table-footer-brand">
-                        <i class="bi bi-soundwave"></i> SONORA
-                    </span>
-
+                    <?php if ($kataKunci !== ''): ?>
+                        <span class="kata-kunci-aktif">
+                            Pencarian: "<?= aman($kataKunci) ?>"
+                        </span>
+                    <?php endif; ?>
                 </div>
 
-            </div>
-
-            <!-- TAMPILAN MOBILE -->
-            <div class="mobile-lagu">
-
+                <!-- GRID KARTU -->
                 <?php if (!empty($daftarLagu)): ?>
 
-                    <?php foreach ($daftarLagu as $nomor => $lagu): ?>
+                    <div class="grid-kartu-lagu">
 
-                        <div class="mobile-lagu-card">
+                        <?php foreach ($daftarLagu as $lagu): ?>
 
-                            <div class="mobile-lagu-top">
+                            <?php
+                                $statusInfo = statusLagu($lagu['status'] ?? 'menunggu');
+                                $idLagu = (int) $lagu['id'];
+                                $audioFile = basename($lagu['audio_file'] ?? '');
+                                $coverFile = basename($lagu['cover_image'] ?? '');
+                                $statusSekarang = $lagu['status'] ?? 'menunggu';
+                            ?>
 
-                                <div class="mobile-lagu-info">
+                            <article class="kartu-lagu-modern">
 
-                                    <?php if (!empty($lagu['cover_image'])): ?>
+                                <!-- COVER -->
+                                <div class="kartu-cover-area">
 
+                                    <?php if ($coverFile !== ''): ?>
                                         <img
-                                            src="../../assets/images/<?= aman($lagu['cover_image']) ?>"
-                                            alt="Cover lagu"
-                                            class="mobile-cover-lagu"
+                                            src="../../assets/images/<?= aman($coverFile) ?>"
+                                            alt="Cover <?= aman($lagu['title']) ?>"
+                                            class="cover-modern"
+                                            loading="lazy"
                                         >
+                                    <?php else: ?>
+                                        <div class="cover-kosong-modern">
+                                            <i class="bi bi-music-note-beamed"></i>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <span class="status-lagu-modern <?= aman($statusInfo['class']) ?>">
+                                        <i class="bi <?= aman($statusInfo['ikon']) ?>"></i>
+                                        <?= aman($statusInfo['label']) ?>
+                                    </span>
+
+                                    <span class="durasi-cover">
+                                        <?= aman(formatDurasi($lagu['duration'])) ?>
+                                    </span>
+
+                                </div>
+
+                                <!-- INFORMASI -->
+                                <div class="isi-kartu-lagu">
+
+                                    <div class="informasi-utama-lagu">
+
+                                        <div class="nama-lagu-modern">
+                                            <h3><?= aman($lagu['title']) ?></h3>
+                                            <p>
+                                                <i class="bi bi-mic"></i>
+                                                <?= aman($lagu['artist_name'] ?? 'Tidak diketahui') ?>
+                                            </p>
+                                        </div>
+
+                                        <div class="album-lagu-modern">
+                                            <i class="bi bi-disc"></i>
+                                            <span><?= aman($lagu['album_name'] ?? 'Tanpa album') ?></span>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- PEMUTAR AUDIO CUSTOM -->
+                                    <?php if ($audioFile !== ''): ?>
+
+                                        <div class="pemutar-lagu-modern" data-audio-player>
+
+                                            <audio
+                                                data-audio
+                                                preload="metadata"
+                                                src="../../assets/music/<?= aman($audioFile) ?>"
+                                            ></audio>
+
+                                            <div class="pemutar-label">
+                                                <i class="bi bi-soundwave"></i>
+                                                Preview lagu
+                                            </div>
+
+                                            <div class="kontrol-audio-sonora">
+
+                                                <button
+                                                    type="button"
+                                                    class="tombol-play-audio"
+                                                    data-player-toggle
+                                                    aria-label="Putar lagu"
+                                                >
+                                                    <i class="bi bi-play-fill"></i>
+                                                </button>
+
+                                                <div class="detail-kontrol-audio">
+
+                                                    <input
+                                                        type="range"
+                                                        class="slider-audio-sonora"
+                                                        data-player-seek
+                                                        min="0"
+                                                        max="100"
+                                                        value="0"
+                                                        step="0.1"
+                                                        aria-label="Posisi lagu"
+                                                    >
+
+                                                    <div class="waktu-audio-sonora">
+                                                        <span data-player-current>0:00</span>
+                                                        <span data-player-duration>0:00</span>
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                            <div class="status-audio-sonora" data-player-status>
+                                                Siap diputar
+                                            </div>
+
+                                        </div>
 
                                     <?php else: ?>
 
-                                        <div class="mobile-avatar-lagu">
-                                            <i class="bi bi-music-note-beamed"></i>
+                                        <div class="audio-tidak-tersedia">
+                                            <i class="bi bi-exclamation-circle"></i>
+                                            File audio tidak tersedia
                                         </div>
 
                                     <?php endif; ?>
 
-                                    <div class="mobile-lagu-nama">
-                                        <strong>
-                                            <?= aman($lagu['title']) ?>
-                                        </strong>
+                                    <!-- ALASAN PENOLAKAN -->
+                                    <?php if ($statusSekarang === 'ditolak' && !empty($lagu['alasan_penolakan'])): ?>
 
-                                        <span>
-                                            <?= aman($lagu['artist_name'] ?? 'Tidak diketahui') ?>
-                                        </span>
+                                        <div class="alasan-ditolak-modern">
+                                            <div>
+                                                <i class="bi bi-info-circle-fill"></i>
+                                                <strong>Alasan penolakan sebelumnya</strong>
+                                            </div>
+
+                                            <p><?= aman($lagu['alasan_penolakan']) ?></p>
+                                        </div>
+
+                                    <?php endif; ?>
+
+                                    <!-- AKSI: BERLAKU UNTUK SEMUA STATUS -->
+                                    <div class="aksi-kartu-lagu">
+
+                                        <form
+                                            action="approve.php"
+                                            method="POST"
+                                            class="form-aksi-lagu form-setujui"
+                                        >
+                                            <input type="hidden" name="id" value="<?= $idLagu ?>">
+                                            <input
+                                                type="hidden"
+                                                name="token"
+                                                value="<?= aman($_SESSION['token_persetujuan_lagu']) ?>"
+                                            >
+
+                                            <button type="submit" class="tombol-setujui-modern">
+                                                <i class="bi bi-check-lg"></i>
+                                                <?= $statusSekarang === 'disetujui' ? 'Setujui ulang' : 'Setujui' ?>
+                                            </button>
+                                        </form>
+
+                                        <button
+                                            type="button"
+                                            class="tombol-tolak-modern"
+                                            data-toggle-alasan="<?= $idLagu ?>"
+                                        >
+                                            <i class="bi bi-x-lg"></i>
+                                            <?= $statusSekarang === 'ditolak' ? 'Ubah penolakan' : 'Tolak' ?>
+                                        </button>
+
+                                        <a
+                                            href="edit.php?id=<?= $idLagu ?>"
+                                            class="tombol-edit-modern"
+                                            title="Edit lagu"
+                                        >
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <form
+                                            action="delete.php"
+                                            method="POST"
+                                            class="form-hapus-lagu form-hapus-modern"
+                                        >
+                                            <input type="hidden" name="id" value="<?= $idLagu ?>">
+
+                                            <button
+                                                type="submit"
+                                                class="tombol-hapus-modern"
+                                                title="Hapus lagu"
+                                            >
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </form>
+
+                                    </div>
+
+                                    <!-- FORM PENOLAKAN: SEMUA STATUS -->
+                                    <div
+                                        class="form-alasan-modern"
+                                        id="alasan<?= $idLagu ?>"
+                                        hidden
+                                    >
+
+                                        <form action="reject.php" method="POST">
+
+                                            <input type="hidden" name="id" value="<?= $idLagu ?>">
+                                            <input
+                                                type="hidden"
+                                                name="token"
+                                                value="<?= aman($_SESSION['token_persetujuan_lagu']) ?>"
+                                            >
+
+                                            <label for="alasanInput<?= $idLagu ?>">
+                                                <?= $statusSekarang === 'ditolak' ? 'Perbarui alasan penolakan' : 'Alasan penolakan' ?>
+                                            </label>
+
+                                            <textarea
+                                                id="alasanInput<?= $idLagu ?>"
+                                                name="alasan_penolakan"
+                                                maxlength="1000"
+                                                rows="3"
+                                                placeholder="Jelaskan alasan lagu tidak dapat disetujui..."
+                                                required
+                                            ><?= $statusSekarang === 'ditolak' ? aman($lagu['alasan_penolakan'] ?? '') : '' ?></textarea>
+
+                                            <div class="aksi-alasan-modern">
+
+                                                <button
+                                                    type="button"
+                                                    class="batal-alasan-modern"
+                                                    data-toggle-alasan="<?= $idLagu ?>"
+                                                >
+                                                    Batal
+                                                </button>
+
+                                                <button type="submit" class="kirim-alasan-modern">
+                                                    Simpan penolakan
+                                                </button>
+
+                                            </div>
+
+                                        </form>
+
                                     </div>
 
                                 </div>
 
-                                <span class="nomor-lagu">
-                                    #<?= $nomor + 1 ?>
-                                </span>
+                            </article>
 
-                            </div>
+                        <?php endforeach; ?>
 
-                            <div class="mobile-lagu-detail">
-
-                                <div>
-                                    <span>Album</span>
-                                    <strong>
-                                        <?= aman($lagu['album_name'] ?? 'Tanpa album') ?>
-                                    </strong>
-                                </div>
-
-                                <div>
-                                    <span>Durasi</span>
-                                    <strong>
-                                        <?= aman(formatDurasi($lagu['duration'] ?? '')) ?>
-                                    </strong>
-                                </div>
-
-                            </div>
-
-                            <div class="mobile-lagu-aksi">
-
-                                <a href="edit.php?id=<?= (int) $lagu['id'] ?>">
-                                    <i class="bi bi-pencil-square"></i>
-                                    Edit
-                                </a>
-
-                                <form action="delete.php" method="POST" class="form-hapus-lagu">
-
-                                    <input
-                                        type="hidden"
-                                        name="id"
-                                        value="<?= (int) $lagu['id'] ?>"
-                                    >
-
-                                    <button type="submit">
-                                        <i class="bi bi-trash3"></i>
-                                        Hapus
-                                    </button>
-
-                                </form>
-
-                            </div>
-
-                        </div>
-
-                    <?php endforeach; ?>
+                    </div>
 
                 <?php else: ?>
 
-                    <div class="mobile-empty-lagu">
-                        <i class="bi bi-music-note-list"></i>
+                    <div class="kosong-koleksi-lagu">
+
+                        <div class="ikon-kosong-lagu">
+                            <i class="bi bi-music-note-list"></i>
+                        </div>
+
+                        <h3>
+                            <?php if ($kataKunci !== ''): ?>
+                                Lagu tidak ditemukan
+                            <?php elseif ($filterStatus === 'menunggu'): ?>
+                                Tidak ada lagu menunggu
+                            <?php elseif ($filterStatus === 'disetujui'): ?>
+                                Belum ada lagu disetujui
+                            <?php elseif ($filterStatus === 'ditolak'): ?>
+                                Belum ada lagu ditolak
+                            <?php else: ?>
+                                Belum ada koleksi lagu
+                            <?php endif; ?>
+                        </h3>
+
                         <p>
-                            <?= $kataKunci !== ''
-                                ? 'Lagu tidak ditemukan.'
-                                : 'Belum ada koleksi lagu.' ?>
+                            <?php if ($kataKunci !== ''): ?>
+                                Coba gunakan kata kunci pencarian lainnya.
+                            <?php else: ?>
+                                Lagu yang tersedia akan muncul di halaman ini.
+                            <?php endif; ?>
                         </p>
+
+                        <?php if ($kataKunci !== '' || $filterStatus !== 'semua'): ?>
+                            <a href="index.php" class="tombol-reset-lagu">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                Lihat semua lagu
+                            </a>
+                        <?php endif; ?>
+
                     </div>
 
                 <?php endif; ?>
@@ -581,12 +734,6 @@ $status = $_GET['status'] ?? '';
 
 </div>
 
-<!-- SWEETALERT -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- JAVASCRIPT -->
-<script src="../../assets/js/admin.js"></script>
-<script src="../../assets/js/kelola-lagu.js"></script>
-
+<?php include "../../includes/footer.php"; ?>
 </body>
 </html>

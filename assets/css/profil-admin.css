@@ -1142,3 +1142,41 @@
     display: none;
   }
 }
+
+/* ==========================================
+   NAVIGASI KEMBALI KE DASHBOARD
+========================================== */
+
+.navigasi-kembali-admin {
+  margin-bottom: 22px;
+}
+
+.navigasi-kembali-admin a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #aab8d0;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.navigasi-kembali-admin a i {
+  font-size: 16px;
+  transition: transform 0.25s ease;
+}
+
+.navigasi-kembali-admin a:hover {
+  color: #63a5ff;
+}
+
+.navigasi-kembali-admin a:hover i {
+  transform: translateX(-4px);
+}
+
+@media (max-width: 576px) {
+  .navigasi-kembali-admin {
+      margin-bottom: 16px;
+  }
+}

@@ -1,19 +1,9 @@
-
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/*
-|--------------------------------------------------------------------------
-| MENENTUKAN ALAMAT DASAR SONORA
-|--------------------------------------------------------------------------
-| Otomatis menyesuaikan jika dibuka melalui:
-| http://localhost/Music-Website/
-| atau
-| http://localhost:8000/
-*/
 
 if (!defined('SONORA_URL')) {
     $folderProject = realpath(__DIR__ . '/../');
@@ -502,67 +492,16 @@ require_once __DIR__ . '/../includes/header.php';
     <main class="main-content">
 
         <!-- TOPBAR -->
-        <header class="topbar">
-
-            <div class="topbar-left">
-
-                <button
-                    class="menu-toggle"
-                    id="menuToggle"
-                    type="button"
-                    aria-label="Buka menu"
-                >
-                    <i class="bi bi-list"></i>
-                </button>
-
-                <div>
-                    <div class="breadcrumb-text">
-                        Pengaturan Akun
-                    </div>
-
-                    <h4>Profil Admin</h4>
-                </div>
-
-            </div>
-
-            <div class="topbar-right">
-
-                <div class="identitas-topbar-artis">
-
-                    <div class="avatar-topbar-artis">
-
-                        <?php if ($fotoAdmin !== ''): ?>
-
-                            <img
-                                src="<?= amanAdmin($fotoAdmin); ?>"
-                                alt="Foto admin"
-                            >
-
-                        <?php else: ?>
-
-                            <span>
-                                <?= amanAdmin($inisialAdmin); ?>
-                            </span>
-
-                        <?php endif; ?>
-
-                    </div>
-
-                    <div>
-                        <strong>
-                            <?= amanAdmin($usernameAdmin); ?>
-                        </strong>
-
-                        <small>Administrator SONORA</small>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </header>
+         <php include "/../includes/sidebar_admin.php"; ?>
 
         <section class="dashboard-content isi-profil-artis">
+
+            <div class="navigasi-kembali-admin">
+                <a href="<?= SONORA_URL; ?>/admin/dashboard.php">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Kembali ke Dashboard</span>
+                </a>
+            </div>
 
             <?php if ($pesanError !== ''): ?>
 

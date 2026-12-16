@@ -1,18 +1,43 @@
 <?php
-require_once "../auth-artis.php";
+require_once __DIR__ . '/../auth-artis.php';
 
 $menuAktif = 'lagu';
+$judulHalaman = 'Edit Lagu';
+$jenisHalaman = 'artist';
+
 $pesanError = [];
 
-$idLagu = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+$daftarGenre = ['Pop', 'Rock', 'R&B', 'Jazz'];
 
+function amanEdit($teks) {
+    return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+}
+
+/* TOKEN KEAMANAN */
+if (empty($_SESSION['token_edit_lagu'])) {
+    $_SESSION['token_edit_lagu'] = bin2hex(random_bytes(32));
+}
+
+/* ID LAGU */
+$idLagu = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $idLagu = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+}
+
+if (!$idLagu || $idLagu < 1) {
+    header("Location: index.php");
+    exit;
+}
+
+/* AMBIL LAGU MILIK ARTIS */
 $stmt = $conn->prepare("
     SELECT *
     FROM songs
-    WHERE id = ? AND artist_id = ?
+    WHERE id = ?
+      AND artist_id = ?
     LIMIT 1
 ");
-
 $stmt->execute([$idLagu, $idArtis]);
 $lagu = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -21,7 +46,7 @@ if (!$lagu) {
     exit;
 }
 
-// Ambil album milik Artis
+/* ALBUM MILIK ARTIS */
 $stmt = $conn->prepare("
     SELECT id, album_name
     FROM albums
@@ -31,38 +56,20 @@ $stmt = $conn->prepare("
 $stmt->execute([$idArtis]);
 $daftarAlbum = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+/* NILAI AWAL FORM */
+$judul = $lagu['title'];
+$genre = $lagu['genre'] ?? '';
+$lirik = $lagu['lyrics'] ?? '';
+$durasi = (int) $lagu['duration'];
+$albumId = (int) ($lagu['album_id'] ?? 0);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $judul = trim($_POST['title'] ?? '');
+    $genre = trim($_POST['genre'] ?? '');
     $lirik = trim($_POST['lyrics'] ?? '');
-    $durasi = (int) ($_POST['duration'] ?? 0);
+    $durasiInput = trim($_POST['duration'] ?? '');
     $albumId = (int) ($_POST['album_id'] ?? 0);
-
-    if ($judul === '') {
-        $pesanError[] = "Judul lagu wajib diisi.";
-    }
-
-    if (mb_strlen($judul) > 150) {
-        $pesanError[] = "Judul lagu maksimal 150 karakter.";
-    }
-
-    if ($durasi < 0) {
-        $pesanError[] = "Durasi lagu tidak valid.";
-    }
-
-    if ($albumId > 0) {
-        $cekAlbum = $conn->prepare("
-            SELECT id FROM albums
-            WHERE id = ? AND artist_id = ?
-        ");
-        $cekAlbum->execute([$albumId, $idArtis]);
-
-        if (!$cekAlbum->fetch()) {
-            $pesanError[] = "Album yang dipilih tidak valid.";
-        }
-    } else {
-        $albumId = null;
-    }
 
     $namaAudio = $lagu['audio_file'];
     $namaCover = $lagu['cover_image'];
@@ -70,68 +77,131 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $audioBaru = null;
     $coverBaru = null;
 
-    // Audio baru opsional
+    /* TOKEN */
+    $tokenForm = $_POST['token_edit_lagu'] ?? '';
+
     if (
+        !is_string($tokenForm) ||
+        !hash_equals($_SESSION['token_edit_lagu'], $tokenForm)
+    ) {
+        $pesanError[] = "Permintaan tidak valid. Silakan muat ulang halaman.";
+    }
+
+    /* JUDUL */
+    if ($judul === '') {
+        $pesanError[] = "Judul lagu wajib diisi.";
+    } elseif (mb_strlen($judul) > 150) {
+        $pesanError[] = "Judul lagu maksimal 150 karakter.";
+    }
+
+    /* GENRE */
+    if (!in_array($genre, $daftarGenre, true)) {
+        $pesanError[] = "Silakan pilih genre lagu yang tersedia.";
+    }
+
+    /* DURASI */
+    if (
+        $durasiInput === '' ||
+        !ctype_digit($durasiInput) ||
+        (int) $durasiInput < 1
+    ) {
+        $pesanError[] = "Durasi lagu harus lebih dari 0 detik.";
+    } elseif ((int) $durasiInput > 86400) {
+        $pesanError[] = "Durasi lagu tidak valid.";
+    } else {
+        $durasi = (int) $durasiInput;
+    }
+
+    /* ALBUM */
+    if ($albumId > 0) {
+        $cekAlbum = $conn->prepare("
+            SELECT id
+            FROM albums
+            WHERE id = ?
+              AND artist_id = ?
+            LIMIT 1
+        ");
+        $cekAlbum->execute([$albumId, $idArtis]);
+
+        if (!$cekAlbum->fetch(PDO::FETCH_ASSOC)) {
+            $pesanError[] = "Album yang dipilih tidak valid.";
+        }
+    } else {
+        $albumId = null;
+    }
+
+    /* AUDIO BARU */
+    $adaAudioBaru = (
         isset($_FILES['audio_file']) &&
         $_FILES['audio_file']['error'] !== UPLOAD_ERR_NO_FILE
-    ) {
+    );
+
+    if ($adaAudioBaru) {
 
         if ($_FILES['audio_file']['error'] !== UPLOAD_ERR_OK) {
             $pesanError[] = "Audio gagal diunggah.";
+        } elseif (!is_uploaded_file($_FILES['audio_file']['tmp_name'])) {
+            $pesanError[] = "File audio tidak valid.";
         } elseif ($_FILES['audio_file']['size'] > 50 * 1024 * 1024) {
             $pesanError[] = "Ukuran audio maksimal 50 MB.";
         } else {
-
             $info = new finfo(FILEINFO_MIME_TYPE);
             $mime = $info->file($_FILES['audio_file']['tmp_name']);
 
             $format = [
-                'audio/mpeg' => 'mp3',
-                'audio/wav' => 'wav',
-                'audio/x-wav' => 'wav',
-                'audio/ogg' => 'ogg',
+                'audio/mpeg'      => 'mp3',
+                'audio/mp3'       => 'mp3',
+                'audio/x-mpeg'    => 'mp3',
+                'audio/wav'       => 'wav',
+                'audio/x-wav'     => 'wav',
+                'audio/wave'      => 'wav',
+                'audio/ogg'       => 'ogg',
                 'application/ogg' => 'ogg',
-                'audio/mp4' => 'm4a',
-                'audio/x-m4a' => 'm4a'
+                'audio/mp4'       => 'm4a',
+                'audio/x-m4a'     => 'm4a'
             ];
 
             if (!isset($format[$mime])) {
-                $pesanError[] = "Format audio tidak didukung.";
+                $pesanError[] = "Format audio harus MP3, WAV, OGG, atau M4A.";
             } else {
                 $namaAudio = bin2hex(random_bytes(16)) . '.' . $format[$mime];
             }
         }
     }
 
-    // Cover baru opsional
-    if (
+    /* COVER BARU */
+    $adaCoverBaru = (
         isset($_FILES['cover_image']) &&
         $_FILES['cover_image']['error'] !== UPLOAD_ERR_NO_FILE
-    ) {
+    );
+
+    if ($adaCoverBaru) {
 
         if ($_FILES['cover_image']['error'] !== UPLOAD_ERR_OK) {
             $pesanError[] = "Cover gagal diunggah.";
+        } elseif (!is_uploaded_file($_FILES['cover_image']['tmp_name'])) {
+            $pesanError[] = "File cover tidak valid.";
         } elseif ($_FILES['cover_image']['size'] > 5 * 1024 * 1024) {
             $pesanError[] = "Ukuran cover maksimal 5 MB.";
         } else {
-
             $info = new finfo(FILEINFO_MIME_TYPE);
             $mime = $info->file($_FILES['cover_image']['tmp_name']);
 
             $format = [
                 'image/jpeg' => 'jpg',
-                'image/png' => 'png',
+                'image/png'  => 'png',
                 'image/webp' => 'webp'
             ];
 
             if (!isset($format[$mime])) {
-                $pesanError[] = "Format cover tidak didukung.";
+                $pesanError[] = "Cover harus berformat JPG, PNG, atau WEBP.";
             } else {
                 $namaCover = bin2hex(random_bytes(16)) . '.' . $format[$mime];
             }
         }
     }
 
+    /* SIMPAN PERUBAHAN */
     if (empty($pesanError)) {
 
         $folderAudio = __DIR__ . '/../../assets/music/';
@@ -140,46 +210,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
 
             if (!is_dir($folderAudio) || !is_dir($folderCover)) {
-                throw new Exception("Folder penyimpanan tidak ditemukan.");
+                throw new RuntimeException("Folder penyimpanan tidak ditemukan.");
             }
 
-            if (
-                isset($_FILES['audio_file']) &&
-                $_FILES['audio_file']['error'] === UPLOAD_ERR_OK
-            ) {
+            /* SIMPAN AUDIO BARU */
+            if ($adaAudioBaru) {
                 $audioBaru = $folderAudio . $namaAudio;
 
-                if (!move_uploaded_file($_FILES['audio_file']['tmp_name'], $audioBaru)) {
-                    throw new Exception("Audio baru gagal disimpan.");
+                if (!move_uploaded_file(
+                    $_FILES['audio_file']['tmp_name'],
+                    $audioBaru
+                )) {
+                    throw new RuntimeException("Audio baru gagal disimpan.");
                 }
             }
 
-            if (
-                isset($_FILES['cover_image']) &&
-                $_FILES['cover_image']['error'] === UPLOAD_ERR_OK
-            ) {
+            /* SIMPAN COVER BARU */
+            if ($adaCoverBaru) {
                 $coverBaru = $folderCover . $namaCover;
 
-                if (!move_uploaded_file($_FILES['cover_image']['tmp_name'], $coverBaru)) {
-                    throw new Exception("Cover baru gagal disimpan.");
+                if (!move_uploaded_file(
+                    $_FILES['cover_image']['tmp_name'],
+                    $coverBaru
+                )) {
+                    throw new RuntimeException("Cover baru gagal disimpan.");
                 }
             }
 
+            /*
+             * Setiap perubahan lagu akan mengembalikan
+             * status menjadi menunggu pemeriksaan admin.
+             */
             $stmt = $conn->prepare("
                 UPDATE songs
                 SET
                     album_id = ?,
                     title = ?,
+                    genre = ?,
                     lyrics = ?,
                     duration = ?,
                     audio_file = ?,
-                    cover_image = ?
-                WHERE id = ? AND artist_id = ?
+                    cover_image = ?,
+                    status = 'menunggu',
+                    alasan_penolakan = NULL,
+                    approved_at = NULL,
+                    approved_by = NULL
+                WHERE id = ?
+                  AND artist_id = ?
             ");
 
             $stmt->execute([
                 $albumId,
                 $judul,
+                $genre,
                 $lirik !== '' ? $lirik : null,
                 $durasi,
                 $namaAudio,
@@ -188,28 +271,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $idArtis
             ]);
 
-            // Hapus file lama jika sudah diganti
-            if ($audioBaru && !empty($lagu['audio_file'])) {
-                $audioLama = $folderAudio . $lagu['audio_file'];
+            /* HAPUS AUDIO LAMA JIKA DIGANTI */
+            if ($adaAudioBaru && !empty($lagu['audio_file'])) {
+                $audioLama = $folderAudio . basename($lagu['audio_file']);
 
                 if (is_file($audioLama)) {
                     unlink($audioLama);
                 }
             }
 
-            if ($coverBaru && !empty($lagu['cover_image'])) {
-                $coverLama = $folderCover . $lagu['cover_image'];
+            /* HAPUS COVER LAMA JIKA DIGANTI */
+            if ($adaCoverBaru && !empty($lagu['cover_image'])) {
+                $coverLama = $folderCover . basename($lagu['cover_image']);
 
                 if (is_file($coverLama)) {
                     unlink($coverLama);
                 }
             }
 
+            $_SESSION['token_edit_lagu'] = bin2hex(random_bytes(32));
+
             header("Location: index.php?pesan=berhasil_edit");
             exit;
 
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
 
+            /* HAPUS FILE BARU JIKA PROSES GAGAL */
             if ($audioBaru && is_file($audioBaru)) {
                 unlink($audioBaru);
             }
@@ -218,97 +305,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 unlink($coverBaru);
             }
 
-            $pesanError[] = $e->getMessage();
+            error_log("Gagal mengedit lagu: " . $e->getMessage());
 
-        } catch (PDOException $e) {
-
-            if ($audioBaru && is_file($audioBaru)) {
-                unlink($audioBaru);
-            }
-
-            if ($coverBaru && is_file($coverBaru)) {
-                unlink($coverBaru);
-            }
-
-            $pesanError[] = "Lagu gagal diperbarui. Silakan coba lagi.";
+            $pesanError[] = "Lagu gagal diperbarui. Silakan periksa kembali data dan file yang diunggah.";
         }
     }
-
-    // Pertahankan nilai input setelah validasi gagal
-    $lagu['title'] = $judul;
-    $lagu['lyrics'] = $lirik;
-    $lagu['duration'] = $durasi;
-    $lagu['album_id'] = $albumId;
-    $lagu['audio_file'] = $namaAudio;
-    $lagu['cover_image'] = $namaCover;
 }
 
-function amanEdit($teks) {
-    return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
-}
+/* HEADER */
+include __DIR__ . '/../../includes/header.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Lagu | SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/artist.css">
-</head>
-
-<body>
 
 <div class="admin-wrapper">
 
-    <?php include "../../includes/sidebar_artist.php"; ?>
+    <?php include __DIR__ . '/../../includes/sidebar_artist.php'; ?>
 
     <main class="main-content">
 
-        <header class="topbar">
-            <div class="topbar-left">
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
+        <?php include __DIR__ . '/../../includes/navbar.php'; ?>
 
-                <div>
-                    <div class="breadcrumb-text">Halaman / Kelola Lagu / Edit</div>
-                    <h4>Edit Lagu</h4>
-                </div>
-            </div>
+        <section class="dashboard-content halaman-tambah-lagu">
 
-            <div class="topbar-right">
-                <div class="admin-status">
-                    <span class="status-dot"></span>
-                    Artis Aktif
-                </div>
-            </div>
-        </header>
-
-
-        <section class="dashboard-content">
-
-            <div class="welcome-section">
-                <div>
-                    <p class="welcome-date">
+            <div class="hero-tambah-lagu">
+                <div class="hero-tambah-teks">
+                    <div class="hero-tambah-label">
                         <i class="bi bi-pencil-square"></i>
                         PERBARUI KOLEKSI MUSIK
+                    </div>
+
+                    <h1>Edit Karya Musikmu.</h1>
+
+                    <p>
+                        Perbarui informasi lagu dan pastikan karya musikmu
+                        sudah sesuai sebelum dikirim kembali untuk diperiksa admin.
                     </p>
 
-                    <h1>Edit Lagu</h1>
-                    <p>Perbarui informasi lagu milikmu.</p>
+                    <a href="index.php" class="hero-tambah-kembali">
+                        <i class="bi bi-arrow-left"></i>
+                        Kembali ke koleksi lagu
+                    </a>
+                </div>
+
+                <div class="hero-tambah-ikon">
+                    <div class="hero-ikon-lingkaran">
+                        <i class="bi bi-music-note-beamed"></i>
+                    </div>
+                    <span class="hero-gelombang"></span>
                 </div>
             </div>
 
+            <div class="info-pemeriksaan-lagu">
+                <i class="bi bi-info-circle-fill"></i>
+                <div>
+                    <strong>Status pemeriksaan akan diatur ulang</strong>
+                    <p>
+                        Setelah perubahan disimpan, lagu akan kembali berstatus
+                        Menunggu. Admin perlu memeriksa ulang lagu tersebut.
+                    </p>
+                </div>
+            </div>
 
             <?php if (!empty($pesanError)): ?>
-                <div class="alert alert-danger">
+                <div class="alert alert-danger alert-tambah-lagu">
                     <strong>Perubahan belum berhasil disimpan:</strong>
                     <ul class="mb-0 mt-2">
                         <?php foreach ($pesanError as $error): ?>
@@ -318,120 +376,242 @@ function amanEdit($teks) {
                 </div>
             <?php endif; ?>
 
+            <form method="POST" enctype="multipart/form-data" class="form-tambah-lagu">
 
-            <div class="form-artis-card">
+                <input type="hidden" name="id" value="<?= (int) $idLagu ?>">
 
-                <form method="POST" enctype="multipart/form-data">
+                <input
+                    type="hidden"
+                    name="token_edit_lagu"
+                    value="<?= amanEdit($_SESSION['token_edit_lagu']) ?>"
+                >
 
-                    <input type="hidden" name="id" value="<?= $idLagu ?>">
+                <div class="form-tambah-layout">
 
-                    <div class="form-group-artis">
-                        <label>Judul Lagu</label>
+                    <div class="form-tambah-kiri">
 
-                        <input
-                            type="text"
-                            name="title"
-                            maxlength="150"
-                            value="<?= amanEdit($lagu['title']) ?>"
-                            required
-                        >
-                    </div>
+                        <div class="kartu-form-lagu">
 
+                            <div class="judul-kartu-form">
+                                <div class="ikon-judul-form">
+                                    <i class="bi bi-music-note-list"></i>
+                                </div>
+                                <div>
+                                    <h5>Informasi Lagu</h5>
+                                    <p>Perbarui informasi dasar karya musikmu.</p>
+                                </div>
+                            </div>
 
-                    <div class="form-group-artis">
-                        <label>Album</label>
+                            <div class="form-group-artis">
+                                <label for="judulLagu">
+                                    Judul Lagu <span class="wajib-artis">*</span>
+                                </label>
 
-                        <select name="album_id">
-                            <option value="0">Single / Tanpa Album</option>
-
-                            <?php foreach ($daftarAlbum as $album): ?>
-                                <option
-                                    value="<?= (int) $album['id'] ?>"
-                                    <?= ((int) $lagu['album_id'] === (int) $album['id']) ? 'selected' : '' ?>
+                                <input
+                                    type="text"
+                                    id="judulLagu"
+                                    name="title"
+                                    maxlength="150"
+                                    value="<?= amanEdit($judul) ?>"
+                                    placeholder="Masukkan judul lagu"
+                                    required
                                 >
-                                    <?= amanEdit($album['album_name']) ?>
-                                </option>
-                            <?php endforeach; ?>
+                            </div>
 
-                        </select>
+                            <div class="form-group-artis">
+                                <label for="genreLagu">
+                                    Genre Lagu <span class="wajib-artis">*</span>
+                                </label>
+
+                                <select id="genreLagu" name="genre" required>
+                                    <option value="">Pilih genre lagu</option>
+
+                                    <?php foreach ($daftarGenre as $itemGenre): ?>
+                                        <option
+                                            value="<?= amanEdit($itemGenre) ?>"
+                                            <?= $genre === $itemGenre ? 'selected' : '' ?>
+                                        >
+                                            <?= amanEdit($itemGenre) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+
+                                <small>Pilih genre yang paling sesuai dengan lagumu.</small>
+                            </div>
+
+                            <div class="form-dua-kolom">
+
+                                <div class="form-group-artis">
+                                    <label for="albumLagu">Album</label>
+
+                                    <select id="albumLagu" name="album_id">
+                                        <option value="0">Single / Tanpa Album</option>
+
+                                        <?php foreach ($daftarAlbum as $album): ?>
+                                            <option
+                                                value="<?= (int) $album['id'] ?>"
+                                                <?= ((int) $albumId === (int) $album['id']) ? 'selected' : '' ?>
+                                            >
+                                                <?= amanEdit($album['album_name']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="form-group-artis">
+                                    <label for="durasiLagu">
+                                        Durasi Lagu <span class="wajib-artis">*</span>
+                                    </label>
+
+                                    <div class="input-durasi-lagu">
+                                        <input
+                                            type="number"
+                                            id="durasiLagu"
+                                            name="duration"
+                                            min="1"
+                                            max="86400"
+                                            value="<?= (int) $durasi ?>"
+                                            required
+                                        >
+                                        <span>DETIK</span>
+                                    </div>
+
+                                    <small>Durasi dalam satuan detik.</small>
+                                </div>
+
+                            </div>
+
+                            <div class="form-group-artis">
+                                <label for="lirikLagu">Lirik Lagu</label>
+
+                                <textarea
+                                    id="lirikLagu"
+                                    name="lyrics"
+                                    rows="8"
+                                    placeholder="Tuliskan lirik lagu di sini..."
+                                ><?= amanEdit($lirik) ?></textarea>
+
+                                <small>Bagian ini opsional.</small>
+                            </div>
+
+                        </div>
+
+                        <div class="kartu-form-lagu">
+
+                            <div class="judul-kartu-form">
+                                <div class="ikon-judul-form ikon-audio-form">
+                                    <i class="bi bi-file-earmark-music"></i>
+                                </div>
+                                <div>
+                                    <h5>File Audio</h5>
+                                    <p>Ganti audio jika kamu memiliki file terbaru.</p>
+                                </div>
+                            </div>
+
+                            <div class="file-lama-lagu">
+                                <i class="bi bi-file-earmark-music"></i>
+                                <div>
+                                    <strong>Audio saat ini</strong>
+                                    <span><?= amanEdit($lagu['audio_file']) ?></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group-artis">
+                                <label for="audioLagu">Ganti File Audio</label>
+
+                                <input
+                                    type="file"
+                                    id="audioLagu"
+                                    name="audio_file"
+                                    accept=".mp3,.wav,.ogg,.m4a,audio/*"
+                                >
+
+                                <small>
+                                    Kosongkan jika tidak ingin mengganti audio.
+                                    MP3, WAV, OGG, atau M4A · Maksimal 50 MB.
+                                </small>
+
+                                <small id="infoAudioBaru"></small>
+                            </div>
+
+                        </div>
+
                     </div>
 
+                    <div class="form-tambah-kanan">
 
-                    <div class="form-group-artis">
-                        <label>Durasi Lagu (detik)</label>
+                        <div class="kartu-form-lagu kartu-cover-lagu">
 
-                        <input
-                            type="number"
-                            name="duration"
-                            min="0"
-                            value="<?= (int) $lagu['duration'] ?>"
-                        >
+                            <div class="judul-kartu-form">
+                                <div class="ikon-judul-form ikon-cover-form">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                                <div>
+                                    <h5>Cover Lagu</h5>
+                                    <p>Perbarui gambar cover jika diperlukan.</p>
+                                </div>
+                            </div>
+
+                            <div class="preview-cover-lagu" id="previewCover">
+                                <?php if (!empty($lagu['cover_image'])): ?>
+                                    <img
+                                        src="../../assets/images/<?= amanEdit(basename($lagu['cover_image'])) ?>"
+                                        alt="Cover lagu saat ini"
+                                    >
+                                <?php else: ?>
+                                    <i class="bi bi-image"></i>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="form-group-artis">
+                                <label for="coverLagu">Ganti Cover</label>
+
+                                <input
+                                    type="file"
+                                    id="coverLagu"
+                                    name="cover_image"
+                                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                >
+
+                                <small>
+                                    Kosongkan jika tidak ingin mengganti cover.
+                                    JPG, PNG, WEBP · Maksimal 5 MB.
+                                </small>
+
+                                <small id="namaCoverBaru"></small>
+                            </div>
+
+                        </div>
+
+                        <div class="kartu-tips-lagu">
+                            <div class="ikon-tips-lagu">
+                                <i class="bi bi-lightbulb"></i>
+                            </div>
+
+                            <h6>Perlu diperhatikan</h6>
+
+                            <ul>
+                                <li>Judul dan genre lagu wajib diisi.</li>
+                                <li>Pilih salah satu genre yang tersedia.</li>
+                                <li>Durasi harus lebih dari 0 detik.</li>
+                                <li>Audio dan cover lama tetap digunakan jika tidak diganti.</li>
+                                <li>Lagu yang diperbarui akan diperiksa ulang oleh admin.</li>
+                            </ul>
+                        </div>
+
                     </div>
+                </div>
 
+                <div class="aksi-tambah-lagu">
+                    <a href="index.php" class="tombol-batal-lagu">Batal</a>
 
-                    <div class="form-group-artis">
-                        <label>Lirik Lagu</label>
+                    <button type="submit" class="tombol-simpan-lagu">
+                        <i class="bi bi-save"></i>
+                        Simpan Perubahan
+                    </button>
+                </div>
 
-                        <textarea
-                            name="lyrics"
-                            rows="7"
-                        ><?= amanEdit($lagu['lyrics']) ?></textarea>
-                    </div>
-
-
-                    <div class="form-group-artis">
-                        <label>File Audio Sekarang</label>
-
-                        <small><?= amanEdit($lagu['audio_file']) ?></small>
-
-                        <input
-                            type="file"
-                            name="audio_file"
-                            accept=".mp3,.wav,.ogg,.m4a"
-                        >
-
-                        <small>Kosongkan jika tidak ingin mengganti audio. Maksimal 50 MB.</small>
-                    </div>
-
-
-                    <div class="form-group-artis">
-                        <label>Cover Sekarang</label>
-
-                        <?php if (!empty($lagu['cover_image'])): ?>
-                            <img
-                                src="../../assets/images/<?= amanEdit($lagu['cover_image']) ?>"
-                                class="cover-edit-artis"
-                                alt="Cover lagu"
-                            >
-                        <?php else: ?>
-                            <small>Belum ada cover.</small>
-                        <?php endif; ?>
-
-                        <input
-                            type="file"
-                            name="cover_image"
-                            accept=".jpg,.jpeg,.png,.webp"
-                        >
-
-                        <small>Kosongkan jika tidak ingin mengganti cover. Maksimal 5 MB.</small>
-                    </div>
-
-
-                    <div class="aksi-form-artis">
-                        <a href="index.php" class="tombol-artis-kembali">
-                            Batal
-                        </a>
-
-                        <button type="submit" class="tombol-artis-utama">
-                            <i class="bi bi-save"></i>
-                            Simpan Perubahan
-                        </button>
-                    </div>
-
-                </form>
-
-            </div>
-
+            </form>
 
             <footer class="dashboard-footer">
                 <span>© <?= date('Y') ?> SONORA Music Website.</span>
@@ -446,5 +626,73 @@ function amanEdit($teks) {
 <script src="../../assets/js/admin.js"></script>
 <script src="../../assets/js/artist.js"></script>
 
-</body>
-</html>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const inputAudio = document.getElementById("audioLagu");
+    const infoAudio = document.getElementById("infoAudioBaru");
+
+    const inputCover = document.getElementById("coverLagu");
+    const namaCover = document.getElementById("namaCoverBaru");
+    const previewCover = document.getElementById("previewCover");
+
+    inputAudio.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) {
+            infoAudio.textContent = "";
+            return;
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+            this.value = "";
+            infoAudio.textContent = "Ukuran audio maksimal 50 MB.";
+            return;
+        }
+
+        infoAudio.textContent =
+            "File baru: " + file.name + " (" +
+            (file.size / (1024 * 1024)).toFixed(2) + " MB)";
+    });
+
+    inputCover.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) {
+            namaCover.textContent = "";
+            return;
+        }
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            this.value = "";
+            namaCover.textContent = "Format cover harus JPG, PNG, atau WEBP.";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            this.value = "";
+            namaCover.textContent = "Ukuran cover maksimal 5 MB.";
+            return;
+        }
+
+        namaCover.textContent = "Cover baru: " + file.name;
+
+        const pembaca = new FileReader();
+
+        pembaca.onload = function (event) {
+            previewCover.innerHTML = "";
+
+            const gambar = document.createElement("img");
+            gambar.src = event.target.result;
+            gambar.alt = "Preview cover baru";
+
+            previewCover.appendChild(gambar);
+        };
+
+        pembaca.readAsDataURL(file);
+    });
+
+});
+</script>
+
+<?php include __DIR__ . '/../../includes/footer.php'; ?>

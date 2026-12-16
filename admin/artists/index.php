@@ -1,17 +1,36 @@
+
 <?php
 session_start();
 
 require_once "../../config/database.php";
 
-// Pastikan hanya admin yang bisa masuk
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+// ==========================================
+// CEK AKSES ADMIN
+// ==========================================
+if (
+    !isset($_SESSION['user_id']) ||
+    ($_SESSION['role'] ?? '') !== 'admin'
+) {
     header("Location: ../../auth/login.php");
     exit;
 }
 
+// ==========================================
+// FUNGSI KEAMANAN OUTPUT
+// ==========================================
+function amanArtis($teks)
+{
+    return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+}
+
+// ==========================================
+// PENCARIAN ARTIS
+// ==========================================
 $kataKunci = trim($_GET['cari'] ?? '');
 
-// Ambil seluruh data artis
+// ==========================================
+// AMBIL SELURUH DATA ARTIS
+// ==========================================
 $sql = "
     SELECT *
     FROM artists
@@ -33,150 +52,66 @@ $stmt->execute([
 
 $daftarArtis = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Hitung jumlah artis berdasarkan status
+// ==========================================
+// HITUNG JUMLAH ARTIS BERDASARKAN STATUS
+// ==========================================
 $totalArtis = (int) $conn->query("
-    SELECT COUNT(*) FROM artists
+    SELECT COUNT(*)
+    FROM artists
 ")->fetchColumn();
 
 $totalMenunggu = (int) $conn->query("
-    SELECT COUNT(*) FROM artists
-    WHERE status = 'menunggu' AND user_id IS NOT NULL
+    SELECT COUNT(*)
+    FROM artists
+    WHERE status = 'menunggu'
+    AND user_id IS NOT NULL
 ")->fetchColumn();
 
 $totalDisetujui = (int) $conn->query("
-    SELECT COUNT(*) FROM artists
+    SELECT COUNT(*)
+    FROM artists
     WHERE status = 'disetujui'
 ")->fetchColumn();
 
 $totalDitolak = (int) $conn->query("
-    SELECT COUNT(*) FROM artists
+    SELECT COUNT(*)
+    FROM artists
     WHERE status = 'ditolak'
 ")->fetchColumn();
 
-// Pesan setelah aksi
+// ==========================================
+// PESAN SETELAH AKSI
+// ==========================================
 $pesan = $_GET['pesan'] ?? '';
+
+// ==========================================
+// PENGATURAN HALAMAN
+// ==========================================
+$judulHalaman = 'Kelola Artis';
+$jenisHalaman = 'admin';
+$fileCssTambahan = 'assets/css/kelola-artis.css';
+$fileJsTambahan = 'assets/js/kelola-artis.js';
+
+include "../../includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Kelola Artis | SONORA</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../../assets/css/admin.css">
-    <link rel="stylesheet" href="../../assets/css/kelola-artis.css">
-</head>
-
-<body>
 
 <div class="admin-wrapper">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+    <?php include "../../includes/sidebar_admin.php"; ?>
 
-        <a href="../../index.php" class="brand">
-            <span class="brand-icon">
-                <i class="bi bi-soundwave"></i>
-            </span>
-            <span>SONORA</span>
-        </a>
-
-        <div class="sidebar-label">MENU UTAMA</div>
-
-        <nav class="sidebar-menu">
-
-            <a href="../dashboard.php" class="menu-link">
-                <i class="bi bi-grid-1x2-fill"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="../songs/index.php" class="menu-link">
-                <i class="bi bi-music-note-list"></i>
-                <span>Kelola Lagu</span>
-            </a>
-
-            <a href="index.php" class="menu-link active">
-                <i class="bi bi-mic-fill"></i>
-                <span>Kelola Artis</span>
-            </a>
-
-            <a href="../albums/index.php" class="menu-link">
-                <i class="bi bi-disc-fill"></i>
-                <span>Kelola Album</span>
-            </a>
-
-            <a href="../users/index.php" class="menu-link">
-                <i class="bi bi-people-fill"></i>
-                <span>Data Pengguna</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-footer">
-            <a href="../../auth/logout.php"
-               class="menu-link logout-link"
-               id="logoutButton">
-
-                <i class="bi bi-box-arrow-left"></i>
-                <span>Keluar</span>
-
-            </a>
-        </div>
-
-    </aside>
-
-
-    <!-- MAIN CONTENT -->
+    <!-- KONTEN UTAMA -->
     <main class="main-content">
 
-        <!-- TOPBAR -->
-        <header class="topbar">
+        <!-- NAVBAR -->
+        <?php include "../../includes/navbar.php"; ?>
 
-            <div class="topbar-left">
-
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="bi bi-list"></i>
-                </button>
-
-                <div>
-                    <div class="breadcrumb-text">
-                        Halaman / Kelola Artis
-                    </div>
-
-                    <h4>Kelola Artis</h4>
-                </div>
-
-            </div>
-
-            <div class="topbar-right">
-
-                <div class="admin-status">
-                    <span class="status-dot"></span>
-                    Admin Aktif
-                </div>
-
-                <div class="topbar-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-
-            </div>
-
-        </header>
-
-
-        <!-- CONTENT -->
+        <!-- ISI HALAMAN -->
         <section class="dashboard-content">
 
-            <!-- HEADER HALAMAN -->
+            <!-- ==================================
+                 HEADER HALAMAN
+            =================================== -->
             <div class="welcome-section">
 
                 <div>
@@ -200,13 +135,16 @@ $pesan = $_GET['pesan'] ?? '';
 
             </div>
 
-
-            <!-- RINGKASAN -->
+            <!-- ==================================
+                 RINGKASAN ARTIS
+            =================================== -->
             <div class="section-heading">
 
                 <div>
                     <h5>Ringkasan Artis</h5>
-                    <p>Informasi jumlah artis berdasarkan status pendaftaran.</p>
+                    <p>
+                        Informasi jumlah artis berdasarkan status pendaftaran.
+                    </p>
                 </div>
 
                 <span class="update-label">
@@ -215,7 +153,6 @@ $pesan = $_GET['pesan'] ?? '';
                 </span>
 
             </div>
-
 
             <div class="stats-grid">
 
@@ -241,7 +178,6 @@ $pesan = $_GET['pesan'] ?? '';
 
                 </div>
 
-
                 <!-- MENUNGGU -->
                 <div class="stat-card">
 
@@ -264,7 +200,6 @@ $pesan = $_GET['pesan'] ?? '';
 
                 </div>
 
-
                 <!-- DISETUJUI -->
                 <div class="stat-card">
 
@@ -286,7 +221,6 @@ $pesan = $_GET['pesan'] ?? '';
                     </div>
 
                 </div>
-
 
                 <!-- DITOLAK -->
                 <div class="stat-card">
@@ -312,13 +246,16 @@ $pesan = $_GET['pesan'] ?? '';
 
             </div>
 
-
-            <!-- DAFTAR ARTIS -->
+            <!-- ==================================
+                 DAFTAR ARTIS
+            =================================== -->
             <div class="section-heading users-heading">
 
                 <div>
                     <h5>Daftar Artis</h5>
-                    <p>Kelola informasi dan status pendaftaran artis.</p>
+                    <p>
+                        Kelola informasi dan status pendaftaran artis.
+                    </p>
                 </div>
 
                 <a href="add.php" class="tombol-tambah-artis">
@@ -328,8 +265,9 @@ $pesan = $_GET['pesan'] ?? '';
 
             </div>
 
-
-            <!-- PENCARIAN -->
+            <!-- ==================================
+                 PENCARIAN
+            =================================== -->
             <div class="pencarian-artis">
 
                 <form action="" method="GET">
@@ -342,11 +280,15 @@ $pesan = $_GET['pesan'] ?? '';
                             type="text"
                             name="cari"
                             placeholder="Cari nama artis..."
-                            value="<?= htmlspecialchars($kataKunci) ?>"
+                            value="<?= amanArtis($kataKunci) ?>"
                         >
 
                         <?php if ($kataKunci !== ''): ?>
-                            <a href="index.php" class="hapus-pencarian-artis">
+                            <a
+                                href="index.php"
+                                class="hapus-pencarian-artis"
+                                aria-label="Hapus pencarian"
+                            >
                                 <i class="bi bi-x-lg"></i>
                             </a>
                         <?php endif; ?>
@@ -361,8 +303,9 @@ $pesan = $_GET['pesan'] ?? '';
 
             </div>
 
-
-            <!-- TABEL DESKTOP -->
+            <!-- ==================================
+                 TABEL DESKTOP
+            =================================== -->
             <div class="table-card desktop-artis">
 
                 <div class="table-responsive">
@@ -381,181 +324,212 @@ $pesan = $_GET['pesan'] ?? '';
 
                         <tbody>
 
-                        <?php if (!empty($daftarArtis)): ?>
+                            <?php if (!empty($daftarArtis)): ?>
 
-                            <?php foreach ($daftarArtis as $nomor => $artis): ?>
+                                <?php foreach ($daftarArtis as $nomor => $artis): ?>
+
+                                    <?php
+                                    $statusArtis = $artis['status'] ?? '';
+                                    $namaArtis = $artis['artist_name'] ?? '';
+                                    $fotoArtis = !empty($artis['image'])
+                                        ? '../../assets/images/' . rawurlencode(basename($artis['image']))
+                                        : '';
+                                    ?>
+
+                                    <tr>
+
+                                        <td><?= $nomor + 1 ?></td>
+
+                                        <!-- IDENTITAS ARTIS -->
+                                        <td>
+                                            <div class="artis-cell">
+
+                                                <?php if ($fotoArtis !== ''): ?>
+
+                                                    <img
+                                                        src="<?= amanArtis($fotoArtis) ?>"
+                                                        alt="Foto <?= amanArtis($namaArtis) ?>"
+                                                        class="foto-artis"
+                                                    >
+
+                                                <?php else: ?>
+
+                                                    <div class="avatar-artis">
+                                                        <i class="bi bi-person-fill"></i>
+                                                    </div>
+
+                                                <?php endif; ?>
+
+                                                <strong>
+                                                    <?= amanArtis($namaArtis) ?>
+                                                </strong>
+
+                                            </div>
+                                        </td>
+
+                                        <!-- BIOGRAFI -->
+                                        <td>
+                                            <span class="teks-biografi-artis">
+                                                <?= !empty($artis['bio'])
+                                                    ? amanArtis(mb_strimwidth($artis['bio'], 0, 90, '...'))
+                                                    : 'Belum ada biografi' ?>
+                                            </span>
+                                        </td>
+
+                                        <!-- STATUS -->
+                                        <td>
+
+                                            <?php if ($statusArtis === 'menunggu'): ?>
+
+                                                <span class="status-artis status-menunggu">
+                                                    <i class="bi bi-clock"></i>
+                                                    Menunggu
+                                                </span>
+
+                                            <?php elseif ($statusArtis === 'disetujui'): ?>
+
+                                                <span class="status-artis status-disetujui">
+                                                    <i class="bi bi-check-circle"></i>
+                                                    Disetujui
+                                                </span>
+
+                                            <?php else: ?>
+
+                                                <span class="status-artis status-ditolak">
+                                                    <i class="bi bi-x-circle"></i>
+                                                    Ditolak
+                                                </span>
+
+                                            <?php endif; ?>
+
+                                        </td>
+
+                                        <!-- AKSI -->
+                                        <td>
+                                            <div class="aksi-artis">
+
+                                                <?php if (!empty($artis['user_id'])): ?>
+
+                                                    <?php if ($statusArtis !== 'disetujui'): ?>
+
+                                                        <form
+                                                            action="approve.php"
+                                                            method="POST"
+                                                            class="form-konfirmasi-status"
+                                                            data-judul="Setujui pendaftaran artis?"
+                                                            data-pesan="Artis ini akan mendapatkan akses ke dashboard Artis SONORA."
+                                                        >
+
+                                                            <input
+                                                                type="hidden"
+                                                                name="id"
+                                                                value="<?= (int) $artis['id'] ?>"
+                                                            >
+
+                                                            <button
+                                                                type="submit"
+                                                                class="tombol-setujui-artis"
+                                                                title="Setujui artis"
+                                                            >
+                                                                <i class="bi bi-check-lg"></i>
+                                                            </button>
+
+                                                        </form>
+
+                                                    <?php endif; ?>
+
+                                                    <?php if ($statusArtis !== 'ditolak'): ?>
+
+                                                        <form
+                                                            action="reject.php"
+                                                            method="POST"
+                                                            class="form-konfirmasi-status"
+                                                            data-judul="Tolak pendaftaran artis?"
+                                                            data-pesan="Artis ini tidak akan dapat masuk ke dashboard Artis SONORA."
+                                                        >
+
+                                                            <input
+                                                                type="hidden"
+                                                                name="id"
+                                                                value="<?= (int) $artis['id'] ?>"
+                                                            >
+
+                                                            <button
+                                                                type="submit"
+                                                                class="tombol-tolak-artis"
+                                                                title="Tolak artis"
+                                                            >
+                                                                <i class="bi bi-x-lg"></i>
+                                                            </button>
+
+                                                        </form>
+
+                                                    <?php endif; ?>
+
+                                                <?php else: ?>
+
+                                                    <a
+                                                        href="edit.php?id=<?= (int) $artis['id'] ?>"
+                                                        class="tombol-edit-artis"
+                                                        title="Edit artis"
+                                                    >
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </a>
+
+                                                    <form
+                                                        action="delete.php"
+                                                        method="POST"
+                                                        class="form-hapus-artis"
+                                                    >
+
+                                                        <input
+                                                            type="hidden"
+                                                            name="id"
+                                                            value="<?= (int) $artis['id'] ?>"
+                                                        >
+
+                                                        <button
+                                                            type="submit"
+                                                            class="tombol-hapus-artis"
+                                                            title="Hapus artis"
+                                                        >
+                                                            <i class="bi bi-trash3"></i>
+                                                        </button>
+
+                                                    </form>
+
+                                                <?php endif; ?>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+
+                                <?php endforeach; ?>
+
+                            <?php else: ?>
 
                                 <tr>
+                                    <td colspan="5" class="empty-data">
 
-                                    <td><?= $nomor + 1 ?></td>
+                                        <i class="bi bi-mic"></i>
 
-                                    <!-- IDENTITAS ARTIS -->
-                                    <td>
-                                        <div class="artis-cell">
-
-                                            <?php if (!empty($artis['image'])): ?>
-
-                                                <img
-                                                    src="../../assets/images/<?= htmlspecialchars($artis['image']) ?>"
-                                                    alt="Foto artis"
-                                                    class="foto-artis"
-                                                >
-
-                                            <?php else: ?>
-
-                                                <div class="avatar-artis">
-                                                    <i class="bi bi-person-fill"></i>
-                                                </div>
-
-                                            <?php endif; ?>
-
-                                            <strong>
-                                                <?= htmlspecialchars($artis['artist_name']) ?>
-                                            </strong>
-
-                                        </div>
-                                    </td>
-
-
-                                    <!-- BIOGRAFI -->
-                                    <td>
-                                        <span class="teks-biografi-artis">
-                                            <?= !empty($artis['bio'])
-                                                ? htmlspecialchars(mb_strimwidth($artis['bio'], 0, 90, '...'))
-                                                : 'Belum ada biografi' ?>
-                                        </span>
-                                    </td>
-
-
-                                    <!-- STATUS -->
-                                    <td>
-
-                                        <?php if ($artis['status'] === 'menunggu'): ?>
-
-                                            <span class="status-artis status-menunggu">
-                                                <i class="bi bi-clock"></i>
-                                                Menunggu
-                                            </span>
-
-                                        <?php elseif ($artis['status'] === 'disetujui'): ?>
-
-                                            <span class="status-artis status-disetujui">
-                                                <i class="bi bi-check-circle"></i>
-                                                Disetujui
-                                            </span>
-
-                                        <?php else: ?>
-
-                                            <span class="status-artis status-ditolak">
-                                                <i class="bi bi-x-circle"></i>
-                                                Ditolak
-                                            </span>
-
-                                        <?php endif; ?>
+                                        <p>
+                                            <?= $kataKunci !== ''
+                                                ? 'Artis tidak ditemukan.'
+                                                : 'Belum ada data artis.' ?>
+                                        </p>
 
                                     </td>
-
-
-                                    <!-- AKSI -->
-                                    <td>
-                                        <div class="aksi-artis">
-
-                                            <?php if (!empty($artis['user_id'])): ?>
-
-                                                <?php if ($artis['status'] !== 'disetujui'): ?>
-
-                                                    <form action="approve.php"
-                                                        method="POST"
-                                                        class="form-konfirmasi-status"
-                                                        data-judul="Setujui pendaftaran artis?"
-                                                        data-pesan="Artis ini akan mendapatkan akses ke dashboard Artis SONORA.">
-
-                                                        <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
-
-                                                        <button type="submit"
-                                                                class="tombol-setujui-artis"
-                                                                title="Setujui artis">
-                                                            <i class="bi bi-check-lg"></i>
-                                                        </button>
-
-                                                    </form>
-
-                                                <?php endif; ?>
-
-
-                                                <?php if ($artis['status'] !== 'ditolak'): ?>
-
-                                                    <form action="reject.php"
-                                                        method="POST"
-                                                        class="form-konfirmasi-status"
-                                                        data-judul="Tolak pendaftaran artis?"
-                                                        data-pesan="Artis ini tidak akan dapat masuk ke dashboard Artis SONORA.">
-
-                                                        <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
-
-                                                        <button type="submit"
-                                                                class="tombol-tolak-artis"
-                                                                title="Tolak artis">
-                                                            <i class="bi bi-x-lg"></i>
-                                                        </button>
-
-                                                    </form>
-
-                                                <?php endif; ?>
-
-                                            <?php else: ?>
-
-                                                <a href="edit.php?id=<?= (int) $artis['id'] ?>"
-                                                class="tombol-edit-artis"
-                                                title="Edit artis">
-                                                    <i class="bi bi-pencil-square"></i>
-                                                </a>
-
-                                                <form action="delete.php"
-                                                    method="POST"
-                                                    class="form-hapus-artis">
-
-                                                    <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
-
-                                                    <button type="submit"
-                                                            class="tombol-hapus-artis"
-                                                            title="Hapus artis">
-                                                        <i class="bi bi-trash3"></i>
-                                                    </button>
-
-                                                </form>
-
-                                            <?php endif; ?>
-
-                                        </div>
-                                    </td>
-
                                 </tr>
 
-                            <?php endforeach; ?>
-
-                        <?php else: ?>
-
-                            <tr>
-                                <td colspan="5" class="empty-data">
-                                    <i class="bi bi-mic"></i>
-
-                                    <p>
-                                        <?= $kataKunci !== ''
-                                            ? 'Artis tidak ditemukan.'
-                                            : 'Belum ada data artis.' ?>
-                                    </p>
-                                </td>
-                            </tr>
-
-                        <?php endif; ?>
+                            <?php endif; ?>
 
                         </tbody>
 
                     </table>
 
                 </div>
-
 
                 <div class="table-footer">
 
@@ -565,32 +539,43 @@ $pesan = $_GET['pesan'] ?? '';
                     </span>
 
                     <span class="table-footer-brand">
-                        <i class="bi bi-soundwave"></i> SONORA
+                        <i class="bi bi-soundwave"></i>
+                        SONORA
                     </span>
 
                 </div>
 
             </div>
 
-
-            <!-- TAMPILAN MOBILE -->
+            <!-- ==================================
+                 TAMPILAN MOBILE
+            =================================== -->
             <div class="mobile-artis">
 
                 <?php if (!empty($daftarArtis)): ?>
 
                     <?php foreach ($daftarArtis as $nomor => $artis): ?>
 
+                        <?php
+                        $statusArtis = $artis['status'] ?? '';
+                        $namaArtis = $artis['artist_name'] ?? '';
+                        $fotoArtis = !empty($artis['image'])
+                            ? '../../assets/images/' . rawurlencode(basename($artis['image']))
+                            : '';
+                        ?>
+
                         <div class="mobile-artis-card">
 
+                            <!-- IDENTITAS ARTIS -->
                             <div class="mobile-artis-top">
 
                                 <div class="mobile-artis-info">
 
-                                    <?php if (!empty($artis['image'])): ?>
+                                    <?php if ($fotoArtis !== ''): ?>
 
                                         <img
-                                            src="../../assets/images/<?= htmlspecialchars($artis['image']) ?>"
-                                            alt="Foto artis"
+                                            src="<?= amanArtis($fotoArtis) ?>"
+                                            alt="Foto <?= amanArtis($namaArtis) ?>"
                                             class="mobile-foto-artis"
                                         >
 
@@ -604,7 +589,7 @@ $pesan = $_GET['pesan'] ?? '';
 
                                     <div>
                                         <strong>
-                                            <?= htmlspecialchars($artis['artist_name']) ?>
+                                            <?= amanArtis($namaArtis) ?>
                                         </strong>
 
                                         <span>Artis SONORA</span>
@@ -618,20 +603,19 @@ $pesan = $_GET['pesan'] ?? '';
 
                             </div>
 
-
-                            <!-- STATUS MOBILE -->
+                            <!-- STATUS -->
                             <div class="mobile-status-artis">
 
                                 <span>Status</span>
 
-                                <?php if ($artis['status'] === 'menunggu'): ?>
+                                <?php if ($statusArtis === 'menunggu'): ?>
 
                                     <span class="status-artis status-menunggu">
                                         <i class="bi bi-clock"></i>
                                         Menunggu
                                     </span>
 
-                                <?php elseif ($artis['status'] === 'disetujui'): ?>
+                                <?php elseif ($statusArtis === 'disetujui'): ?>
 
                                     <span class="status-artis status-disetujui">
                                         <i class="bi bi-check-circle"></i>
@@ -649,7 +633,6 @@ $pesan = $_GET['pesan'] ?? '';
 
                             </div>
 
-
                             <!-- BIOGRAFI -->
                             <div class="mobile-artis-bio">
 
@@ -657,29 +640,37 @@ $pesan = $_GET['pesan'] ?? '';
 
                                 <p>
                                     <?= !empty($artis['bio'])
-                                        ? htmlspecialchars(mb_strimwidth($artis['bio'], 0, 120, '...'))
+                                        ? amanArtis(mb_strimwidth($artis['bio'], 0, 120, '...'))
                                         : 'Belum ada biografi.' ?>
                                 </p>
 
                             </div>
 
-
-                            <!-- AKSI MOBILE -->
+                            <!-- AKSI -->
                             <div class="mobile-artis-aksi">
 
                                 <?php if (!empty($artis['user_id'])): ?>
 
-                                    <?php if ($artis['status'] !== 'disetujui'): ?>
+                                    <?php if ($statusArtis !== 'disetujui'): ?>
 
-                                        <form action="approve.php"
+                                        <form
+                                            action="approve.php"
                                             method="POST"
                                             class="form-konfirmasi-status"
                                             data-judul="Setujui pendaftaran artis?"
-                                            data-pesan="Artis ini akan mendapatkan akses ke dashboard Artis SONORA.">
+                                            data-pesan="Artis ini akan mendapatkan akses ke dashboard Artis SONORA."
+                                        >
 
-                                            <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
+                                            <input
+                                                type="hidden"
+                                                name="id"
+                                                value="<?= (int) $artis['id'] ?>"
+                                            >
 
-                                            <button type="submit" class="tombol-setujui-artis">
+                                            <button
+                                                type="submit"
+                                                class="tombol-setujui-artis"
+                                            >
                                                 <i class="bi bi-check-lg"></i>
                                                 Setujui
                                             </button>
@@ -688,18 +679,26 @@ $pesan = $_GET['pesan'] ?? '';
 
                                     <?php endif; ?>
 
+                                    <?php if ($statusArtis !== 'ditolak'): ?>
 
-                                    <?php if ($artis['status'] !== 'ditolak'): ?>
-
-                                        <form action="reject.php"
+                                        <form
+                                            action="reject.php"
                                             method="POST"
                                             class="form-konfirmasi-status"
                                             data-judul="Tolak pendaftaran artis?"
-                                            data-pesan="Artis ini tidak akan dapat masuk ke dashboard Artis SONORA.">
+                                            data-pesan="Artis ini tidak akan dapat masuk ke dashboard Artis SONORA."
+                                        >
 
-                                            <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
+                                            <input
+                                                type="hidden"
+                                                name="id"
+                                                value="<?= (int) $artis['id'] ?>"
+                                            >
 
-                                            <button type="submit" class="tombol-tolak-artis">
+                                            <button
+                                                type="submit"
+                                                class="tombol-tolak-artis"
+                                            >
                                                 <i class="bi bi-x-lg"></i>
                                                 Tolak
                                             </button>
@@ -715,9 +714,17 @@ $pesan = $_GET['pesan'] ?? '';
                                         Edit
                                     </a>
 
-                                    <form action="delete.php" method="POST" class="form-hapus-artis">
+                                    <form
+                                        action="delete.php"
+                                        method="POST"
+                                        class="form-hapus-artis"
+                                    >
 
-                                        <input type="hidden" name="id" value="<?= (int) $artis['id'] ?>">
+                                        <input
+                                            type="hidden"
+                                            name="id"
+                                            value="<?= (int) $artis['id'] ?>"
+                                        >
 
                                         <button type="submit">
                                             <i class="bi bi-trash3"></i>
@@ -738,15 +745,21 @@ $pesan = $_GET['pesan'] ?? '';
 
                     <div class="mobile-empty-artis">
                         <i class="bi bi-mic"></i>
-                        <p>Belum ada data artis.</p>
+
+                        <p>
+                            <?= $kataKunci !== ''
+                                ? 'Artis tidak ditemukan.'
+                                : 'Belum ada data artis.' ?>
+                        </p>
                     </div>
 
                 <?php endif; ?>
 
             </div>
 
-
-            <!-- FOOTER -->
+            <!-- ==================================
+                 FOOTER
+            =================================== -->
             <footer class="dashboard-footer">
 
                 <span>
@@ -754,7 +767,8 @@ $pesan = $_GET['pesan'] ?? '';
                 </span>
 
                 <span>
-                    Dibuat dengan <i class="bi bi-heart-fill"></i>
+                    Dibuat dengan
+                    <i class="bi bi-heart-fill"></i>
                     untuk pecinta musik.
                 </span>
 
@@ -766,53 +780,52 @@ $pesan = $_GET['pesan'] ?? '';
 
 </div>
 
+<?php include "../../includes/footer.php"; ?>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<script src="../../assets/js/admin.js"></script>
-<script src="../../assets/js/kelola-artis.js"></script>
-
+<!-- ==========================================
+     NOTIFIKASI SETELAH AKSI
+=========================================== -->
 <?php if ($pesan === 'berhasil_disetujui'): ?>
 
-<script>
-    Swal.fire({
-        icon: "success",
-        title: "Pendaftaran Disetujui!",
-        text: "Artis berhasil disetujui dan sekarang dapat mengakses dashboard.",
-        background: "#111c30",
-        color: "#f4f7ff",
-        confirmButtonColor: "#1b9b68",
-        confirmButtonText: "Oke"
-    });
-</script>
+    <script>
+        Swal.fire({
+            icon: "success",
+            title: "Pendaftaran Disetujui!",
+            text: "Artis berhasil disetujui dan sekarang dapat mengakses dashboard.",
+            background: "#111c30",
+            color: "#f4f7ff",
+            confirmButtonColor: "#1b9b68",
+            confirmButtonText: "Oke"
+        });
+    </script>
 
 <?php elseif ($pesan === 'berhasil_ditolak'): ?>
 
-<script>
-    Swal.fire({
-        icon: "success",
-        title: "Pendaftaran Ditolak!",
-        text: "Status pendaftaran artis berhasil diubah.",
-        background: "#111c30",
-        color: "#f4f7ff",
-        confirmButtonColor: "#477cff",
-        confirmButtonText: "Oke"
-    });
-</script>
+    <script>
+        Swal.fire({
+            icon: "success",
+            title: "Pendaftaran Ditolak!",
+            text: "Status pendaftaran artis berhasil diubah.",
+            background: "#111c30",
+            color: "#f4f7ff",
+            confirmButtonColor: "#477cff",
+            confirmButtonText: "Oke"
+        });
+    </script>
 
 <?php elseif ($pesan === 'gagal'): ?>
 
-<script>
-    Swal.fire({
-        icon: "error",
-        title: "Gagal Memproses!",
-        text: "Terjadi kesalahan saat mengubah status artis.",
-        background: "#111c30",
-        color: "#f4f7ff",
-        confirmButtonColor: "#d94b4b",
-        confirmButtonText: "Tutup"
-    });
-</script>
+    <script>
+        Swal.fire({
+            icon: "error",
+            title: "Gagal Memproses!",
+            text: "Terjadi kesalahan saat mengubah status artis.",
+            background: "#111c30",
+            color: "#f4f7ff",
+            confirmButtonColor: "#d94b4b",
+            confirmButtonText: "Tutup"
+        });
+    </script>
 
 <?php endif; ?>
 </body>

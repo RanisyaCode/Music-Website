@@ -54,16 +54,16 @@ $halamanAktif = 'album';
 $fileCssTambahan = 'assets/css/kelola-album.css';
 $fileJsTambahan = 'assets/js/kelola-album.js?v=2';
 
-include "../../includes/header.php";
+require_once __DIR__ . '/../../includes/header.php';
 ?>
 
 <div class="admin-wrapper">
 
-    <?php include "../../includes/sidebar_admin.php"; ?>
+<?php require_once __DIR__ . '/../../includes/sidebar_admin.php'; ?>
 
     <main class="main-content">
 
-        <?php include "../../includes/navbar.php"; ?>
+    <?php require_once __DIR__ . '/../../includes/navbar.php'; ?>
 
         <section class="dashboard-content">
 

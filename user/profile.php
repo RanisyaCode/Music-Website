@@ -234,59 +234,7 @@ $fotoProfilUrl = !empty($dataUser['avatar'])
     <div class="bungkus-dashboard">
 
         <!-- SIDEBAR -->
-        <aside class="sidebar" id="sidebar">
-
-            <a href="dashboard.php" class="logo-sonora">
-                <div class="logo-icon">
-                    <i class="bi bi-soundwave"></i>
-                </div>
-                <span>SONORA</span>
-            </a>
-
-            <div class="judul-menu">MENU UTAMA</div>
-
-            <nav class="daftar-menu">
-                <a href="dashboard.php" class="tautan-menu">
-                    <i class="bi bi-grid-fill"></i>
-                    <span>Dashboard</span>
-                </a>
-
-                <a href="explore.php" class="tautan-menu">
-                    <i class="bi bi-compass"></i>
-                    <span>Jelajahi & Semua Lagu</span>
-                </a>
-
-                <div class="judul-menu">KOLEKSI SAYA</div>
-
-                <nav class="daftar-menu">
-                    <a href="playlist.php" class="tautan-menu">
-                        <i class="bi bi-collection-play"></i>
-                        <span>Playlist</span>
-                    </a>
-
-                    <a href="favorites.php" class="tautan-menu">
-                        <i class="bi bi-heart"></i>
-                        <span>Favorit</span>
-                    </a>
-                </nav>
-
-                <div class="judul-menu">AKUN</div>
-
-                <nav class="daftar-menu">
-                    <a href="profile.php" class="tautan-menu aktif">
-                        <i class="bi bi-person-circle"></i>
-                        <span>Profil Saya</span>
-                    </a>
-                </nav>
-
-                <div class="bagian-bawah-sidebar">
-                    <a href="../auth/logout.php" class="tautan-menu tautan-keluar" id="tombolKeluar">
-                        <i class="bi bi-box-arrow-left"></i>
-                        <span>Keluar</span>
-                    </a>
-                </div>
-
-        </aside>
+        <?php include __DIR__ . '/../includes/sidebar_user.php'; ?>
 
 
         <!-- KONTEN UTAMA -->

@@ -834,3 +834,66 @@
     font-size: 13px;
   }
 }
+
+.album-summary-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  max-width: 320px;
+  min-height: 90px;
+  background: #111c30;
+  border: 1px solid rgba(67, 184, 255, 0.12);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.album-summary-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(67, 184, 255, 0.12);
+  color: #43b8ff;
+  font-size: 20px;
+}
+
+.album-summary-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.album-summary-label {
+  color: #91a3bd;
+  font-size: 12px;
+  margin: 0;
+}
+
+.album-summary-info h2 {
+  color: #fff;
+  font-size: 23px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.album-summary-info p {
+  color: #71839e;
+  font-size: 11px;
+  margin: 0;
+}
+
+.album-summary-decoration {
+  display: none;
+}
+
+@media (max-width: 576px) {
+  .album-summary-card {
+    max-width: 100%;
+    padding: 14px 16px;
+  }
+}
