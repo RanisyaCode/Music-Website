@@ -525,5 +525,9 @@
         </button>
     </div>
 
-    <audio id="audioUtama" preload="metadata"></audio>
+    <audio
+        id="audioUtama"
+        preload="metadata"
+        data-riwayat-url="<?= rtrim(SONORA_URL, '/') ?>/user/catat-riwayat.php"
+    ></audio>
 </div>

@@ -1,7 +1,10 @@
 
 <?php
-// Menentukan jenis halaman jika belum diatur oleh halaman utama.
 $jenisHalaman = $jenisHalaman ?? ($_SESSION['role'] ?? 'user');
+
+$userJsPath = __DIR__ . '/../assets/js/user.js';
+$adminJsPath = __DIR__ . '/../assets/js/admin.js';
+$riwayatJsPath = __DIR__ . '/../assets/js/riwayat-putar.js';
 ?>
 
 <!-- Bootstrap JS -->
@@ -11,13 +14,30 @@ $jenisHalaman = $jenisHalaman ?? ($_SESSION['role'] ?? 'user');
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <?php if ($jenisHalaman === 'admin'): ?>
-    <script src="<?= SONORA_URL; ?>/assets/js/admin.js"></script>
+
+    <?php if (is_file($adminJsPath)): ?>
+        <script src="<?= SONORA_URL ?>/assets/js/admin.js?v=<?= filemtime($adminJsPath) ?>"></script>
+    <?php endif; ?>
+
 <?php elseif ($jenisHalaman === 'user'): ?>
-    <script src="<?= SONORA_URL; ?>/assets/js/user.js"></script>
+
+    <?php if (is_file($userJsPath)): ?>
+        <script src="<?= SONORA_URL ?>/assets/js/user.js?v=<?= filemtime($userJsPath) ?>"></script>
+    <?php endif; ?>
+
+    <?php if (is_file($riwayatJsPath)): ?>
+        <script src="<?= SONORA_URL ?>/assets/js/riwayat-putar.js?v=<?= filemtime($riwayatJsPath) ?>"></script>
+    <?php endif; ?>
+
 <?php endif; ?>
 
+<!-- JavaScript Tambahan -->
 <?php if (!empty($fileJsTambahan)): ?>
-    <script src="<?= SONORA_URL . '/' . ltrim($fileJsTambahan, '/'); ?>"></script>
+    <?php
+    $fileJs = __DIR__ . '/../' . ltrim($fileJsTambahan, '/');
+    $versiJs = is_file($fileJs) ? filemtime($fileJs) : null;
+    ?>
+    <script src="<?= SONORA_URL . '/' . ltrim($fileJsTambahan, '/') ?><?= $versiJs !== null ? '?v=' . $versiJs : '' ?>"></script>
 <?php endif; ?>
 
 </body>

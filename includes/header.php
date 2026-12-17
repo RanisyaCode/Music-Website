@@ -4,13 +4,43 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// URL dasar proyek.
+// Kosong jika proyek berjalan langsung dari root domain.
 if (!defined('SONORA_URL')) {
     define('SONORA_URL', '');
 }
 
-$jenisHalaman = strtolower($jenisHalaman ?? ($_SESSION['role'] ?? 'user'));
+$jenisHalaman = strtolower(
+    $jenisHalaman ?? ($_SESSION['role'] ?? 'user')
+);
+
 $judulHalaman = $judulHalaman ?? 'SONORA';
 $fileCssTambahan = $fileCssTambahan ?? '';
+
+/* =====================================
+   VERSI OTOMATIS CSS
+===================================== */
+if (!function_exists('versiAsset')) {
+    function versiAsset($path) {
+        $path = ltrim($path, '/');
+        $lokasiFile = dirname(__DIR__) . '/' . $path;
+
+        return is_file($lokasiFile)
+            ? filemtime($lokasiFile)
+            : time();
+    }
+}
+
+/* =====================================
+   URL CSS DENGAN CACHE BUSTING
+===================================== */
+if (!function_exists('cssAsset')) {
+    function cssAsset($path) {
+        $path = ltrim($path, '/');
+
+        return SONORA_URL . '/' . $path . '?v=' . versiAsset($path);
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -23,38 +53,33 @@ $fileCssTambahan = $fileCssTambahan ?? '';
 
     <!-- Bootstrap -->
     <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     >
 
     <!-- Bootstrap Icons -->
     <link
+        rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-        rel="stylesheet"
-    >
-
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
     >
 
     <!-- Google Fonts -->
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
         rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     >
 
     <!-- CSS Utama -->
     <link
         rel="stylesheet"
-        href="<?= SONORA_URL; ?>/assets/css/style.css"
+        href="<?= htmlspecialchars(cssAsset('assets/css/style.css'), ENT_QUOTES, 'UTF-8'); ?>"
     >
 
     <!-- CSS Admin -->
     <?php if ($jenisHalaman === 'admin'): ?>
         <link
             rel="stylesheet"
-            href="<?= SONORA_URL; ?>/assets/css/admin.css"
+            href="<?= htmlspecialchars(cssAsset('assets/css/admin.css'), ENT_QUOTES, 'UTF-8'); ?>"
         >
     <?php endif; ?>
 
@@ -62,18 +87,17 @@ $fileCssTambahan = $fileCssTambahan ?? '';
     <?php if (in_array($jenisHalaman, ['artis', 'artist'], true)): ?>
         <link
             rel="stylesheet"
-            href="<?= SONORA_URL; ?>/assets/css/admin.css"
+            href="<?= htmlspecialchars(cssAsset('assets/css/admin.css'), ENT_QUOTES, 'UTF-8'); ?>"
         >
 
         <link
             rel="stylesheet"
-            href="<?= SONORA_URL; ?>/assets/css/artist.css"
+            href="<?= htmlspecialchars(cssAsset('assets/css/artist.css'), ENT_QUOTES, 'UTF-8'); ?>"
         >
 
-        <!-- CSS Navbar -->
         <link
             rel="stylesheet"
-            href="<?= SONORA_URL; ?>/assets/css/user.css"
+            href="<?= htmlspecialchars(cssAsset('assets/css/user.css'), ENT_QUOTES, 'UTF-8'); ?>"
         >
     <?php endif; ?>
 
@@ -81,7 +105,7 @@ $fileCssTambahan = $fileCssTambahan ?? '';
     <?php if ($jenisHalaman === 'user'): ?>
         <link
             rel="stylesheet"
-            href="<?= SONORA_URL; ?>/assets/css/user.css"
+            href="<?= htmlspecialchars(cssAsset('assets/css/user.css'), ENT_QUOTES, 'UTF-8'); ?>"
         >
     <?php endif; ?>
 
@@ -89,7 +113,7 @@ $fileCssTambahan = $fileCssTambahan ?? '';
     <?php if (!empty($fileCssTambahan)): ?>
         <link
             rel="stylesheet"
-            href="<?= SONORA_URL; ?>/<?= ltrim($fileCssTambahan, '/'); ?>"
+            href="<?= htmlspecialchars(cssAsset($fileCssTambahan), ENT_QUOTES, 'UTF-8'); ?>"
         >
     <?php endif; ?>
 

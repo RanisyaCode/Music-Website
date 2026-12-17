@@ -153,6 +153,8 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- CSS KHUSUS DASHBOARD -->
 <link rel="stylesheet" href="../assets/css/user/dashboard.css">
+<link rel="stylesheet" href="../assets/css/user/user.css">
+<link rel="stylesheet" href="../assets/css/user.css">
 
 <div class="bungkus-dashboard">
 
@@ -371,6 +373,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 </div>
 
+                
                 <div class="kartu-grafik-user">
 
                     <div class="informasi-grafik-user">
@@ -399,7 +402,23 @@ require_once __DIR__ . '/../includes/header.php';
 
                     </div>
 
+                    <div class="grafik-bulet-user">
+                        <div class="judul-grafik-bulet">
+                            <h4>Perbandingan Koleksi</h4>
+                            <span>Playlist dan lagu favorit</span>
+                        </div>
+
+                        <div class="bungkus-canvas-user">
+                            <canvas
+                                id="grafikKoleksiUser"
+                                data-playlist="<?= $totalPlaylistUser ?>"
+                                data-favorit="<?= $totalFavoritUser ?>"
+                            ></canvas>
+                        </div>
+                    </div>
+
                 </div>
+
             </section>
 
             <!-- PILIHAN MOOD -->
@@ -489,6 +508,8 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- OVERLAY SIDEBAR MOBILE -->
 <div class="lapisan-sidebar" id="lapisanSidebar"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <!-- JAVASCRIPT DASHBOARD -->
 <script src="../assets/js/user/dashboard.js"></script>
