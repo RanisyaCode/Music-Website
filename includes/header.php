@@ -198,10 +198,15 @@ if (!function_exists('cssAsset')) {
 
     <?php if ($jenisHalaman === 'user'): ?>
 
-        <link
-            rel="stylesheet"
-            href="<?= htmlspecialchars(cssAsset('assets/css/user.css'), ENT_QUOTES, 'UTF-8'); ?>"
-        >
+    <link
+        rel="stylesheet"
+        href="<?= htmlspecialchars(cssAsset('assets/css/user.css'), ENT_QUOTES, 'UTF-8'); ?>"
+    >
+
+    <link
+        rel="stylesheet"
+        href="<?= htmlspecialchars(cssAsset('assets/css/user/user.css'), ENT_QUOTES, 'UTF-8'); ?>"
+    >
 
     <?php endif; ?>
 

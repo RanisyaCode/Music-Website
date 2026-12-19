@@ -1,31 +1,63 @@
+
 <?php
 session_start();
 
-require_once "../config/database.php";
+date_default_timezone_set('Asia/Jakarta');
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'user') {
+// =====================================
+// CEK AKSES
+// =====================================
+if (
+    !isset($_SESSION['user_id']) ||
+    ($_SESSION['role'] ?? '') !== 'user'
+) {
     header("Location: ../auth/login.php");
     exit;
 }
 
-function aman($teks) {
-    return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
-}
+require_once __DIR__ . '/../config/database.php';
 
-function formatDurasi($detik) {
-    $detik = (int) $detik;
-    if ($detik <= 0) {
-        return '00:00';
-    }
-    $menit = floor($detik / 60);
-    $sisaDetik = $detik % 60;
-    return sprintf('%02d:%02d', $menit, $sisaDetik);
-}
-
+// =====================================
+// DATA PENGGUNA
+// =====================================
 $userId = (int) $_SESSION['user_id'];
 $namaPengguna = $_SESSION['name'] ?? 'Pengguna';
 
-// Pastikan tabel favorites tersedia
+// =====================================
+// PENGATURAN HALAMAN
+// =====================================
+$jenisHalaman = 'user';
+$judulHalaman = 'Favorit';
+$halamanAktif = 'favorites';
+
+// =====================================
+// FUNGSI AMAN
+// =====================================
+function aman($teks)
+{
+    return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+}
+
+// =====================================
+// FUNGSI FORMAT DURASI
+// =====================================
+function formatDurasi($detik)
+{
+    $detik = (int) $detik;
+
+    if ($detik <= 0) {
+        return '00:00';
+    }
+
+    $menit = floor($detik / 60);
+    $sisaDetik = $detik % 60;
+
+    return sprintf('%02d:%02d', $menit, $sisaDetik);
+}
+
+// =====================================
+// PASTIKAN TABEL FAVORITES TERSEDIA
+// =====================================
 $conn->exec("
     CREATE TABLE IF NOT EXISTS favorites (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -38,18 +70,36 @@ $conn->exec("
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 ");
 
-// Hapus dari favorit jika dikirim via form biasa (fallback non-AJAX)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'hapus_favorit') {
+// =====================================
+// HAPUS FAVORIT VIA FORM BIASA
+// FALLBACK NON-AJAX
+// =====================================
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST' &&
+    ($_POST['aksi'] ?? '') === 'hapus_favorit'
+) {
     $songId = (int) ($_POST['song_id'] ?? 0);
+
     if ($songId > 0) {
-        $stmtHapus = $conn->prepare("DELETE FROM favorites WHERE user_id = ? AND song_id = ?");
-        $stmtHapus->execute([$userId, $songId]);
+        $stmtHapus = $conn->prepare("
+            DELETE FROM favorites
+            WHERE user_id = ?
+            AND song_id = ?
+        ");
+
+        $stmtHapus->execute([
+            $userId,
+            $songId
+        ]);
     }
+
     header("Location: favorites.php?status=dihapus");
     exit;
 }
 
-// Ambil semua lagu favorit user
+// =====================================
+// AMBIL SEMUA LAGU FAVORIT USER
+// =====================================
 $stmtFav = $conn->prepare("
     SELECT
         songs.id,
@@ -61,125 +111,128 @@ $stmtFav = $conn->prepare("
         albums.album_name,
         favorites.created_at AS liked_at
     FROM favorites
-    INNER JOIN songs ON favorites.song_id = songs.id
-    LEFT JOIN artists ON songs.artist_id = artists.id
-    LEFT JOIN albums ON songs.album_id = albums.id
+    INNER JOIN songs
+        ON favorites.song_id = songs.id
+    LEFT JOIN artists
+        ON songs.artist_id = artists.id
+    LEFT JOIN albums
+        ON songs.album_id = albums.id
     WHERE favorites.user_id = :user_id
     ORDER BY favorites.id DESC
 ");
-$stmtFav->execute([':user_id' => $userId]);
-$daftarFavorit = $stmtFav->fetchAll();
 
+$stmtFav->execute([
+    ':user_id' => $userId
+]);
+
+$daftarFavorit = $stmtFav->fetchAll(PDO::FETCH_ASSOC);
+
+// =====================================
+// HITUNG TOTAL DURASI FAVORIT
+// =====================================
 $totalDurasiFav = 0;
+
 foreach ($daftarFavorit as $lagu) {
     $totalDurasiFav += (int) ($lagu['duration'] ?? 0);
 }
 
+// =====================================
+// STATUS NOTIFIKASI
+// =====================================
 $status = $_GET['status'] ?? '';
+
+// =====================================
+// HEADER
+// =====================================
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="id">
+<div class="bungkus-dashboard">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SIDEBAR -->
+    <?php require_once __DIR__ . '/../includes/sidebar_user.php'; ?>
 
-    <title>Lagu Favorit - SONORA</title>
+    <!-- KONTEN UTAMA -->
+    <main class="konten-utama konten-dengan-player">
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <!-- NAVBAR -->
+        <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
 
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <!-- ISI FAVORITES -->
+        <div class="isi-dashboard">
 
-    <!-- Google Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-        rel="stylesheet">
+            <!-- BANNER HEADER FAVORIT -->
+            <section class="favorit-hero-banner">
 
-    <!-- CSS User -->
-    <link rel="stylesheet" href="../assets/css/user/user.css?v=7">
-    <link rel="stylesheet" href="../assets/css/user.css?v=7">
-</head>
-
-<body>
-
-    <div class="bungkus-dashboard">
-
-        <!-- SIDEBAR -->
-        <?php include __DIR__ . '/../includes/sidebar_user.php'; ?>
-
-        <!-- KONTEN UTAMA -->
-        <main class="konten-utama konten-dengan-player">
-
-            <!-- TOPBAR -->
-            <header class="bilah-atas">
-
-                <button class="tombol-menu" id="tombolMenu">
-                    <i class="bi bi-list"></i>
-                </button>
-
-                <div class="judul-halaman">
-                    <span>KOLEKSI KESUKAANMU</span>
-                    <h2>Favorit</h2>
+                <div class="ikon-hati-hero">
+                    <i class="bi bi-heart-fill"></i>
                 </div>
 
-                <a href="profile.php" class="profil-pengguna">
-                    <div class="foto-pengguna">
-                        <i class="bi bi-person-fill"></i>
+                <div class="info-hero-favorit">
+
+                    <span class="label-favorit-tag">
+                        KOLEKSI DISUKAI
+                    </span>
+
+                    <h1>Lagu <span>Favoritmu.</span></h1>
+
+                    <p>
+                        Semua lagu yang kamu beri tanda suka tersimpan di sini
+                        dan siap diputar kapan saja.
+                    </p>
+
+                    <div class="statistik-playlist mb-0">
+
+                        <span>
+                            <i class="bi bi-person-fill"></i>
+                            <?= aman($namaPengguna) ?>
+                        </span>
+
+                        <span>•</span>
+
+                        <span>
+                            <i class="bi bi-heart-fill text-danger"></i>
+
+                            <strong id="jumlahLaguFavText">
+                                <?= count($daftarFavorit) ?>
+                            </strong>
+
+                            Lagu Disukai
+                        </span>
+
+                        <span>•</span>
+
+                        <span>
+                            <i class="bi bi-clock"></i>
+                            Total <?= formatDurasi($totalDurasiFav) ?>
+                        </span>
+
                     </div>
 
-                    <div class="info-pengguna">
-                        <strong><?= aman($namaPengguna) ?></strong>
-                        <span>Member SONORA</span>
-                    </div>
-                </a>
-
-            </header>
-
-
-            <!-- ISI FAVORITES -->
-            <div class="isi-dashboard">
-
-                <!-- BANNER HEADER FAVORIT -->
-                <section class="favorit-hero-banner">
-                    <div class="ikon-hati-hero">
-                        <i class="bi bi-heart-fill"></i>
-                    </div>
-
-                    <div class="info-hero-favorit">
-                        <span class="label-favorit-tag">KOLEKSI DISUKAI</span>
-                        <h1>Lagu <span>Favoritmu.</span></h1>
-                        <p>
-                            Semua lagu yang kamu beri tanda suka tersimpan di sini
-                            dan siap diputar kapan saja.
-                        </p>
-
-                        <div class="statistik-playlist mb-0">
-                            <span><i class="bi bi-person-fill"></i> <?= aman($namaPengguna) ?></span>
-                            <span>•</span>
-                            <span><i class="bi bi-heart-fill text-danger"></i> <strong
-                                    id="jumlahLaguFavText"><?= count($daftarFavorit) ?></strong> Lagu Disukai</span>
-                            <span>•</span>
-                            <span><i class="bi bi-clock"></i> Total <?= formatDurasi($totalDurasiFav) ?></span>
-                        </div>
-                    </div>
-
-                    <?php if (!empty($daftarFavorit)): ?>
-                    <button type="button" class="tombol-putar-semua" id="btnPutarSemuaFav">
-                        <i class="bi bi-play-fill"></i>
-                        Putar Semua
-                    </button>
-                    <?php endif; ?>
-                </section>
-
+                </div>
 
                 <?php if (!empty($daftarFavorit)): ?>
 
+                    <button
+                        type="button"
+                        class="tombol-putar-semua"
+                        id="btnPutarSemuaFav"
+                    >
+                        <i class="bi bi-play-fill"></i>
+                        Putar Semua
+                    </button>
+
+                <?php endif; ?>
+
+            </section>
+
+            <?php if (!empty($daftarFavorit)): ?>
+
                 <!-- KOTAK DAFTAR LAGU FAVORIT -->
                 <section class="kotak-detail-playlist">
+
                     <div class="header-list-favorit">
+
                         <div>
                             <h4>Daftar Lagu Disukai</h4>
                             <span>Klik judul lagu untuk langsung memutar</span>
@@ -187,347 +240,517 @@ $status = $_GET['status'] ?? '';
 
                         <div class="kotak-cari-favorit">
                             <i class="bi bi-search"></i>
-                            <input type="text" id="cariLaguFavorit" placeholder="Filter lagu favorit...">
+
+                            <input
+                                type="text"
+                                id="cariLaguFavorit"
+                                placeholder="Filter lagu favorit..."
+                            >
                         </div>
+
                     </div>
 
-                    <div class="daftar-lagu-playlist" id="wadahDaftarFavorit">
+                    <div
+                        class="daftar-lagu-playlist"
+                        id="wadahDaftarFavorit"
+                    >
+
                         <?php foreach ($daftarFavorit as $index => $lagu): ?>
-                        <?php
-                                $coverLagu = !empty($lagu['cover_image'])
-                                    ? '../assets/images/' . aman(basename($lagu['cover_image']))
-                                    : '';
-                                $fileAudio = !empty($lagu['audio_file'])
-                                    ? '../assets/music/' . aman(basename($lagu['audio_file']))
-                                    : '';
-                                $namaArtis = $lagu['artist_name'] ?? 'Artis Tidak Diketahui';
-                                $namaAlbum = $lagu['album_name'] ?? 'Single';
+
+                            <?php
+                            $coverLagu = !empty($lagu['cover_image'])
+                                ? '../assets/images/' . aman(basename($lagu['cover_image']))
+                                : '';
+
+                            $fileAudio = !empty($lagu['audio_file'])
+                                ? '../assets/music/' . aman(basename($lagu['audio_file']))
+                                : '';
+
+                            $namaArtis = $lagu['artist_name'] ?? 'Artis Tidak Diketahui';
+                            $namaAlbum = $lagu['album_name'] ?? 'Single';
                             ?>
 
-                        <div class="baris-lagu-pl baris-favorit-item" data-id="<?= (int) $lagu['id'] ?>"
-                            data-cari="<?= strtolower(aman($lagu['title'] . ' ' . $namaArtis . ' ' . $namaAlbum)) ?>"
-                            data-title="<?= aman($lagu['title']) ?>" data-artist="<?= aman($namaArtis) ?>"
-                            data-cover="<?= $coverLagu ?>" data-audio="<?= $fileAudio ?>">
+                            <div
+                                class="baris-lagu-pl baris-favorit-item"
+                                data-id="<?= (int) $lagu['id'] ?>"
+                                data-index="<?= $index ?>"
+                                data-duration="<?= (int) ($lagu['duration'] ?? 0) ?>"
+                                data-album="<?= aman($namaAlbum) ?>"
+                                data-cari="<?= strtolower(aman($lagu['title'] . ' ' . $namaArtis . ' ' . $namaAlbum)) ?>"
+                                data-title="<?= aman($lagu['title']) ?>"
+                                data-artist="<?= aman($namaArtis) ?>"
+                                data-cover="<?= $coverLagu ?>"
+                                data-audio="<?= $fileAudio ?>"
+                            >
 
-                            <div class="kiri-baris-lagu">
-                                <button type="button" class="tombol-nomor-putar" title="Putar lagu">
-                                    <span class="nomor-urut"><?= $index + 1 ?></span>
-                                    <i class="bi bi-play-fill ikon-play-baris"></i>
-                                </button>
+                                <div class="kiri-baris-lagu">
 
-                                <div class="thumb-lagu-pl">
-                                    <?php if ($coverLagu !== ''): ?>
-                                    <img src="<?= $coverLagu ?>" alt="Cover">
-                                    <?php else: ?>
-                                    <i class="bi bi-music-note-beamed"></i>
-                                    <?php endif; ?>
+                                    <button
+                                        type="button"
+                                        class="tombol-nomor-putar"
+                                        title="Putar lagu"
+                                    >
+                                        <span class="nomor-urut">
+                                            <?= $index + 1 ?>
+                                        </span>
+
+                                        <i class="bi bi-play-fill ikon-play-baris"></i>
+                                    </button>
+
+                                    <div class="thumb-lagu-pl">
+
+                                        <?php if ($coverLagu !== ''): ?>
+
+                                            <img
+                                                src="<?= $coverLagu ?>"
+                                                alt="Cover"
+                                            >
+
+                                        <?php else: ?>
+
+                                            <i class="bi bi-music-note-beamed"></i>
+
+                                        <?php endif; ?>
+
+                                    </div>
+
+                                    <div class="judul-artis-pl">
+
+                                        <strong>
+                                            <?= aman($lagu['title']) ?>
+                                        </strong>
+
+                                        <span>
+                                            <?= aman($namaArtis) ?>
+                                        </span>
+
+                                    </div>
+
                                 </div>
 
-                                <div class="judul-artis-pl">
-                                    <strong><?= aman($lagu['title']) ?></strong>
-                                    <span><?= aman($namaArtis) ?></span>
+                                <div class="tengah-baris-lagu">
+                                    <i class="bi bi-disc"></i>
+                                    <?= aman($namaAlbum) ?>
                                 </div>
+
+                                <div class="kanan-baris-lagu">
+
+                                    <span class="durasi-pl">
+                                        <?= formatDurasi($lagu['duration']) ?>
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        class="tombol-love-baris aktif"
+                                        data-id="<?= (int) $lagu['id'] ?>"
+                                        title="Hapus dari Favorit"
+                                    >
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+
+                                </div>
+
                             </div>
 
-                            <div class="tengah-baris-lagu">
-                                <i class="bi bi-disc"></i> <?= aman($namaAlbum) ?>
-                            </div>
-
-                            <div class="kanan-baris-lagu">
-                                <span class="durasi-pl"><?= formatDurasi($lagu['duration']) ?></span>
-
-                                <button type="button" class="tombol-love-baris aktif" data-id="<?= (int) $lagu['id'] ?>"
-                                    title="Hapus dari Favorit">
-                                    <i class="bi bi-heart-fill"></i>
-                                </button>
-                            </div>
-
-                        </div>
                         <?php endforeach; ?>
+
                     </div>
+
                 </section>
 
-                <?php else: ?>
+            <?php else: ?>
 
                 <!-- EMPTY STATE JIKA BELUM ADA LAGU FAVORIT -->
                 <div class="kotak-kosong-playlist">
+
                     <div class="ikon-kosong-fav">
                         <i class="bi bi-heart"></i>
                     </div>
+
                     <h3>Belum Ada Lagu Favorit</h3>
+
                     <p>
-                        Tekan ikon hati (<i class="bi bi-heart-fill text-danger"></i>) pada kartu lagu
-                        di halaman Jelajahi untuk menyimpannya ke daftar favoritmu.
+                        Tekan ikon hati
+                        (<i class="bi bi-heart-fill text-danger"></i>)
+                        pada kartu lagu di halaman Jelajahi untuk
+                        menyimpannya ke daftar favoritmu.
                     </p>
-                    <a href="explore.php" class="tombol-buat-playlist">
+
+                    <a
+                        href="explore.php"
+                        class="tombol-buat-playlist"
+                    >
                         <i class="bi bi-compass"></i>
                         Jelajahi Lagu Sekarang
                     </a>
+
                 </div>
 
-                <?php endif; ?>
+            <?php endif; ?>
 
+            <!-- FOOTER -->
+            <footer class="footer-dashboard">
+                <p>
+                    © <?= date('Y') ?> SONORA. Made for music lovers.
+                </p>
+            </footer>
 
-                <!-- FOOTER -->
-                <footer class="footer-dashboard">
-                    <p>© <?= date('Y') ?> SONORA. Made for music lovers.</p>
-                </footer>
-
-            </div>
-
-        </main>
-
-    </div>
-
-
-    <!-- MINI AUDIO PLAYER BAWAH -->
-    <div class="mini-player" id="miniPlayer">
-        <div class="mini-player-info">
-            <div class="mini-player-cover" id="playerCover">
-                <i class="bi bi-music-note-beamed"></i>
-            </div>
-            <div class="mini-player-teks">
-                <strong id="playerTitle">Pilih lagu untuk diputar</strong>
-                <span id="playerArtist">SONORA Music Player</span>
-            </div>
         </div>
 
-        <div class="mini-player-kontrol">
-            <button type="button" class="tombol-skip-pl" id="btnPrevTrack" title="Sebelumnya">
-                <i class="bi bi-skip-start-fill"></i>
-            </button>
+    </main>
 
-            <button type="button" class="tombol-kontrol-utama" id="btnPlayPause" title="Putar / Jeda">
-                <i class="bi bi-play-fill" id="iconPlayPause"></i>
-            </button>
+</div>
 
-            <button type="button" class="tombol-skip-pl" id="btnNextTrack" title="Berikutnya">
-                <i class="bi bi-skip-end-fill"></i>
-            </button>
+<!-- OVERLAY SIDEBAR MOBILE -->
+<div class="lapisan-sidebar" id="lapisanSidebar"></div>
 
-            <div class="mini-player-progres">
-                <span id="waktuSekarang">00:00</span>
-                <input type="range" id="seekBar" value="0" min="0" max="100" step="1">
-                <span id="waktuTotal">00:00</span>
-            </div>
-        </div>
+<!-- SWEETALERT -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-        <audio id="audioUtama" preload="metadata"></audio>
-    </div>
+<!-- JAVASCRIPT FAVORIT -->
+<script>
+(function () {
 
+    window.initFavoritesPage = function () {
 
-    <!-- OVERLAY SIDEBAR MOBILE -->
-    <div class="lapisan-sidebar" id="lapisanSidebar"></div>
+        const wadahFavorit = document.getElementById('wadahDaftarFavorit');
 
+        if (!wadahFavorit) return;
 
-    <!-- SWEETALERT -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        if (wadahFavorit.dataset.initialized === 'true') return;
 
-    <!-- JAVASCRIPT USER -->
-    <script src="../assets/js/user.js"></script>
+        wadahFavorit.dataset.initialized = 'true';
 
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const audio = document.getElementById('audioUtama');
-        const miniPlayer = document.getElementById('miniPlayer');
-        const btnPlayPause = document.getElementById('btnPlayPause');
-        const iconPlayPause = document.getElementById('iconPlayPause');
-        const btnPrev = document.getElementById('btnPrevTrack');
-        const btnNext = document.getElementById('btnNextTrack');
-        const playerTitle = document.getElementById('playerTitle');
-        const playerArtist = document.getElementById('playerArtist');
-        const playerCover = document.getElementById('playerCover');
-        const seekBar = document.getElementById('seekBar');
-        const waktuSekarang = document.getElementById('waktuSekarang');
-        const waktuTotal = document.getElementById('waktuTotal');
+        // =====================================
+        // STATUS NOTIFIKASI
+        // =====================================
+        const statusPesan = <?= json_encode($status) ?>;
 
-        let indeksAktif = -1;
+        if (statusPesan === 'dihapus' && typeof Swal !== 'undefined') {
 
-        function ambilBarisAktifList() {
-            return Array.from(document.querySelectorAll('.baris-favorit-item'));
-        }
-
-        function formatWaktu(detik) {
-            if (isNaN(detik) || detik < 0) return '00:00';
-            const m = Math.floor(detik / 60);
-            const s = Math.floor(detik % 60);
-            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-        }
-
-        function resetTampilanBaris() {
-            ambilBarisAktifList().forEach(baris => {
-                baris.classList.remove('sedang-diputar');
-                const ikon = baris.querySelector('.ikon-play-baris');
-                if (ikon) ikon.className = 'bi bi-play-fill ikon-play-baris';
+            Swal.fire({
+                icon: 'success',
+                title: 'Lagu Dihapus',
+                text: 'Lagu berhasil dihapus dari daftar favorit.',
+                background: '#111c32',
+                color: '#ffffff',
+                confirmButtonColor: '#4778ff',
+                timer: 2000,
+                showConfirmButton: false
             });
+
         }
 
+        // =====================================
+        // AMBIL BARIS FAVORIT
+        // =====================================
+        function ambilBarisAktifList() {
+
+            return Array.from(
+                wadahFavorit.querySelectorAll('.baris-favorit-item')
+            );
+
+        }
+
+        // =====================================
+        // RESET TAMPILAN BARIS
+        // =====================================
+        function resetTampilanBaris() {
+
+            ambilBarisAktifList().forEach(baris => {
+
+                baris.classList.remove('sedang-diputar');
+
+                const ikon = baris.querySelector('.ikon-play-baris');
+
+                if (ikon) {
+                    ikon.className = 'bi bi-play-fill ikon-play-baris';
+                }
+
+            });
+
+        }
+
+        // =====================================
+        // PUTAR LAGU MENGGUNAKAN PLAYER UTAMA
+        // =====================================
         function putarIndeks(idx) {
-            const list = ambilBarisAktifList();
-            if (idx < 0 || idx >= list.length) return;
 
-            const baris = list[idx];
-            const srcAudio = baris.dataset.audio;
+            const daftarBaris = ambilBarisAktifList();
 
-            if (!srcAudio) {
-                Swal.fire({
-                    icon: 'info',
-                    title: 'Audio tidak tersedia',
-                    text: 'File audio untuk lagu ini belum tersedia.',
-                    background: '#111c32',
-                    color: '#ffffff',
-                    confirmButtonColor: '#4778ff'
-                });
+            if (idx < 0 || idx >= daftarBaris.length) return;
+
+            const player = window.sonoraPlayer;
+
+            if (!player || typeof player.playSingleOrList !== 'function') {
+
+                if (typeof Swal !== 'undefined') {
+
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Player Belum Siap',
+                        text: 'Pemutar musik SONORA belum tersedia. Coba muat ulang halaman.',
+                        background: '#111c32',
+                        color: '#ffffff',
+                        confirmButtonColor: '#4778ff'
+                    });
+
+                }
+
                 return;
             }
 
-            if (indeksAktif === idx) {
-                if (audio.paused) audio.play();
-                else audio.pause();
+            const laguTerpilih = daftarBaris[idx];
+
+            const audioTerpilih = laguTerpilih.dataset.audio;
+
+            if (!audioTerpilih) {
+
+                if (typeof Swal !== 'undefined') {
+
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Audio Tidak Tersedia',
+                        text: 'File audio untuk lagu ini belum tersedia.',
+                        background: '#111c32',
+                        color: '#ffffff',
+                        confirmButtonColor: '#4778ff'
+                    });
+
+                }
+
                 return;
             }
 
-            indeksAktif = idx;
+            // Ambil lagu yang memiliki file audio
+            const daftarLaguValid = daftarBaris
+                .map((baris, index) => ({
+                    indexAsli: index,
+                    baris: baris
+                }))
+                .filter(item => item.baris.dataset.audio);
+
+            const indeksDalamDaftar = daftarLaguValid.findIndex(
+                item => item.indexAsli === idx
+            );
+
+            if (indeksDalamDaftar < 0) return;
+
+            // Susun daftar lagu untuk player SONORA
+            const daftarUntukPlayer = daftarLaguValid.map(item => {
+
+                const baris = item.baris;
+
+                return {
+                    id: baris.dataset.id,
+                    title: baris.dataset.title,
+                    artist: baris.dataset.artist,
+                    album: baris.dataset.album,
+                    duration: baris.dataset.duration,
+                    cover: baris.dataset.cover,
+                    audio: baris.dataset.audio
+                };
+
+            });
+
             resetTampilanBaris();
-            baris.classList.add('sedang-diputar');
 
-            playerTitle.textContent = baris.dataset.title;
-            playerArtist.textContent = baris.dataset.artist;
+            laguTerpilih.classList.add('sedang-diputar');
 
-            if (baris.dataset.cover) {
-                playerCover.innerHTML = '<img src="' + baris.dataset.cover + '" alt="Cover">';
-            } else {
-                playerCover.innerHTML = '<i class="bi bi-music-note-beamed"></i>';
+            const ikon = laguTerpilih.querySelector('.ikon-play-baris');
+
+            if (ikon) {
+                ikon.className = 'bi bi-pause-fill ikon-play-baris';
             }
 
-            miniPlayer.classList.add('tampil');
-            audio.src = srcAudio;
-            audio.play();
+            player.playSingleOrList(
+                daftarUntukPlayer,
+                indeksDalamDaftar
+            );
+
         }
 
+        // =====================================
+        // TOMBOL PUTAR PER LAGU
+        // =====================================
         ambilBarisAktifList().forEach((baris, idx) => {
-            baris.querySelector('.tombol-nomor-putar').addEventListener('click', () => putarIndeks(
-                idx));
-            baris.querySelector('.judul-artis-pl').addEventListener('click', () => putarIndeks(idx));
+
+            const tombolPutar = baris.querySelector('.tombol-nomor-putar');
+
+            const judulLagu = baris.querySelector('.judul-artis-pl');
+
+            if (tombolPutar) {
+
+                tombolPutar.addEventListener('click', function () {
+                    putarIndeks(idx);
+                });
+
+            }
+
+            if (judulLagu) {
+
+                judulLagu.addEventListener('click', function () {
+                    putarIndeks(idx);
+                });
+
+            }
+
         });
 
+        // =====================================
+        // PUTAR SEMUA LAGU
+        // =====================================
         const btnPutarSemua = document.getElementById('btnPutarSemuaFav');
+
         if (btnPutarSemua) {
-            btnPutarSemua.addEventListener('click', () => putarIndeks(0));
+
+            btnPutarSemua.addEventListener('click', function () {
+                putarIndeks(0);
+            });
+
         }
-
-        btnPrev.addEventListener('click', () => {
-            if (indeksAktif > 0) putarIndeks(indeksAktif - 1);
-        });
-
-        btnNext.addEventListener('click', () => {
-            const list = ambilBarisAktifList();
-            if (indeksAktif >= 0 && indeksAktif < list.length - 1) {
-                putarIndeks(indeksAktif + 1);
-            }
-        });
-
-        btnPlayPause.addEventListener('click', () => {
-            if (!audio.src) return;
-            if (audio.paused) audio.play();
-            else audio.pause();
-        });
-
-        audio.addEventListener('play', () => {
-            iconPlayPause.className = 'bi bi-pause-fill';
-            const list = ambilBarisAktifList();
-            if (list[indeksAktif]) {
-                const ikon = list[indeksAktif].querySelector('.ikon-play-baris');
-                if (ikon) ikon.className = 'bi bi-pause-fill ikon-play-baris';
-            }
-        });
-
-        audio.addEventListener('pause', () => {
-            iconPlayPause.className = 'bi bi-play-fill';
-            const list = ambilBarisAktifList();
-            if (list[indeksAktif]) {
-                const ikon = list[indeksAktif].querySelector('.ikon-play-baris');
-                if (ikon) ikon.className = 'bi bi-play-fill ikon-play-baris';
-            }
-        });
-
-        audio.addEventListener('loadedmetadata', () => {
-            waktuTotal.textContent = formatWaktu(audio.duration);
-            seekBar.max = Math.floor(audio.duration) || 100;
-        });
-
-        audio.addEventListener('timeupdate', () => {
-            waktuSekarang.textContent = formatWaktu(audio.currentTime);
-            if (!isNaN(audio.duration)) {
-                seekBar.value = Math.floor(audio.currentTime);
-            }
-        });
-
-        seekBar.addEventListener('input', () => {
-            audio.currentTime = seekBar.value;
-        });
-
-        audio.addEventListener('ended', () => {
-            const list = ambilBarisAktifList();
-            if (indeksAktif < list.length - 1) {
-                putarIndeks(indeksAktif + 1);
-            } else {
-                iconPlayPause.className = 'bi bi-play-fill';
-                seekBar.value = 0;
-                waktuSekarang.textContent = '00:00';
-                resetTampilanBaris();
-            }
-        });
 
         // =====================================
         // FILTER PENCARIAN LAGU FAVORIT
         // =====================================
         const inputCari = document.getElementById('cariLaguFavorit');
+
         if (inputCari) {
-            inputCari.addEventListener('input', function() {
+
+            inputCari.addEventListener('input', function () {
+
                 const kata = this.value.toLowerCase().trim();
+
                 ambilBarisAktifList().forEach(baris => {
+
                     const teks = baris.dataset.cari || '';
+
                     baris.style.display = teks.includes(kata) ? 'flex' : 'none';
+
                 });
+
             });
+
         }
 
         // =====================================
         // UNLIKE / HAPUS DARI FAVORIT REAL-TIME
         // =====================================
-        document.querySelectorAll('.tombol-love-baris').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const songId = this.dataset.id;
-                const baris = this.closest('.baris-favorit-item');
+        wadahFavorit.querySelectorAll('.tombol-love-baris').forEach(btn => {
+
+            btn.addEventListener('click', function () {
+
+                const tombol = this;
+
+                const songId = tombol.dataset.id;
+
+                const baris = tombol.closest('.baris-favorit-item');
+
+                if (!songId || !baris) return;
+
+                tombol.disabled = true;
 
                 const formData = new FormData();
+
                 formData.append('song_id', songId);
 
                 fetch('toggle_favorite.php', {
-                        method: 'POST',
-                        body: formData
-                    })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.status === 'removed') {
-                            baris.style.opacity = '0';
-                            baris.style.transform = 'translateX(15px)';
-                            setTimeout(() => {
-                                baris.remove();
-                                const sisa = ambilBarisAktifList().length;
-                                const labelJumlah = document.getElementById(
-                                    'jumlahLaguFavText');
-                                if (labelJumlah) labelJumlah.textContent = sisa;
-                                if (sisa === 0) location.reload();
-                            }, 220);
+                    method: 'POST',
+                    body: formData
+                })
+
+                .then(res => {
+
+                    if (!res.ok) {
+                        throw new Error('Gagal menghubungi server.');
+                    }
+
+                    return res.json();
+
+                })
+
+                .then(data => {
+
+                    if (data.status === 'removed') {
+
+                        baris.style.opacity = '0';
+                        baris.style.transform = 'translateX(15px)';
+
+                        setTimeout(() => {
+
+                            baris.remove();
+
+                            const sisa = ambilBarisAktifList().length;
+
+                            const labelJumlah = document.getElementById(
+                                'jumlahLaguFavText'
+                            );
+
+                            if (labelJumlah) {
+                                labelJumlah.textContent = sisa;
+                            }
+
+                            // Jika semua favorit terhapus,
+                            // muat ulang untuk menampilkan empty state.
+                            if (sisa === 0) {
+                                window.location.reload();
+                            }
+
+                        }, 220);
+
+                    } else {
+
+                        tombol.disabled = false;
+
+                        if (typeof Swal !== 'undefined') {
+
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Gagal Menghapus',
+                                text: 'Lagu gagal dihapus dari favorit.',
+                                background: '#111c32',
+                                color: '#ffffff',
+                                confirmButtonColor: '#4778ff'
+                            });
+
                         }
-                    });
+
+                    }
+
+                })
+
+                .catch(error => {
+
+                    tombol.disabled = false;
+
+                    console.error(error);
+
+                    if (typeof Swal !== 'undefined') {
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Terjadi Kesalahan',
+                            text: 'Tidak dapat menghubungi server.',
+                            background: '#111c32',
+                            color: '#ffffff',
+                            confirmButtonColor: '#4778ff'
+                        });
+
+                    }
+
+                });
+
             });
+
         });
-    });
-    </script>
 
-</body>
+    };
 
-</html>
+    // Inisialisasi saat halaman dibuka langsung
+    window.initFavoritesPage();
+
+})();
+</script>
+
+<!-- FOOTER -->
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

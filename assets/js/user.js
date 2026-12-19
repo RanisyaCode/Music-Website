@@ -1,4 +1,12 @@
 // =====================================
+// PENCEGAHAN LOAD SCRIPT GANDA
+// =====================================
+if (!window.sonoraUserJsLoaded) {
+  window.sonoraUserJsLoaded = true;
+
+  (function () {
+
+// =====================================
 // SIDEBAR MOBILE & KONFIRMASI KELUAR
 // =====================================
 const tombolMenu = document.getElementById("tombolMenu");
@@ -192,7 +200,9 @@ class SonoraPersistentPlayer {
       this.btnRepeat.addEventListener("click", () => {
         const modes = ["off", "all", "one"];
 
-        this.repeatMode = modes[(modes.indexOf(this.repeatMode) + 1) % modes.length];
+        this.repeatMode = modes[
+          (modes.indexOf(this.repeatMode) + 1) % modes.length
+        ];
 
         this.updateRepeatUI();
         this.saveState();
@@ -205,9 +215,12 @@ class SonoraPersistentPlayer {
         this.isSeeking = true;
 
         if (!isNaN(this.audio.duration)) {
-          const targetTime = (parseFloat(this.seekBar.value) / 100) * this.audio.duration;
+          const targetTime =
+            (parseFloat(this.seekBar.value) / 100) * this.audio.duration;
 
-          this.waktuSekarang.textContent = this.formatWaktu(targetTime);
+          if (this.waktuSekarang) {
+            this.waktuSekarang.textContent = this.formatWaktu(targetTime);
+          }
 
           this.updateSliderGradient(this.seekBar);
         }
@@ -215,7 +228,8 @@ class SonoraPersistentPlayer {
 
       this.seekBar.addEventListener("change", () => {
         if (!isNaN(this.audio.duration)) {
-          this.audio.currentTime = (parseFloat(this.seekBar.value) / 100) * this.audio.duration;
+          this.audio.currentTime =
+            (parseFloat(this.seekBar.value) / 100) * this.audio.duration;
 
           this.sinkronkanLirik(this.audio.currentTime);
         }
@@ -291,8 +305,13 @@ class SonoraPersistentPlayer {
     });
 
     this.audio.addEventListener("timeupdate", () => {
-      if (!this.isSeeking && !isNaN(this.audio.duration) && this.audio.duration > 0) {
-        const persen = (this.audio.currentTime / this.audio.duration) * 100;
+      if (
+        !this.isSeeking &&
+        !isNaN(this.audio.duration) &&
+        this.audio.duration > 0
+      ) {
+        const persen =
+          (this.audio.currentTime / this.audio.duration) * 100;
 
         if (this.seekBar) {
           this.seekBar.value = persen;
@@ -300,7 +319,8 @@ class SonoraPersistentPlayer {
         }
 
         if (this.waktuSekarang) {
-          this.waktuSekarang.textContent = this.formatWaktu(this.audio.currentTime);
+          this.waktuSekarang.textContent =
+            this.formatWaktu(this.audio.currentTime);
         }
       }
 
@@ -339,7 +359,8 @@ class SonoraPersistentPlayer {
     }
 
     // Detail & Lirik Drawer
-    const klikBukaDetailPlayer = document.getElementById("klikBukaDetailPlayer");
+    const klikBukaDetailPlayer =
+      document.getElementById("klikBukaDetailPlayer");
 
     if (klikBukaDetailPlayer) {
       klikBukaDetailPlayer.addEventListener("click", () => {
@@ -351,7 +372,8 @@ class SonoraPersistentPlayer {
       });
     }
 
-    const btnBukaDetailMini = document.getElementById("btnBukaDetailMini");
+    const btnBukaDetailMini =
+      document.getElementById("btnBukaDetailMini");
 
     if (btnBukaDetailMini) {
       btnBukaDetailMini.addEventListener("click", () => {
@@ -369,7 +391,10 @@ class SonoraPersistentPlayer {
 
         const laguAktif = this.queue[this.currentIndex];
 
-        if (laguAktif && laguAktif.id === this.laguSedangDilihat.id) {
+        if (
+          laguAktif &&
+          laguAktif.id === this.laguSedangDilihat.id
+        ) {
           this.togglePlay();
         } else {
           this.playSingleOrList([this.laguSedangDilihat], 0);
@@ -378,11 +403,15 @@ class SonoraPersistentPlayer {
     }
 
     if (this.tutupDetail) {
-      this.tutupDetail.addEventListener("click", () => this.tutupPanelDetail());
+      this.tutupDetail.addEventListener("click", () =>
+        this.tutupPanelDetail()
+      );
     }
 
     if (this.lapisanDetail) {
-      this.lapisanDetail.addEventListener("click", () => this.tutupPanelDetail());
+      this.lapisanDetail.addEventListener("click", () =>
+        this.tutupPanelDetail()
+      );
     }
 
     // Shortcut Keyboard: Spasi untuk Play / Pause
@@ -391,7 +420,11 @@ class SonoraPersistentPlayer {
 
       const tag = document.activeElement?.tagName;
 
-      if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) {
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        document.activeElement?.isContentEditable
+      ) {
         return;
       }
 
@@ -406,9 +439,13 @@ class SonoraPersistentPlayer {
   // INTERAKSI KARTU LAGU
   // =====================================
   bindPageInteractions() {
-    const semuaKartu = Array.from(document.querySelectorAll(".kartu-lagu-explore"));
+    const semuaKartu = Array.from(
+      document.querySelectorAll(".kartu-lagu-explore")
+    );
 
-    const daftarLaguHalaman = semuaKartu.map((kartu) => this.extractSongFromCard(kartu));
+    const daftarLaguHalaman = semuaKartu.map((kartu) =>
+      this.extractSongFromCard(kartu)
+    );
 
     semuaKartu.forEach((kartu, idx) => {
       const song = daftarLaguHalaman[idx];
@@ -522,7 +559,9 @@ class SonoraPersistentPlayer {
 
     this.queue = songs.filter((song) => song.audio);
 
-    const validIndex = this.queue.findIndex((song) => song.id === target.id);
+    const validIndex = this.queue.findIndex(
+      (song) => song.id === target.id
+    );
 
     this.loadTrack(validIndex >= 0 ? validIndex : 0, true);
   }
@@ -580,7 +619,9 @@ class SonoraPersistentPlayer {
       const hasil = await response.json();
 
       if (hasil.status === "berhasil") {
-        window.dispatchEvent(new CustomEvent("sonora:riwayat-diperbarui"));
+        window.dispatchEvent(
+          new CustomEvent("sonora:riwayat-diperbarui")
+        );
       }
     } catch (error) {
       console.error("Gagal mencatat riwayat:", error);
@@ -606,7 +647,9 @@ class SonoraPersistentPlayer {
     }
 
     if (this.playerCover) {
-      this.playerCover.innerHTML = song.cover ? `<img src="${song.cover}" alt="Cover">` : '<i class="bi bi-music-note-beamed"></i>';
+      this.playerCover.innerHTML = song.cover
+        ? `<img src="${song.cover}" alt="Cover">`
+        : '<i class="bi bi-music-note-beamed"></i>';
     }
 
     if (this.seekBar) {
@@ -620,7 +663,10 @@ class SonoraPersistentPlayer {
 
     this.audio.src = song.audio;
 
-    if (this.laguSedangDilihat && this.laguSedangDilihat.id === song.id) {
+    if (
+      this.laguSedangDilihat &&
+      this.laguSedangDilihat.id === song.id
+    ) {
       this.renderLirik(song.lyrics);
     }
 
@@ -697,7 +743,9 @@ class SonoraPersistentPlayer {
       return;
     }
 
-    const prevIdx = (this.currentIndex - 1 + this.queue.length) % this.queue.length;
+    const prevIdx =
+      (this.currentIndex - 1 + this.queue.length) %
+      this.queue.length;
 
     this.loadTrack(prevIdx, true);
   }
@@ -706,7 +754,11 @@ class SonoraPersistentPlayer {
   // TAMPILKAN ANTREAN
   // =====================================
   renderQueue() {
-    if (!this.jumlahAntreanEl || !this.badgeAntreanEl || !this.daftarAntreanEl) {
+    if (
+      !this.jumlahAntreanEl ||
+      !this.badgeAntreanEl ||
+      !this.daftarAntreanEl
+    ) {
       return;
     }
 
@@ -714,7 +766,8 @@ class SonoraPersistentPlayer {
     this.badgeAntreanEl.textContent = this.queue.length;
 
     if (this.queue.length === 0) {
-      this.daftarAntreanEl.innerHTML = '<li class="antrean-kosong">Belum ada lagu dalam antrean.</li>';
+      this.daftarAntreanEl.innerHTML =
+        '<li class="antrean-kosong">Belum ada lagu dalam antrean.</li>';
 
       return;
     }
@@ -724,19 +777,21 @@ class SonoraPersistentPlayer {
     this.queue.forEach((song, idx) => {
       const li = document.createElement("li");
 
-      li.className = `item-antrean ${idx === this.currentIndex ? "aktif" : ""}`;
+      li.className = `item-antrean ${
+        idx === this.currentIndex ? "aktif" : ""
+      }`;
 
       li.innerHTML = `
-                <div class="info-item-antrean">
-                    <strong>${song.title}</strong>
-                    <small>${song.artist}</small>
-                </div>
-                <button type="button"
-                    class="hapus-item-antrean"
-                    title="Hapus dari antrean">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            `;
+        <div class="info-item-antrean">
+            <strong>${song.title}</strong>
+            <small>${song.artist}</small>
+        </div>
+        <button type="button"
+            class="hapus-item-antrean"
+            title="Hapus dari antrean">
+            <i class="bi bi-x-lg"></i>
+        </button>
+      `;
 
       li.addEventListener("click", (e) => {
         if (e.target.closest(".hapus-item-antrean")) {
@@ -761,7 +816,10 @@ class SonoraPersistentPlayer {
       this.currentIndex--;
     } else if (idx === this.currentIndex) {
       if (this.queue.length > 0) {
-        this.loadTrack(Math.min(idx, this.queue.length - 1), !this.audio.paused);
+        this.loadTrack(
+          Math.min(idx, this.queue.length - 1),
+          !this.audio.paused
+        );
       } else {
         this.currentIndex = -1;
 
@@ -769,7 +827,8 @@ class SonoraPersistentPlayer {
         this.audio.removeAttribute("src");
 
         if (this.playerTitle) {
-          this.playerTitle.textContent = "Pilih lagu untuk diputar";
+          this.playerTitle.textContent =
+            "Pilih lagu untuk diputar";
         }
 
         if (this.playerArtist) {
@@ -789,14 +848,21 @@ class SonoraPersistentPlayer {
     const laguAktif = this.queue[this.currentIndex];
 
     document.querySelectorAll(".kartu-lagu-explore").forEach((kartu) => {
-      const isAktif = laguAktif && String(kartu.dataset.id) === String(laguAktif.id);
+      const isAktif =
+        laguAktif &&
+        String(kartu.dataset.id) === String(laguAktif.id);
 
       kartu.classList.toggle("sedang-diputar", Boolean(isAktif));
 
-      const ikon = kartu.querySelector(".tombol-putar-kartu i");
+      const ikon = kartu.querySelector(
+        ".tombol-putar-kartu i"
+      );
 
       if (ikon) {
-        ikon.className = isAktif && !this.audio.paused ? "bi bi-pause-fill" : "bi bi-play-fill";
+        ikon.className =
+          isAktif && !this.audio.paused
+            ? "bi bi-pause-fill"
+            : "bi bi-play-fill";
       }
     });
   }
@@ -807,9 +873,15 @@ class SonoraPersistentPlayer {
   updateRepeatUI() {
     if (!this.btnRepeat) return;
 
-    this.btnRepeat.classList.toggle("aktif", this.repeatMode !== "off");
+    this.btnRepeat.classList.toggle(
+      "aktif",
+      this.repeatMode !== "off"
+    );
 
-    this.btnRepeat.classList.toggle("repeat-one", this.repeatMode === "one");
+    this.btnRepeat.classList.toggle(
+      "repeat-one",
+      this.repeatMode === "one"
+    );
 
     const label = {
       off: "Mati",
@@ -846,9 +918,11 @@ class SonoraPersistentPlayer {
     const min = parseFloat(slider.min) || 0;
     const max = parseFloat(slider.max) || 100;
 
-    const val = ((parseFloat(slider.value) - min) / (max - min)) * 100;
+    const val =
+      ((parseFloat(slider.value) - min) / (max - min)) * 100;
 
-    slider.style.background = `linear-gradient(to right, #35d5e8 ${val}%, #243352 ${val}%)`;
+    slider.style.background =
+      `linear-gradient(to right, #35d5e8 ${val}%, #243352 ${val}%)`;
   }
 
   // =====================================
@@ -871,7 +945,9 @@ class SonoraPersistentPlayer {
         const menit = parseInt(match[1], 10);
         const detik = parseInt(match[2], 10);
 
-        const ms = match[3] ? parseInt(match[3].padEnd(3, "0"), 10) / 1000 : 0;
+        const ms = match[3]
+          ? parseInt(match[3].padEnd(3, "0"), 10) / 1000
+          : 0;
 
         const waktu = menit * 60 + detik + ms;
         const teks = line.replace(regexWaktu, "").trim();
@@ -913,8 +989,14 @@ class SonoraPersistentPlayer {
         p.addEventListener("click", () => {
           const laguAktif = this.queue[this.currentIndex];
 
-          if (!laguAktif || laguAktif.id !== this.laguSedangDilihat.id) {
-            this.playSingleOrList([this.laguSedangDilihat], 0);
+          if (
+            !laguAktif ||
+            laguAktif.id !== this.laguSedangDilihat.id
+          ) {
+            this.playSingleOrList(
+              [this.laguSedangDilihat],
+              0
+            );
           }
 
           this.audio.currentTime = item.waktu;
@@ -934,7 +1016,8 @@ class SonoraPersistentPlayer {
     } else {
       this.statusLirikBadge.textContent = "Belum Tersedia";
 
-      this.wadahBarisLirik.innerHTML = '<p class="lirik-kosong">Lirik untuk lagu ini belum ditambahkan di database.</p>';
+      this.wadahBarisLirik.innerHTML =
+        '<p class="lirik-kosong">Lirik untuk lagu ini belum ditambahkan di database.</p>';
     }
   }
 
@@ -944,7 +1027,13 @@ class SonoraPersistentPlayer {
   sinkronkanLirik(waktuSaatIni) {
     const laguAktif = this.queue[this.currentIndex];
 
-    if (this.daftarLirikAktif.length === 0 || !laguAktif || !this.laguSedangDilihat || laguAktif.id !== this.laguSedangDilihat.id || !this.wadahBarisLirik) {
+    if (
+      this.daftarLirikAktif.length === 0 ||
+      !laguAktif ||
+      !this.laguSedangDilihat ||
+      laguAktif.id !== this.laguSedangDilihat.id ||
+      !this.wadahBarisLirik
+    ) {
       return;
     }
 
@@ -958,20 +1047,22 @@ class SonoraPersistentPlayer {
       }
     }
 
-    this.wadahBarisLirik.querySelectorAll(".baris-lirik").forEach((el, idx) => {
-      if (idx === indeksAktif) {
-        if (!el.classList.contains("aktif")) {
-          el.classList.add("aktif");
+    this.wadahBarisLirik
+      .querySelectorAll(".baris-lirik")
+      .forEach((el, idx) => {
+        if (idx === indeksAktif) {
+          if (!el.classList.contains("aktif")) {
+            el.classList.add("aktif");
 
-          el.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-          });
+            el.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+          }
+        } else {
+          el.classList.remove("aktif");
         }
-      } else {
-        el.classList.remove("aktif");
-      }
-    });
+      });
   }
 
   // =====================================
@@ -984,11 +1075,19 @@ class SonoraPersistentPlayer {
 
     const laguAktif = this.queue[this.currentIndex];
 
-    const sedangDiputar = laguAktif && this.laguSedangDilihat && laguAktif.id === this.laguSedangDilihat.id && !this.audio.paused;
+    const sedangDiputar =
+      laguAktif &&
+      this.laguSedangDilihat &&
+      laguAktif.id === this.laguSedangDilihat.id &&
+      !this.audio.paused;
 
-    this.iconPutarDetail.className = sedangDiputar ? "bi bi-pause-fill" : "bi bi-play-fill";
+    this.iconPutarDetail.className = sedangDiputar
+      ? "bi bi-pause-fill"
+      : "bi bi-play-fill";
 
-    this.teksPutarDetail.textContent = sedangDiputar ? "Jeda Lagu" : "Putar Lagu Ini";
+    this.teksPutarDetail.textContent = sedangDiputar
+      ? "Jeda Lagu"
+      : "Putar Lagu Ini";
   }
 
   // =====================================
@@ -1026,7 +1125,9 @@ class SonoraPersistentPlayer {
     }
 
     if (this.detailCover) {
-      this.detailCover.innerHTML = song.cover ? `<img src="${song.cover}" alt="Cover">` : '<i class="bi bi-music-note-beamed"></i>';
+      this.detailCover.innerHTML = song.cover
+        ? `<img src="${song.cover}" alt="Cover">`
+        : '<i class="bi bi-music-note-beamed"></i>';
     }
 
     this.renderLirik(song.lyrics);
@@ -1060,7 +1161,11 @@ class SonoraPersistentPlayer {
     const m = Math.floor(detik / 60);
     const s = Math.floor(detik % 60);
 
-    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    return (
+      String(m).padStart(2, "0") +
+      ":" +
+      String(s).padStart(2, "0")
+    );
   }
 
   // =====================================
@@ -1104,19 +1209,28 @@ class SonoraPersistentPlayer {
       }
 
       if (this.btnShuffle) {
-        this.btnShuffle.classList.toggle("aktif", this.isShuffle);
+        this.btnShuffle.classList.toggle(
+          "aktif",
+          this.isShuffle
+        );
       }
 
       this.updateRepeatUI();
       this.updateVolumeUI();
 
-      if (state.currentIndex >= 0 && this.queue[state.currentIndex]) {
+      if (
+        state.currentIndex >= 0 &&
+        this.queue[state.currentIndex]
+      ) {
         this.loadTrack(state.currentIndex, false);
 
         this.audio.addEventListener(
           "loadedmetadata",
           () => {
-            if (state.currentTime && state.currentTime < this.audio.duration) {
+            if (
+              state.currentTime &&
+              state.currentTime < this.audio.duration
+            ) {
               this.audio.currentTime = state.currentTime;
             }
           },
@@ -1136,22 +1250,37 @@ class SonoraPersistentPlayer {
     document.addEventListener("click", async (e) => {
       const link = e.target.closest("a");
 
-      if (!link || !link.href || link.target === "_blank" || link.hasAttribute("download")) {
+      if (
+        !link ||
+        !link.href ||
+        link.target === "_blank" ||
+        link.hasAttribute("download")
+      ) {
         return;
       }
 
-      if (link.id === "tombolKeluar" || link.href.includes("logout.php")) {
+      if (
+        link.id === "tombolKeluar" ||
+        link.href.includes("logout.php")
+      ) {
         return;
       }
 
       const url = new URL(link.href);
 
-      if (url.origin !== window.location.origin || !url.pathname.includes("/user/")) {
+      if (
+        url.origin !== window.location.origin ||
+        !url.pathname.includes("/user/")
+      ) {
         return;
       }
 
       // Abaikan link yang hanya mengarah ke halaman saat ini
-      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) {
+      if (
+        url.pathname === window.location.pathname &&
+        url.search === window.location.search &&
+        url.hash
+      ) {
         return;
       }
 
@@ -1165,106 +1294,194 @@ class SonoraPersistentPlayer {
     });
   }
 
-  // =====================================
-  // PINDAH HALAMAN TANPA RELOAD PLAYER
-  // =====================================
-  async navigateTo(url, pushHistory = true) {
-    const mainLama = document.querySelector("main.konten-utama");
+// =====================================
+// PINDAH HALAMAN TANPA RELOAD PLAYER
+// =====================================
+async navigateTo(url, pushHistory = true) {
+  const mainLama = document.querySelector("main.konten-utama");
 
-    if (!mainLama) {
+  if (!mainLama) {
+    window.location.href = url;
+    return;
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+
+    if (!res.ok) {
       window.location.href = url;
       return;
     }
 
-    try {
-      const res = await fetch(url, {
-        method: "GET",
-        cache: "no-store",
-        credentials: "same-origin",
-      });
+    const html = await res.text();
 
-      if (!res.ok) {
-        window.location.href = url;
-        return;
+    const doc = new DOMParser().parseFromString(
+      html,
+      "text/html"
+    );
+
+    const mainBaru = doc.querySelector("main.konten-utama");
+
+    if (!mainBaru) {
+      window.location.href = url;
+      return;
+    }
+
+    // Memastikan CSS halaman baru dimuat
+    const daftarCSS = Array.from(
+      doc.querySelectorAll('link[rel="stylesheet"]')
+    );
+
+    for (const styleBaru of daftarCSS) {
+      const hrefBaru = styleBaru.getAttribute("href");
+
+      if (!hrefBaru) continue;
+
+      const urlCSS = new URL(hrefBaru, url).href;
+
+      const sudahAda = Array.from(
+        document.querySelectorAll('link[rel="stylesheet"]')
+      ).some((link) => link.href === urlCSS);
+
+      if (!sudahAda) {
+        await new Promise((resolve) => {
+          const linkBaru = document.createElement("link");
+
+          linkBaru.rel = "stylesheet";
+          linkBaru.href = urlCSS;
+
+          linkBaru.onload = resolve;
+          linkBaru.onerror = resolve;
+
+          document.head.appendChild(linkBaru);
+        });
       }
+    }
 
-      const html = await res.text();
+    // Memuat inline style halaman
+    doc.querySelectorAll("style").forEach((styleBaru) => {
+      const isiStyle = styleBaru.textContent.trim();
 
-      const doc = new DOMParser().parseFromString(html, "text/html");
+      const sudahAda = Array.from(
+        document.querySelectorAll("style")
+      ).some(
+        (styleLama) =>
+          styleLama.textContent.trim() === isiStyle
+      );
 
-      const mainBaru = doc.querySelector("main.konten-utama");
-
-      if (!mainBaru) {
-        window.location.href = url;
-        return;
+      if (isiStyle && !sudahAda) {
+        document.head.appendChild(styleBaru.cloneNode(true));
       }
+    });
 
-      // Ganti konten utama tanpa mengganti audio player
-      mainLama.innerHTML = mainBaru.innerHTML;
+    // Ganti konten utama tanpa mengganti audio player
+    mainLama.innerHTML = mainBaru.innerHTML;
 
-      mainLama.className = mainBaru.className + " konten-dengan-player";
+    mainLama.className =
+      mainBaru.className + " konten-dengan-player";
 
-      document.title = doc.title;
+    document.title = doc.title;
 
-      // Perbarui status menu aktif di sidebar
-      const targetPath = new URL(url).pathname.split("/").pop();
+    // Perbarui status menu aktif di sidebar
+    const targetPath = new URL(url).pathname.split("/").pop();
 
-      document.querySelectorAll(".sidebar .tautan-menu").forEach((menu) => {
+    document
+      .querySelectorAll(".sidebar .tautan-menu")
+      .forEach((menu) => {
         const menuPath = new URL(menu.href).pathname.split("/").pop();
 
-        menu.classList.toggle("aktif", menuPath === targetPath);
+        menu.classList.toggle(
+          "aktif",
+          menuPath === targetPath
+        );
       });
 
-      if (pushHistory) {
-        history.pushState({}, "", url);
-      }
-
-      // Pasang ulang event pada halaman baru
-      this.bindPageInteractions();
-
-      // Pastikan script riwayat tersedia dan terinisialisasi
-      if (new URL(url).pathname.endsWith("/riwayat-putar.php")) {
-        if (typeof window.initRiwayatPutar === "function") {
-          window.initRiwayatPutar();
-        } else {
-          const script = document.createElement("script");
-
-          script.src = "../assets/js/riwayat-putar.js";
-
-          script.onload = function () {
-            window.initRiwayatPutar?.();
-          };
-
-          script.onerror = function () {
-            console.error("Gagal memuat riwayat-putar.js");
-          };
-
-          document.body.appendChild(script);
-        }
-      }
-
-      // Tutup sidebar mobile
-      const sidebar = document.getElementById("sidebar");
-      const lapisanSidebar = document.getElementById("lapisanSidebar");
-
-      if (sidebar) {
-        sidebar.classList.remove("tampil");
-      }
-
-      if (lapisanSidebar) {
-        lapisanSidebar.classList.remove("tampil");
-      }
-    } catch (err) {
-      console.error("Gagal berpindah halaman:", err);
-
-      window.location.href = url;
+    if (pushHistory) {
+      history.pushState({}, "", url);
     }
+
+    // Pasang ulang event pada halaman baru
+    this.bindPageInteractions();
+
+    // Pastikan script riwayat tersedia dan terinisialisasi
+    if (
+      new URL(url).pathname.endsWith("/riwayat-putar.php")
+    ) {
+      if (typeof window.initRiwayatPutar === "function") {
+        window.initRiwayatPutar();
+      } else {
+        const script = document.createElement("script");
+
+        script.src = "../assets/js/riwayat-putar.js";
+
+        script.onload = function () {
+          window.initRiwayatPutar?.();
+        };
+
+        script.onerror = function () {
+          console.error("Gagal memuat riwayat-putar.js");
+        };
+
+        document.body.appendChild(script);
+      }
+    }
+
+    // Tutup sidebar mobile
+    const sidebar = document.getElementById("sidebar");
+    const lapisanSidebar =
+      document.getElementById("lapisanSidebar");
+
+    if (sidebar) {
+      sidebar.classList.remove("tampil");
+    }
+
+    if (lapisanSidebar) {
+      lapisanSidebar.classList.remove("tampil");
+    }
+
+  } catch (err) {
+    console.error("Gagal berpindah halaman:", err);
+
+    window.location.href = url;
   }
 }
+} // PENUTUP CLASS SonoraPersistentPlayer
+
 
 // =====================================
 // INISIALISASI PLAYER
 // =====================================
-document.addEventListener("DOMContentLoaded", function () {
+function inisialisasiSonoraPlayer() {
+  const audioUtama = document.getElementById("audioUtama");
+
+  if (!audioUtama) {
+    console.error("Elemen audioUtama tidak ditemukan!");
+    return;
+  }
+
+  if (
+    window.sonoraPlayer &&
+    window.sonoraPlayer.audio === audioUtama
+  ) {
+    return;
+  }
+
   window.sonoraPlayer = new SonoraPersistentPlayer();
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    inisialisasiSonoraPlayer,
+    { once: true }
+  );
+} else {
+  inisialisasiSonoraPlayer();
+}
+
+  })();
+}
