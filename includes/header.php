@@ -4,42 +4,53 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/* =====================================
-   DETEKSI URL DASAR PROYEK OTOMATIS
-===================================== */
+// =====================================
+// URL DASAR PROYEK OTOMATIS
+// =====================================
 
 if (!defined('SONORA_URL')) {
 
-    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-    $projectRoot = realpath(__DIR__ . '/..');
+    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT']);
+    $projectRoot = realpath(dirname(__DIR__));
 
     $baseUrl = '';
 
-    if ($documentRoot && $projectRoot) {
+    if ($documentRoot !== false && $projectRoot !== false) {
 
         $documentRoot = str_replace('\\', '/', $documentRoot);
         $projectRoot = str_replace('\\', '/', $projectRoot);
 
-        // Jika proyek berada di dalam document root.
-        if (strpos($projectRoot, $documentRoot) === 0) {
+        $documentRoot = rtrim($documentRoot, '/');
+        $projectRoot = rtrim($projectRoot, '/');
 
+        $panjangDocumentRoot = strlen($documentRoot);
+
+        if (
+            strncasecmp(
+                $projectRoot,
+                $documentRoot,
+                $panjangDocumentRoot
+            ) === 0
+            &&
+            (
+                strlen($projectRoot) === $panjangDocumentRoot
+                ||
+                $projectRoot[$panjangDocumentRoot] === '/'
+            )
+        ) {
             $baseUrl = substr(
                 $projectRoot,
-                strlen($documentRoot)
+                $panjangDocumentRoot
             );
-
         }
     }
 
-    define(
-        'SONORA_URL',
-        rtrim($baseUrl, '/')
-    );
+    define('SONORA_URL', rtrim($baseUrl, '/'));
 }
 
-/* =====================================
-   PENGATURAN HALAMAN
-===================================== */
+// =====================================
+// PENGATURAN HALAMAN
+// =====================================
 
 $jenisHalaman = strtolower(
     $jenisHalaman ?? ($_SESSION['role'] ?? 'user')
@@ -49,30 +60,32 @@ $judulHalaman = $judulHalaman ?? 'SONORA';
 
 $fileCssTambahan = $fileCssTambahan ?? '';
 
-/* =====================================
-   DETEKSI LOKASI FILE ASSET
-===================================== */
+// =====================================
+// LOKASI FILE ASSET DI SERVER
+// =====================================
 
 if (!function_exists('lokasiAsset')) {
 
-    function lokasiAsset($path) {
-
+    function lokasiAsset($path)
+    {
         $path = ltrim($path, '/');
 
-        return dirname(__DIR__) . DIRECTORY_SEPARATOR
-            . str_replace('/', DIRECTORY_SEPARATOR, $path);
+        return dirname(__DIR__) . DIRECTORY_SEPARATOR .
+            str_replace('/', DIRECTORY_SEPARATOR, $path);
     }
 }
 
-/* =====================================
-   VERSI OTOMATIS ASSET
-===================================== */
+// =====================================
+// VERSI OTOMATIS ASSET
+// =====================================
 
 if (!function_exists('versiAsset')) {
 
-    function versiAsset($path) {
-
+    function versiAsset($path)
+    {
         $lokasiFile = lokasiAsset($path);
+
+        clearstatcache(true, $lokasiFile);
 
         if (is_file($lokasiFile)) {
             return filemtime($lokasiFile);
@@ -82,18 +95,27 @@ if (!function_exists('versiAsset')) {
     }
 }
 
-/* =====================================
-   URL ASSET OTOMATIS
-===================================== */
+// =====================================
+// URL ASSET OTOMATIS
+// =====================================
+
+if (!function_exists('urlAsset')) {
+
+    function urlAsset($path)
+    {
+        return SONORA_URL . '/' . ltrim($path, '/');
+    }
+}
+
+// =====================================
+// URL CSS DENGAN CACHE BUSTING
+// =====================================
 
 if (!function_exists('cssAsset')) {
 
-    function cssAsset($path) {
-
-        $path = ltrim($path, '/');
-
-        return SONORA_URL . '/' . $path
-            . '?v=' . versiAsset($path);
+    function cssAsset($path)
+    {
+        return urlAsset($path) . '?v=' . versiAsset($path);
     }
 }
 
@@ -112,45 +134,35 @@ if (!function_exists('cssAsset')) {
         <?= htmlspecialchars($judulHalaman, ENT_QUOTES, 'UTF-8'); ?> - SONORA
     </title>
 
-    <!-- =====================================
-         BOOTSTRAP
-    ====================================== -->
+    <!-- BOOTSTRAP -->
 
     <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     >
 
-    <!-- =====================================
-         BOOTSTRAP ICONS
-    ====================================== -->
+    <!-- BOOTSTRAP ICONS -->
 
     <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     >
 
-    <!-- =====================================
-         GOOGLE FONTS
-    ====================================== -->
+    <!-- GOOGLE FONTS -->
 
     <link
         rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     >
 
-    <!-- =====================================
-         CSS UTAMA
-    ====================================== -->
+    <!-- CSS UTAMA -->
 
     <link
         rel="stylesheet"
         href="<?= htmlspecialchars(cssAsset('assets/css/style.css'), ENT_QUOTES, 'UTF-8'); ?>"
     >
 
-    <!-- =====================================
-         CSS ADMIN
-    ====================================== -->
+    <!-- CSS ADMIN -->
 
     <?php if ($jenisHalaman === 'admin'): ?>
 
@@ -161,9 +173,7 @@ if (!function_exists('cssAsset')) {
 
     <?php endif; ?>
 
-    <!-- =====================================
-         CSS ARTIS
-    ====================================== -->
+    <!-- CSS ARTIS -->
 
     <?php if (in_array($jenisHalaman, ['artis', 'artist'], true)): ?>
 
@@ -184,9 +194,7 @@ if (!function_exists('cssAsset')) {
 
     <?php endif; ?>
 
-    <!-- =====================================
-         CSS USER
-    ====================================== -->
+    <!-- CSS USER -->
 
     <?php if ($jenisHalaman === 'user'): ?>
 
@@ -197,9 +205,7 @@ if (!function_exists('cssAsset')) {
 
     <?php endif; ?>
 
-    <!-- =====================================
-         CSS TAMBAHAN
-    ====================================== -->
+    <!-- CSS TAMBAHAN -->
 
     <?php if (!empty($fileCssTambahan)): ?>
 
@@ -210,9 +216,7 @@ if (!function_exists('cssAsset')) {
 
     <?php endif; ?>
 
-    <!-- =====================================
-         CROPPER CSS
-    ====================================== -->
+    <!-- CROPPER CSS -->
 
     <link
         rel="stylesheet"

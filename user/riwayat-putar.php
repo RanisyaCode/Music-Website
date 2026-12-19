@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once __DIR__ . '/../config/database.php';
@@ -23,10 +22,6 @@ $judulHalaman = 'Riwayat Putar - SONORA';
 $jenisHalaman = 'user';
 $halamanAktif = 'riwayat';
 $fileCssTambahan = 'assets/css/riwayat-putar.css';
-
-$sonoraUrl = defined('SONORA_URL')
-    ? rtrim(SONORA_URL, '/')
-    : '..';
 
 // ==========================================
 // 2. FUNGSI BANTU
@@ -423,6 +418,8 @@ $stmtRiwayat->execute([$userId]);
 $daftarRiwayat = $stmtRiwayat->fetchAll(PDO::FETCH_ASSOC);
 
 require_once __DIR__ . '/../includes/header.php';
+
+$sonoraUrl = rtrim(SONORA_URL, '/');
 ?>
 
 <div class="bungkus-dashboard">
@@ -1176,7 +1173,7 @@ require_once __DIR__ . '/../includes/header.php';
                         </p>
 
                         <a
-                            href="<?= amanRiwayat($sonoraUrl); ?>/user/explore.php"
+                            href="<?= htmlspecialchars(urlAsset('user/explore.php'), ENT_QUOTES, 'UTF-8'); ?>"
                             class="tombol-jelajahi"
                         >
                             <i class="bi bi-compass"></i>
@@ -1198,6 +1195,6 @@ require_once __DIR__ . '/../includes/header.php';
 
 <div class="lapisan-sidebar" id="lapisanSidebar"></div>
 
-<script src="<?= amanRiwayat($sonoraUrl); ?>/assets/js/riwayat-putar.js"></script>
+<script src="<?= htmlspecialchars(urlAsset('assets/js/riwayat-putar.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

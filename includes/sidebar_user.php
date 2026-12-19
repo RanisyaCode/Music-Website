@@ -1,6 +1,8 @@
-
 <?php
-// Menentukan halaman yang sedang dibuka.
+// =====================================
+// MENENTUKAN HALAMAN AKTIF
+// =====================================
+
 $halamanSekarang = basename($_SERVER['PHP_SELF']);
 
 if (!isset($halamanAktif)) {
@@ -17,14 +19,23 @@ if (!isset($halamanAktif)) {
     };
 }
 
-// Alamat utama halaman user.
-$urlUser = (defined('SONORA_URL') ? SONORA_URL : '') . '/user/';
+// =====================================
+// URL DASAR
+// =====================================
+
+// Pastikan SONORA_URL sudah didefinisikan oleh header.php.
+$baseUrl = defined('SONORA_URL')
+    ? rtrim(SONORA_URL, '/')
+    : '';
+
+$urlUser = $baseUrl . '/user/';
+$urlLogout = $baseUrl . '/auth/logout.php';
 ?>
 
 <aside class="sidebar" id="sidebar">
 
     <!-- LOGO -->
-    <a href="<?= $urlUser; ?>dashboard.php" class="logo-sonora">
+    <a href="<?= htmlspecialchars($urlUser . 'dashboard.php', ENT_QUOTES, 'UTF-8'); ?>" class="logo-sonora">
         <div class="logo-icon">
             <i class="bi bi-soundwave"></i>
         </div>
@@ -37,7 +48,7 @@ $urlUser = (defined('SONORA_URL') ? SONORA_URL : '') . '/user/';
     <nav class="daftar-menu">
 
         <a
-            href="<?= $urlUser; ?>dashboard.php"
+            href="<?= htmlspecialchars($urlUser . 'dashboard.php', ENT_QUOTES, 'UTF-8'); ?>"
             class="tautan-menu <?= $halamanAktif === 'dashboard' ? 'aktif' : ''; ?>"
         >
             <i class="bi bi-grid-fill"></i>
@@ -45,7 +56,7 @@ $urlUser = (defined('SONORA_URL') ? SONORA_URL : '') . '/user/';
         </a>
 
         <a
-            href="<?= $urlUser; ?>explore.php"
+            href="<?= htmlspecialchars($urlUser . 'explore.php', ENT_QUOTES, 'UTF-8'); ?>"
             class="tautan-menu <?= $halamanAktif === 'explore' ? 'aktif' : ''; ?>"
         >
             <i class="bi bi-compass"></i>
@@ -60,7 +71,7 @@ $urlUser = (defined('SONORA_URL') ? SONORA_URL : '') . '/user/';
     <nav class="daftar-menu">
 
         <a
-            href="<?= $urlUser; ?>playlist.php"
+            href="<?= htmlspecialchars($urlUser . 'playlist.php', ENT_QUOTES, 'UTF-8'); ?>"
             class="tautan-menu <?= $halamanAktif === 'playlist' ? 'aktif' : ''; ?>"
         >
             <i class="bi bi-collection-play"></i>
@@ -68,7 +79,7 @@ $urlUser = (defined('SONORA_URL') ? SONORA_URL : '') . '/user/';
         </a>
 
         <a
-            href="<?= $urlUser; ?>favorites.php"
+            href="<?= htmlspecialchars($urlUser . 'favorites.php', ENT_QUOTES, 'UTF-8'); ?>"
             class="tautan-menu <?= $halamanAktif === 'favorites' ? 'aktif' : ''; ?>"
         >
             <i class="bi bi-heart"></i>
@@ -83,7 +94,7 @@ $urlUser = (defined('SONORA_URL') ? SONORA_URL : '') . '/user/';
     <nav class="daftar-menu">
 
         <a
-            href="<?= $urlUser; ?>riwayat-putar.php"
+            href="<?= htmlspecialchars($urlUser . 'riwayat-putar.php', ENT_QUOTES, 'UTF-8'); ?>"
             class="tautan-menu <?= $halamanAktif === 'riwayat' ? 'aktif' : ''; ?>"
         >
             <i class="bi bi-clock-history"></i>
@@ -98,7 +109,7 @@ $urlUser = (defined('SONORA_URL') ? SONORA_URL : '') . '/user/';
     <nav class="daftar-menu">
 
         <a
-            href="<?= $urlUser; ?>profile.php"
+            href="<?= htmlspecialchars($urlUser . 'profile.php', ENT_QUOTES, 'UTF-8'); ?>"
             class="tautan-menu <?= $halamanAktif === 'profil' ? 'aktif' : ''; ?>"
         >
             <i class="bi bi-person-circle"></i>
@@ -111,7 +122,7 @@ $urlUser = (defined('SONORA_URL') ? SONORA_URL : '') . '/user/';
     <div class="bagian-bawah-sidebar">
 
         <a
-            href="<?= defined('SONORA_URL') ? SONORA_URL : ''; ?>/auth/logout.php"
+            href="<?= htmlspecialchars($urlLogout, ENT_QUOTES, 'UTF-8'); ?>"
             class="tautan-menu tautan-keluar"
             id="tombolKeluar"
         >

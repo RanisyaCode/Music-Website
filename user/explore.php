@@ -342,8 +342,7 @@ $artisSedangDibuka = $artisTerpilih > 0 && $detailArtis;
 $judulHalaman = 'Jelajahi Musik - SONORA';
 $jenisHalaman = 'user';
 $halamanAktif = 'explore';
-$fileCssTambahan = '../assets/css/user/user.css';
-
+$fileCssTambahan = 'assets/css/user/user.css';
 include __DIR__ . '/../includes/header.php';
 ?>
 

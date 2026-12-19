@@ -145,16 +145,10 @@ foreach ($dataAktivitas as $aktivitas) {
     }
 }
 
-// ==========================================
-// HEADER
-// ==========================================
+$fileCssTambahan = 'assets/css/user/dashboard.css';
+
 require_once __DIR__ . '/../includes/header.php';
 ?>
-
-<!-- CSS KHUSUS DASHBOARD -->
-<link rel="stylesheet" href="../assets/css/user/dashboard.css">
-<link rel="stylesheet" href="../assets/css/user/user.css">
-<link rel="stylesheet" href="../assets/css/user.css">
 
 <div class="bungkus-dashboard">
 

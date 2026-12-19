@@ -6,7 +6,7 @@ require_once __DIR__ . "/../auth-artis.php";
 $menuAktif = 'album';
 $judulHalaman = 'Album Saya';
 $jenisHalaman = 'artist';
-$fileCssTambahan = '../../assets/css/kelola-album.css';
+$fileCssTambahan = 'assets/css/kelola-album.css';
 
 function aman($teks) {
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
