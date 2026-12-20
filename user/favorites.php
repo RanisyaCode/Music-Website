@@ -408,7 +408,7 @@ require_once __DIR__ . '/../includes/header.php';
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <!-- JAVASCRIPT FAVORIT -->
-<script>
+<script data-page-script="favorites">
 (function () {
 
     window.initFavoritesPage = function () {

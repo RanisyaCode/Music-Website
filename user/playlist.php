@@ -1074,7 +1074,7 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- =====================================
      JAVASCRIPT PLAYLIST
 ====================================== -->
-<script>
+<script data-page-script="playlist">
 (function () {
 
     window.initPlaylistPage = function () {
