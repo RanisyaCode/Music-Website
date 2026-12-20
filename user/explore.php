@@ -1073,20 +1073,19 @@ include __DIR__ . '/../includes/header.php';
 
             <?php include __DIR__ . '/../includes/footer.php'; ?>
 
-        </div>
+        
+            </div>
+        <!-- PENUTUP .isi-dashboard -->
 
     </main>
+    <!-- PENUTUP main.konten-utama -->
 
 </div>
+<!-- PENUTUP .bungkus-dashboard -->
 
 <!-- OVERLAY SIDEBAR MOBILE -->
 <div class="lapisan-sidebar" id="lapisanSidebar"></div>
 
-<!-- MINI AUDIO PLAYER DAN PANEL DETAIL -->
-<?php require_once __DIR__ . '/../includes/player_user.php'; ?>
+<!-- FOOTER HARUS DI LUAR MAIN -->
+<?php include __DIR__ . '/../includes/footer.php'; ?>
 
-<!-- JAVASCRIPT -->
-<script src="../assets/js/user.js"></script>
-
-</body>
-</html>

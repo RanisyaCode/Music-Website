@@ -1194,58 +1194,82 @@ if (!window.sonoraUserJsLoaded) {
           });
 
           if (!res.ok) {
-            window.location.href = url;
+            console.error("Gagal mengambil halaman:", res.status);
             return;
           }
 
           const html = await res.text();
-
           const doc = new DOMParser().parseFromString(html, "text/html");
-
           const mainBaru = doc.querySelector("main.konten-utama");
 
           if (!mainBaru) {
-            window.location.href = url;
+            console.error("Elemen main.konten-utama tidak ditemukan di halaman tujuan.");
             return;
           }
 
           // =====================================
-          // PINDAHKAN PLAYER KE LUAR MAIN
-          // AGAR AUDIO TIDAK TERHAPUS
+          // HAPUS PLAYER DUPLIKAT DARI HALAMAN BARU
+          // PLAYER ASLI TETAP DIPERTAHANKAN
           // =====================================
 
-          const daftarElemenPlayer = ["#audioUtama", "#miniPlayer", "#drawerAntreanLagu", "#panelDetailLagu", "#lapisanDetailLagu"];
+          const selectorPlayerDuplikat = ["#miniPlayer", "#drawerAntreanLagu", "#panelDetailLagu", "#lapisanDetailLagu"];
 
-          const wadahPlayerLama = new Set();
-
-          daftarElemenPlayer.forEach((selector) => {
-            const elemen = mainLama.querySelector(selector);
-
-            if (!elemen) return;
-
-            let induk = elemen;
-
-            // Cari elemen terluar yang berada langsung
-            // di dalam main.konten-utama.
-            while (induk.parentElement && induk.parentElement !== mainLama) {
-              induk = induk.parentElement;
-            }
-
-            if (induk.parentElement === mainLama) {
-              wadahPlayerLama.add(induk);
-            }
-          });
-
-          // Pindahkan elemen player sebelum main diganti.
-          // Node yang sama tetap digunakan, bukan dibuat ulang.
-          const posisiPlayer = mainLama.nextSibling;
-
-          wadahPlayerLama.forEach((elemen) => {
-            mainLama.parentNode.insertBefore(elemen, posisiPlayer);
+          selectorPlayerDuplikat.forEach((selector) => {
+            mainBaru.querySelectorAll(selector).forEach((elemen) => {
+              elemen.remove();
+            });
           });
 
           // =====================================
-          // MEMASTIKAN CSS HALAMAN BARU DIMUAT
+          // SIMPAN REFERENSI PLAYER ASLI
+          // =====================================
+
+          const audioTetap = this.audio;
+
+          if (!audioTetap || !document.body.contains(audioTetap) || audioTetap !== document.getElementById("audioUtama")) {
+            console.error("Elemen audio SONORA tidak ditemukan.");
+            return;
+          }
+
+          // =====================================
+          // AMANKAN ELEMEN PLAYER DARI MAIN
+          // =====================================
+
+          const indukPlayer = mainLama.parentNode;
+
+          if (!indukPlayer) {
+            console.error("Induk elemen main tidak ditemukan.");
+            return;
+          }
+
+          const daftarSelectorPlayer = ["#miniPlayer", "#drawerAntreanLagu", "#panelDetailLagu", "#lapisanDetailLagu"];
+
+          const daftarPlayer = daftarSelectorPlayer.map((selector) => document.querySelector(selector)).filter((elemen) => elemen !== null);
+
+          // Hindari memindahkan elemen anak secara terpisah
+          // jika elemen tersebut sudah berada di dalam player lain.
+          const playerUtama = daftarPlayer.filter((elemen) => {
+            return !daftarPlayer.some((elemenLain) => {
+              return elemenLain !== elemen && elemenLain.contains(elemen);
+            });
+          });
+
+          // Pindahkan node yang sama, bukan membuat player baru.
+          // Semua elemen player ditempatkan di luar main.
+          playerUtama.forEach((elemen) => {
+            if (mainLama.contains(elemen)) {
+              indukPlayer.insertBefore(elemen, mainLama);
+            }
+          });
+
+          // Pastikan audio masih menggunakan node yang sama.
+          if (audioTetap !== document.getElementById("audioUtama") || !document.body.contains(audioTetap)) {
+            console.error("Elemen audio berubah saat mengamankan player.");
+            return;
+          }
+
+          // =====================================
+          // MUAT CSS HALAMAN BARU
           // =====================================
 
           const daftarCSS = Array.from(doc.querySelectorAll('link[rel="stylesheet"]'));
@@ -1267,7 +1291,10 @@ if (!window.sonoraUserJsLoaded) {
                 linkBaru.href = urlCSS;
 
                 linkBaru.onload = resolve;
-                linkBaru.onerror = resolve;
+                linkBaru.onerror = () => {
+                  console.error("CSS gagal dimuat:", urlCSS);
+                  resolve();
+                };
 
                 document.head.appendChild(linkBaru);
               });
@@ -1275,27 +1302,35 @@ if (!window.sonoraUserJsLoaded) {
           }
 
           // =====================================
-          // MEMUAT INLINE STYLE HALAMAN
+          // MUAT INLINE STYLE HALAMAN BARU
           // =====================================
 
           doc.querySelectorAll("style").forEach((styleBaru) => {
             const isiStyle = styleBaru.textContent.trim();
 
-            const sudahAda = Array.from(document.querySelectorAll("style")).some((styleLama) => styleLama.textContent.trim() === isiStyle);
+            if (!isiStyle) return;
 
-            if (isiStyle && !sudahAda) {
+            const sudahAda = Array.from(document.querySelectorAll("style")).some((styleLama) => {
+              return styleLama.textContent.trim() === isiStyle;
+            });
+
+            if (!sudahAda) {
               document.head.appendChild(styleBaru.cloneNode(true));
             }
           });
 
           // =====================================
-          // GANTI KONTEN MAIN SAJA
-          // PLAYER TIDAK IKUT DIHAPUS
+          // GANTI ISI MAIN SAJA
+          // PLAYER SUDAH BERADA DI LUAR MAIN
           // =====================================
 
           mainLama.innerHTML = mainBaru.innerHTML;
 
-          mainLama.className = mainBaru.className + " konten-dengan-player";
+          mainLama.className = mainBaru.className;
+
+          if (!mainLama.classList.contains("konten-dengan-player")) {
+            mainLama.classList.add("konten-dengan-player");
+          }
 
           document.title = doc.title;
 
@@ -1303,16 +1338,16 @@ if (!window.sonoraUserJsLoaded) {
           // PERBARUI MENU AKTIF SIDEBAR
           // =====================================
 
-          const targetPath = new URL(url).pathname.split("/").pop();
+          const targetPath = new URL(url, window.location.href).pathname.split("/").pop();
 
           document.querySelectorAll(".sidebar .tautan-menu").forEach((menu) => {
-            const menuPath = new URL(menu.href).pathname.split("/").pop();
+            const menuPath = new URL(menu.href, window.location.href).pathname.split("/").pop();
 
             menu.classList.toggle("aktif", menuPath === targetPath);
           });
 
           // =====================================
-          // PERBARUI HISTORY NAVIGASI
+          // PERBARUI HISTORY
           // =====================================
 
           if (pushHistory) {
@@ -1326,29 +1361,27 @@ if (!window.sonoraUserJsLoaded) {
           this.bindPageInteractions();
 
           // =====================================
-          // JALANKAN JAVASCRIPT KHUSUS HALAMAN
+          // JALANKAN SCRIPT KHUSUS HALAMAN
           // =====================================
-
-          // Script inline tidak otomatis berjalan ketika
-          // konten halaman dimasukkan menggunakan innerHTML.
 
           doc.querySelectorAll("script[data-page-script]").forEach((scriptLama) => {
             const scriptBaru = document.createElement("script");
 
-            scriptBaru.dataset.pageScript = scriptLama.dataset.pageScript;
+            Array.from(scriptLama.attributes).forEach((atribut) => {
+              scriptBaru.setAttribute(atribut.name, atribut.value);
+            });
 
             scriptBaru.textContent = scriptLama.textContent;
 
             document.body.appendChild(scriptBaru);
-
             scriptBaru.remove();
           });
 
           // =====================================
-          // INISIALISASI HALAMAN SESUAI MENU
+          // INISIALISASI HALAMAN
           // =====================================
 
-          const pathHalaman = new URL(url).pathname;
+          const pathHalaman = new URL(url, window.location.href).pathname;
 
           if (pathHalaman.endsWith("/playlist.php")) {
             window.initPlaylistPage?.();
@@ -1358,19 +1391,7 @@ if (!window.sonoraUserJsLoaded) {
             window.initFavoritesPage?.();
           }
 
-          // Sinkronisasi tampilan player.
-          // Tidak memanggil audio.pause() atau audio.load().
-          this.syncCardUI();
-          this.renderQueue();
-          this.updateRepeatUI();
-          this.updateVolumeUI();
-          this.updateTombolDetail();
-
-          // =====================================
-          // INISIALISASI RIWAYAT PUTAR
-          // =====================================
-
-          if (new URL(url).pathname.endsWith("/riwayat-putar.php")) {
+          if (pathHalaman.endsWith("/riwayat-putar.php")) {
             if (typeof window.initRiwayatPutar === "function") {
               window.initRiwayatPutar();
             } else {
@@ -1383,53 +1404,55 @@ if (!window.sonoraUserJsLoaded) {
 
                 scriptRiwayat.dataset.riwayatPutar = "true";
 
-                scriptRiwayat.onload = function () {
+                scriptRiwayat.onload = () => {
                   window.initRiwayatPutar?.();
                 };
 
-                scriptRiwayat.onerror = function () {
+                scriptRiwayat.onerror = () => {
                   console.error("Gagal memuat riwayat-putar.js");
                 };
 
                 document.body.appendChild(scriptRiwayat);
-              } else if (typeof window.initRiwayatPutar === "function") {
-                window.initRiwayatPutar();
+              } else {
+                window.initRiwayatPutar?.();
               }
             }
           }
 
           // =====================================
+          // SINKRONISASI TAMPILAN PLAYER
+          // =====================================
+
+          this.syncCardUI();
+          this.renderQueue();
+          this.updateRepeatUI();
+          this.updateVolumeUI();
+          this.updateTombolDetail();
+
+          // =====================================
           // TUTUP SIDEBAR MOBILE
           // =====================================
 
-          const sidebar = document.getElementById("sidebar");
-
-          const lapisanSidebar = document.getElementById("lapisanSidebar");
-
-          if (sidebar) {
-            sidebar.classList.remove("tampil");
-          }
-
-          if (lapisanSidebar) {
-            lapisanSidebar.classList.remove("tampil");
-          }
+          document.getElementById("sidebar")?.classList.remove("tampil");
+          document.getElementById("lapisanSidebar")?.classList.remove("tampil");
 
           // =====================================
-          // CEK ELEMEN AUDIO TETAP SAMA
+          // VERIFIKASI AUDIO
           // =====================================
 
-          if (window.sonoraPlayer && window.sonoraPlayer.audio !== document.getElementById("audioUtama")) {
+          if (audioTetap !== document.getElementById("audioUtama") || audioTetap !== this.audio) {
             console.error("Elemen audio SONORA berubah setelah navigasi.");
+          } else {
+            console.log("SONORA: Navigasi berhasil. Node audio tetap sama.");
           }
-
-          console.log("SONORA: Navigasi berhasil tanpa mengganti audio player.");
         } catch (err) {
           console.error("Gagal berpindah halaman:", err);
 
-          window.location.href = url;
+          // Jangan langsung reload halaman di sini,
+          // karena reload akan menghentikan audio.
         }
       }
-    } // PENUTUP CLASS SonoraPersistentPlayer
+    }
 
     // =====================================
     // INISIALISASI PLAYER
