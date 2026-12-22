@@ -1004,7 +1004,7 @@ include __DIR__ . '/../includes/header.php';
                             <?php foreach ($daftarArtis as $artis): ?>
 
                                 <a
-                                    href="explore.php?artist_id=<?= (int) $artis['id'] ?>"
+                                    href="detail-artis.php?id=<?= (int) $artis['id'] ?>"
                                     class="kartu-artis-explore"
                                 >
 

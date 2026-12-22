@@ -1359,6 +1359,10 @@ if (!window.sonoraUserJsLoaded) {
           // =====================================
 
           this.bindPageInteractions();
+          // Inisialisasi ulang fitur halaman detail artis
+          if (typeof window.initDetailArtis === "function") {
+            window.initDetailArtis();
+          }
 
           // =====================================
           // JALANKAN SCRIPT KHUSUS HALAMAN
