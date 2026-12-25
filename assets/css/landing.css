@@ -1430,3 +1430,296 @@ a {
         filter: none;
     }
 }
+
+
+/* =====================================
+   SPLASH SCREEN SONORA
+===================================== */
+
+body.splash-active {
+    overflow: hidden;
+}
+
+/* Layar pembuka */
+#sonoraSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(40, 113, 220, 0.2),
+            transparent 45%
+        ),
+        #080f1e;
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+        opacity 0.8s ease,
+        visibility 0.8s ease;
+}
+
+/* Lingkaran cahaya dekorasi */
+#sonoraSplash::before,
+#sonoraSplash::after {
+    content: "";
+    position: absolute;
+
+    width: 320px;
+    height: 320px;
+
+    border: 1px solid rgba(66, 217, 255, 0.12);
+    border-radius: 50%;
+
+    animation: splashRing 5s ease-in-out infinite;
+}
+
+#sonoraSplash::after {
+    width: 440px;
+    height: 440px;
+
+    animation-delay: 0.8s;
+}
+
+/* Konten utama */
+.splash-content {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    animation: splashMuncul 1s ease both;
+}
+
+/* Logo */
+.splash-logo {
+    width: 100px;
+    height: 100px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-bottom: 22px;
+
+    border-radius: 30px;
+
+    background: linear-gradient(
+        135deg,
+        #477cff,
+        #42d9ff
+    );
+
+    color: white;
+    font-size: 55px;
+
+    box-shadow:
+        0 0 35px rgba(66, 217, 255, 0.35),
+        0 0 90px rgba(71, 124, 255, 0.2);
+
+    animation: splashLogo 2s ease-in-out infinite;
+}
+
+/* Nama SONORA */
+.splash-content h1 {
+    margin: 0;
+
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(38px, 8vw, 55px);
+    font-weight: 700;
+
+    letter-spacing: 8px;
+
+    color: white;
+
+    animation: splashTeks 1s ease both;
+    animation-delay: 0.3s;
+}
+
+/* Tagline */
+.splash-content p {
+    margin-top: 10px;
+
+    color: #63b3ff;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 5px;
+
+    animation: splashTeks 1s ease both;
+    animation-delay: 0.5s;
+}
+
+/* Equalizer */
+.splash-equalizer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    height: 35px;
+    margin-top: 35px;
+}
+
+.splash-equalizer span {
+    width: 4px;
+    height: 12px;
+
+    border-radius: 10px;
+
+    background: linear-gradient(
+        to top,
+        #477cff,
+        #42d9ff
+    );
+
+    animation: splashEqualizer 0.7s ease-in-out infinite alternate;
+}
+
+.splash-equalizer span:nth-child(2) {
+    height: 23px;
+    animation-delay: 0.1s;
+}
+
+.splash-equalizer span:nth-child(3) {
+    height: 16px;
+    animation-delay: 0.2s;
+}
+
+.splash-equalizer span:nth-child(4) {
+    height: 30px;
+    animation-delay: 0.3s;
+}
+
+.splash-equalizer span:nth-child(5) {
+    height: 19px;
+    animation-delay: 0.15s;
+}
+
+.splash-equalizer span:nth-child(6) {
+    height: 26px;
+    animation-delay: 0.25s;
+}
+
+.splash-equalizer span:nth-child(7) {
+    height: 13px;
+    animation-delay: 0.35s;
+}
+
+/* Animasi logo */
+@keyframes splashLogo {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+
+    50% {
+        transform: translateY(-9px) scale(1.05);
+    }
+}
+
+/* Animasi teks */
+@keyframes splashMuncul {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(0.9);
+        filter: blur(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes splashTeks {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Animasi equalizer */
+@keyframes splashEqualizer {
+    from {
+        transform: scaleY(0.35);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+/* Animasi lingkaran */
+@keyframes splashRing {
+    0%, 100% {
+        transform: scale(0.95);
+        opacity: 0.3;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 0.8;
+    }
+}
+
+/* Splash screen menghilang */
+#sonoraSplash.splash-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Tampilan HP */
+@media (max-width: 576px) {
+    .splash-logo {
+        width: 85px;
+        height: 85px;
+        font-size: 45px;
+        border-radius: 25px;
+    }
+
+    .splash-content h1 {
+        letter-spacing: 6px;
+    }
+
+    #sonoraSplash::before {
+        width: 250px;
+        height: 250px;
+    }
+
+    #sonoraSplash::after {
+        width: 340px;
+        height: 340px;
+    }
+}
+
+/* Menghormati pengaturan gerakan perangkat */
+@media (prefers-reduced-motion: reduce) {
+    #sonoraSplash *,
+    #sonoraSplash::before,
+    #sonoraSplash::after {
+        animation: none !important;
+    }
+
+    #sonoraSplash {
+        transition-duration: 0.2s;
+    }
+}

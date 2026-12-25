@@ -106,11 +106,36 @@ try {
     <link rel="stylesheet" href="assets/css/landing.css">
 </head>
 
-<body>
+<body class="splash-active">
+
+    <!-- SPLASH SCREEN SONORA -->
+    <div id="sonoraSplash">
+        <div class="splash-content">
+
+            <div class="splash-logo">
+                <i class="bi bi-soundwave"></i>
+            </div>
+
+            <h1>SONORA</h1>
+
+            <p>FEEL THE MUSIC</p>
+
+            <div class="splash-equalizer">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+        </div>
+    </div>
 
     <!-- ==============================
      NAVBAR
-============================== -->
+    ============================== -->
 
     <nav class="navbar navbar-expand-lg navbar-dark navbar-sonora fixed-top">
         <div class="container">

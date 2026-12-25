@@ -285,3 +285,30 @@ kartuInteraktif.forEach((kartu) => {
     });
 
 });
+
+// =====================================
+// SPLASH SCREEN SONORA
+// =====================================
+
+const splashScreen = document.getElementById('sonoraSplash');
+
+if (splashScreen) {
+
+    // Durasi tampilan splash screen
+    const durasiSplash = 2200;
+
+    setTimeout(() => {
+
+        // Menghilangkan splash screen
+        splashScreen.classList.add('splash-hidden');
+
+        // Mengaktifkan kembali scroll halaman
+        document.body.classList.remove('splash-active');
+
+        // Menghapus elemen setelah transisi selesai
+        setTimeout(() => {
+            splashScreen.remove();
+        }, 850);
+
+    }, durasiSplash);
+}
