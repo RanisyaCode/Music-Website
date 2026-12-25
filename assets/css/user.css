@@ -1518,3 +1518,23 @@ a {
         max-width: 100px;
     }
 }
+
+/* =====================================
+   PERBAIKAN LAPISAN SIDEBAR MOBILE
+===================================== */
+
+@media (max-width: 768px) {
+
+    /* Sidebar berada di lapisan paling depan */
+    .sidebar {
+        position: fixed;
+        z-index: 20000 !important;
+    }
+
+    /* Hamburger tidak menimpa sidebar */
+    .tombol-menu {
+        position: relative;
+        z-index: 1;
+    }
+
+}
