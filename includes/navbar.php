@@ -206,7 +206,6 @@ if (!empty($fotoPengguna)) {
     <a
         href="<?= htmlspecialchars($alamatProfil, ENT_QUOTES, 'UTF-8'); ?>"
         class="profil-pengguna"
-        style="<?= $judulHalaman === 'Dashboard' ? 'position: relative; left: 90px;' : ''; ?>"
     >
 
         <div class="foto-pengguna">

@@ -1313,3 +1313,208 @@ a {
         display: none !important;
     }
 }
+
+
+/* =========================================
+   FIX RESPONSIVE NAVBAR USER & ARTIST
+   SONORA MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+
+    /* NAVBAR UTAMA */
+    .bilah-atas {
+        width: 100%;
+        min-height: 82px;
+        height: auto;
+        padding: 12px 20px;
+
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 10px;
+        flex-wrap: nowrap;
+        box-sizing: border-box;
+    }
+
+    /* BAGIAN KIRI: HAMBURGER DAN JUDUL */
+    .bilah-atas-kiri {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        min-width: 0;
+        gap: 12px;
+    }
+
+    /* TOMBOL HAMBURGER */
+    .tombol-menu {
+        display: flex;
+        flex: 0 0 40px;
+
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+
+        align-items: center;
+        justify-content: center;
+
+        border: none;
+        background: transparent;
+        color: white;
+        font-size: 25px;
+        cursor: pointer;
+    }
+
+    /* JUDUL HALAMAN */
+    .judul-halaman {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .judul-halaman > span {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 1.2px;
+    }
+
+    .judul-halaman h2 {
+        font-size: 18px;
+        line-height: 1.3;
+        margin: 4px 0 0;
+
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* PROFIL PENGGUNA */
+    .profil-pengguna {
+        position: static !important;
+        left: auto !important;
+
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        width: auto;
+        max-width: 145px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    /* FOTO PROFIL */
+    .foto-pengguna {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        overflow: hidden;
+    }
+
+    .foto-pengguna img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    /* INFORMASI PENGGUNA */
+    .info-pengguna {
+        display: flex !important;
+        flex-direction: column;
+        min-width: 0;
+        gap: 2px;
+    }
+
+    .info-pengguna strong,
+    .info-pengguna span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .info-pengguna strong {
+        font-size: 11px;
+    }
+
+    .info-pengguna span {
+        font-size: 9px;
+    }
+}
+
+/* =========================================
+   RESPONSIVE HP KECIL
+========================================= */
+
+@media (max-width: 480px) {
+
+    .bilah-atas {
+        min-height: 76px;
+        padding: 10px 12px;
+        gap: 7px;
+    }
+
+    .bilah-atas-kiri {
+        gap: 8px;
+    }
+
+    .tombol-menu {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        font-size: 23px;
+    }
+
+    .judul-halaman > span {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .judul-halaman h2 {
+        font-size: 15px;
+    }
+
+    .profil-pengguna {
+        max-width: 112px;
+        gap: 6px;
+    }
+
+    .foto-pengguna {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+    }
+
+    .info-pengguna strong {
+        font-size: 10px;
+    }
+
+    .info-pengguna span {
+        font-size: 8px;
+    }
+}
+
+/* HP SANGAT KECIL */
+@media (max-width: 360px) {
+
+    .bilah-atas {
+        padding: 10px 8px;
+        gap: 5px;
+    }
+
+    .bilah-atas-kiri {
+        gap: 5px;
+    }
+
+    .judul-halaman h2 {
+        font-size: 14px;
+    }
+
+    .profil-pengguna {
+        max-width: 100px;
+    }
+}

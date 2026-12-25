@@ -5,31 +5,71 @@ if (!window.sonoraUserJsLoaded) {
   window.sonoraUserJsLoaded = true;
 
   (function () {
-    // =====================================
-    // SIDEBAR MOBILE & KONFIRMASI KELUAR
-    // =====================================
-    const tombolMenu = document.getElementById("tombolMenu");
+    
+  // =====================================
+  // SIDEBAR MOBILE SONORA
+  // EVENT DELEGATION AGAR TETAP BERFUNGSI
+  // SETELAH NAVIGASI SPA
+  // =====================================
+
+  document.addEventListener("click", function (e) {
+
+    // Ambil tombol hamburger terbaru
+    const tombol = e.target.closest("#tombolMenu");
+
+    // Ambil elemen sidebar dan overlay terbaru
     const sidebar = document.getElementById("sidebar");
-    const lapisanSidebar = document.getElementById("lapisanSidebar");
+    const lapisan = document.getElementById("lapisanSidebar");
 
-    if (tombolMenu && sidebar && lapisanSidebar) {
-      tombolMenu.addEventListener("click", function () {
-        sidebar.classList.toggle("tampil");
-        lapisanSidebar.classList.toggle("tampil");
-      });
+    // KLIK HAMBURGER
+    if (tombol && sidebar) {
+        e.preventDefault();
 
-      lapisanSidebar.addEventListener("click", function () {
-        sidebar.classList.remove("tampil");
-        lapisanSidebar.classList.remove("tampil");
-      });
+        const sedangTerbuka = sidebar.classList.contains("tampil");
 
-      document.querySelectorAll(".sidebar .tautan-menu").forEach(function (tautan) {
-        tautan.addEventListener("click", function () {
-          sidebar.classList.remove("tampil");
-          lapisanSidebar.classList.remove("tampil");
-        });
-      });
+        sidebar.classList.toggle("tampil", !sedangTerbuka);
+
+        if (lapisan) {
+            lapisan.classList.toggle("tampil", !sedangTerbuka);
+        }
+
+        tombol.setAttribute(
+            "aria-expanded",
+            String(!sedangTerbuka)
+        );
+
+        tombol.setAttribute(
+            "aria-label",
+            sedangTerbuka ? "Buka menu" : "Tutup menu"
+        );
+
+        return;
     }
+
+    // KLIK OVERLAY
+    if (e.target.closest("#lapisanSidebar")) {
+
+        sidebar?.classList.remove("tampil");
+        lapisan?.classList.remove("tampil");
+
+        document.getElementById("tombolMenu")
+            ?.setAttribute("aria-expanded", "false");
+
+        return;
+    }
+
+    // KLIK MENU SIDEBAR
+    if (e.target.closest(".sidebar .tautan-menu")) {
+
+        sidebar?.classList.remove("tampil");
+        lapisan?.classList.remove("tampil");
+
+        document.getElementById("tombolMenu")
+            ?.setAttribute("aria-expanded", "false");
+    }
+
+  });
+
 
     // =====================================
     // KONFIRMASI KELUAR

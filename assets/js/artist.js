@@ -1,17 +1,35 @@
+
 document.addEventListener("DOMContentLoaded", function () {
+   
+    /* =====================================
+    SIDEBAR MOBILE ARTIST
+    ===================================== */
 
-    // SIDEBAR MOBILE
-    const menuToggle = document.getElementById("menuToggle");
-    const sidebar = document.getElementById("sidebar");
+    document.addEventListener("click", function (event) {
+        const tombolMenu = event.target.closest("#tombolMenu");
+        if (!tombolMenu) return;
+        const sidebar = document.getElementById("sidebar");
+        if (!sidebar) return;
+        event.preventDefault();
+        const terbuka = sidebar.classList.toggle("show");
+        tombolMenu.setAttribute(
+            "aria-expanded",
+            terbuka ? "true" : "false"
+        );
+        
+        tombolMenu.setAttribute(
+            "aria-label",
+            terbuka ? "Tutup menu" : "Buka menu"
+        );
 
-    if (menuToggle && sidebar) {
-        menuToggle.addEventListener("click", function () {
-            sidebar.classList.toggle("active");
-        });
-    }
+    });
 
 
+
+    // =====================================
     // KONFIRMASI HAPUS LAGU
+    // =====================================
+
     document.querySelectorAll(".form-hapus-lagu-artis").forEach((form) => {
 
         form.addEventListener("submit", function (event) {
@@ -30,6 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 color: "#f4f7ff",
                 confirmButtonColor: "#d94b4b",
                 cancelButtonColor: "#34445f"
+
             }).then((hasil) => {
 
                 if (hasil.isConfirmed) {
@@ -42,6 +61,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         allowOutsideClick: false,
                         allowEscapeKey: false,
                         showConfirmButton: false,
+
                         didOpen: () => {
                             Swal.showLoading();
                         }
@@ -57,7 +77,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
+    // =====================================
     // KONFIRMASI KELUAR
+    // =====================================
+
     const tombolKeluar = document.getElementById("logoutButton");
 
     if (tombolKeluar) {
@@ -80,6 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 color: "#f4f7ff",
                 confirmButtonColor: "#d94b4b",
                 cancelButtonColor: "#34445f"
+
             }).then((hasil) => {
 
                 if (hasil.isConfirmed) {
