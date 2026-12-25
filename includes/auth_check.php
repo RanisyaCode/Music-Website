@@ -1,20 +1,34 @@
+
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Lokasi utama project
+// Menentukan lokasi utama project SONORA
 if (!defined('SONORA_URL')) {
-    $direktoriDasar = str_replace(
+    $scriptName = str_replace(
         '\\',
         '/',
-        dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'))
+        $_SERVER['SCRIPT_NAME'] ?? '/index.php'
     );
 
-    $direktoriDasar = rtrim($direktoriDasar, '/');
+    $bagianUrl = explode('/', trim($scriptName, '/'));
 
-    define('SONORA_URL', $direktoriDasar);
+    // Folder utama project
+    $folderProject = '';
+
+    $folderUtama = ['admin', 'artist', 'user', 'auth'];
+
+    foreach ($bagianUrl as $bagian) {
+        if (in_array($bagian, $folderUtama, true)) {
+            break;
+        }
+
+        $folderProject .= '/' . $bagian;
+    }
+
+    define('SONORA_URL', $folderProject);
 }
 
 // Menentukan halaman tujuan berdasarkan role
@@ -40,7 +54,7 @@ function halamanSesuaiRole()
 // Memeriksa hak akses halaman
 function cekAkses($roleDiizinkan)
 {
-    // Belum login
+    // Jika belum login
     if (!isset($_SESSION['user_id'])) {
         $_SESSION['notifikasi_akses'] = [
             'judul' => 'Login Diperlukan!',
@@ -52,7 +66,7 @@ function cekAkses($roleDiizinkan)
         exit;
     }
 
-    // Role tidak sesuai
+    // Jika role tidak sesuai
     $roleSekarang = $_SESSION['role'] ?? '';
 
     if (!in_array($roleSekarang, $roleDiizinkan, true)) {

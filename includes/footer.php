@@ -95,5 +95,30 @@ if ($jenisHalaman === 'user') {
 
 <?php endif; ?>
 
+<?php if (!empty($_SESSION['flash_swal'])): ?>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            Swal.fire({
+                icon: <?= json_encode($_SESSION['flash_swal']['icon']); ?>,
+                title: <?= json_encode($_SESSION['flash_swal']['title']); ?>,
+                text: <?= json_encode($_SESSION['flash_swal']['text']); ?>,
+                background: "#111c30",
+                color: "#f4f7ff",
+                confirmButtonColor: "#477cff",
+                confirmButtonText: "Oke",
+                timer: 2500,
+                timerProgressBar: true
+            });
+        });
+    </script>
+
+    <?php unset($_SESSION['flash_swal']); ?>
+
+<?php endif; ?>
+
+<!-- NOTIFIKASI AKSES -->
+<?php require_once __DIR__ . '/notifikasi.php'; ?>
+
 </body>
 </html>

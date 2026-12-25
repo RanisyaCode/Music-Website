@@ -4617,3 +4617,11 @@
     margin-left: 0;
   }
 }
+
+/* =====================================
+   SWEETALERT2 HARUS DI ATAS SIDEBAR
+===================================== */
+
+body > .swal2-container {
+  z-index: 2147483647 !important;
+}

@@ -229,7 +229,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="../assets/css/auth.css">
 </head>
 
@@ -482,6 +482,34 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <script src="../assets/js/auth.js"></script>
 <script src="../assets/js/register.js"></script>
+
+<?php if ($success !== ""): ?>
+    <script>
+        Swal.fire({
+            icon: "success",
+            title: "Pendaftaran Berhasil!",
+            text: <?= json_encode($success); ?>,
+            background: "#111c30",
+            color: "#f4f7ff",
+            confirmButtonColor: "#477cff",
+            confirmButtonText: "Oke"
+        });
+    </script>
+
+    <?php elseif ($error !== ""): ?>
+
+    <script>
+        Swal.fire({
+            icon: "error",
+            title: "Pendaftaran Gagal!",
+            text: <?= json_encode($error); ?>,
+            background: "#111c30",
+            color: "#f4f7ff",
+            confirmButtonColor: "#d94b4b",
+            confirmButtonText: "Coba Lagi"
+        });
+    </script>
+<?php endif; ?>
 
 </body>
 </html>

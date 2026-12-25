@@ -11,17 +11,17 @@ document.addEventListener("DOMContentLoaded", function () {
         const sidebar = document.getElementById("sidebar");
         if (!sidebar) return;
         event.preventDefault();
-        const terbuka = sidebar.classList.toggle("show");
+        const terbuka = sidebar.classList.toggle("tampil");
+
         tombolMenu.setAttribute(
             "aria-expanded",
             terbuka ? "true" : "false"
         );
-        
+
         tombolMenu.setAttribute(
             "aria-label",
             terbuka ? "Tutup menu" : "Buka menu"
         );
-
     });
 
 

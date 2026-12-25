@@ -49,19 +49,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $_SESSION['email'] = $user['email'];
             $_SESSION['role'] = $user['role'];
 
+            // Notifikasi login berhasil
+            $_SESSION['flash_swal'] = [
+                'icon' => 'success',
+                'title' => 'Login Berhasil!',
+                'text' => 'Selamat datang kembali di SONORA.'
+            ];
+
             // Arahkan sesuai role
             if ($user['role'] === 'admin') {
-
                 header("Location: ../admin/dashboard.php");
-
             } elseif ($user['role'] === 'artist') {
-
                 header("Location: ../artist/dashboard.php");
-
             } else {
-
                 header("Location: ../user/dashboard.php");
-
             }
 
             exit;
@@ -86,7 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="../assets/css/auth.css">
 </head>
 
@@ -207,6 +208,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </div>
 
 <script src="../assets/js/auth.js"></script>
+
+<?php if (!empty($_SESSION['flash_swal'])): ?>
+    <script>
+        Swal.fire({
+            icon: <?= json_encode($_SESSION['flash_swal']['icon']); ?>,
+            title: <?= json_encode($_SESSION['flash_swal']['title']); ?>,
+            text: <?= json_encode($_SESSION['flash_swal']['text']); ?>,
+            background: "#111c30",
+            color: "#f4f7ff",
+            confirmButtonColor: "#477cff",
+            confirmButtonText: "Oke",
+            timer: 2500,
+            timerProgressBar: true
+        });
+    </script>
+    <?php unset($_SESSION['flash_swal']); ?>
+<?php endif; ?>
 
 </body>
 </html>
